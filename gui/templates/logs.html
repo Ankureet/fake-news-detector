@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Experiment Logs{% endblock %}
+{% block page_title %}Experiment Execution History & Console Logs{% endblock %}
+{% block page_subtitle %}Audit trail of local subprocess executions, runtime durations, exit codes, and stdout/stderr capture.{% endblock %}
+
+{% block content %}
+<!-- Active Status Bar -->
+<div class="card" style="margin-bottom: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div class="status-indicator" style="margin-bottom: 0;">
+        <div class="pulse-dot"></div>
+        <span style="font-weight: 600; font-size: 13px;">Execution Subsystem: Active</span>
+      </div>
+      <span class="exp-badge badge-blue">
+        Active Job: {{ statuses.active_job or "None (Idle)" }}
+      </span>
+    </div>
+
+    <div style="display: flex; gap: 8px;">
+      <button class="btn btn-outline btn-sm" onclick="triggerExperimentRun('r0')">Run R0</button>
+      <button class="btn btn-outline btn-sm" onclick="triggerExperimentRun('r1')">Run R1</button>
+      <button class="btn btn-outline btn-sm" onclick="triggerExperimentRun('r2')">Run R2</button>
+      <button class="btn btn-outline btn-sm" onclick="triggerExperimentRun('r3')">Run R3</button>
+    </div>
+  </div>
+</div>
+
+<!-- Execution History Table -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header">
+    <span class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Execution Audit Trail
+    </span>
+    <span class="exp-badge badge-purple">Persisted History</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Exp ID</th>
+          <th>Experiment Name</th>
+          <th>Start Time (UTC)</th>
+          <th>End Time (UTC)</th>
+          <th>Duration</th>
+          <th>Exit Code</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td><b style="color: var(--primary);">{{ h.experiment_id|upper }}</b></td>
+          <td><b>{{ h.experiment_name }}</b></td>
+          <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">{{ h.start_time }}</td>
+          <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">{{ h.end_time }}</td>
+          <td class="mono-num">{{ h.runtime_seconds }}s</td>
+          <td class="mono-num">{{ h.return_code }}</td>
+          <td>
+            {% if h.status == 'COMPLETED' %}
+            <span class="exp-badge badge-success">&#x2713; {{ h.status }}</span>
+            {% elif h.status == 'RUNNING' %}
+            <span class="exp-badge badge-purple">&#x25B6; {{ h.status }}</span>
+            {% else %}
+            <span class="exp-badge badge-warning">&#x2717; {{ h.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 11px;" onclick="triggerExperimentRun('{{ h.experiment_id }}')">
+              Re-run
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

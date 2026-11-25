@@ -1,0 +1,4 @@
+fold,records,ratio,start_time_utc,end_time_utc,real_count,fake_count,fake_prevalence,events_present
+train,1194,0.7003,2014-08-09 23:47:46+00:00,2015-01-07 11:20:22+00:00,792,402,0.3367,"charliehebdo, ebola-essien, ferguson, gurlitt, ottawashooting, prince-toronto, sydneysiege"
+val,170,0.0997,2015-01-07 11:23:15+00:00,2015-01-09 09:12:06+00:00,89,81,0.4765,charliehebdo
+test,341,0.2,2015-01-09 09:15:09+00:00,2015-03-27 20:17:38+00:00,186,155,0.4545,"charliehebdo, germanwings-crash, putinmissing"

@@ -1,0 +1,48 @@
+================================================================================
+ GUI RUNNER: Starting R1: Source-Disjoint Baseline
+ Script: run_r1_baseline.py | Timestamp: 2026-11-10T09:36:27.823299+00:00
+ Command: C:\Users\Hp\AppData\Local\Python\pythoncore-3.14-64\python.exe -u C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\run_r1_baseline.py
+================================================================================
+
+[2026-11-10 15:06:38] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+
+================================================================================
+ EXECUTING R1: SOURCE-DISJOINT EVALUATION ON LIAR DATASET
+================================================================================
+[*] Total LIAR records: 11552
+[*] Total unique speakers: 3112
+[2026-11-10 15:06:38] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+
+--- Source Allocation Summary ---
+  Train :  8086 records (70.0%) | 2293 speakers | Real: 4583, Fake: 3503
+  Val   :  1155 records (10.0%) | 193 speakers | Real: 656, Fake: 499
+  Test  :  2311 records (20.0%) | 626 speakers | Real: 1260, Fake: 1051
+
+[+] Tuning Logistic Regression C on Validation Speakers fold...
+  C = 0.01   -> Val Macro-F1: 0.5690 | Accuracy: 0.5697
+  C = 0.1    -> Val Macro-F1: 0.5715 | Accuracy: 0.5723
+  C = 1.0    -> Val Macro-F1: 0.5790 | Accuracy: 0.5810
+  C = 10.0   -> Val Macro-F1: 0.5503 | Accuracy: 0.5541
+  C = 100.0  -> Val Macro-F1: 0.5391 | Accuracy: 0.5455
+
+[✓] Selected Best Hyperparameter: C = 1.0 (Validation Macro-F1 = 0.5790)
+
+[+] Evaluating Model on Unseen Speakers Test Fold...
+-----------------------------------------------------------------
+ R1 SOURCE-DISJOINT TEST PERFORMANCE (C = 1.0)
+-----------------------------------------------------------------
+ Macro-F1 (Primary)   : 0.6124
+ Accuracy             : 0.6170
+ Macro Precision      : 0.6131
+ Macro Recall         : 0.6122
+ False Positive Rate  : 0.3341
+-----------------------------------------------------------------
+
+================================================================================
+ R1 SOURCE-DISJOINT EVALUATION COMPLETED SUCCESSFULLY
+================================================================================
+
+
+================================================================================
+ EXECUTION FINISHED: Status=COMPLETED | ExitCode=0 | Runtime=23.81s
+================================================================================

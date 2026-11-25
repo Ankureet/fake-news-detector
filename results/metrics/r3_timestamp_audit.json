@@ -1,0 +1,99 @@
+{
+  "dataset_name": "PHEME",
+  "timestamp_source": "Source tweet 'created_at' field (original rumour initiating post)",
+  "audit_timestamp_iso": "2026-11-10T09:48:28.887615+00:00",
+  "total_records_audited": 1705,
+  "total_excluded_records": "N/A",
+  "valid_timestamps": 1705,
+  "missing_timestamps": 0,
+  "failed_parsing_count": 0,
+  "timestamp_validity_pct": 100.0,
+  "earliest_timestamp_utc": "2014-08-09 23:47:46+00:00",
+  "latest_timestamp_utc": "2015-03-27 20:17:38+00:00",
+  "duration_days": 229.85,
+  "exact_duplicate_statements_count": 69,
+  "unique_exact_duplicate_statements": 32,
+  "event_timeline": [
+    {
+      "event": "ferguson",
+      "record_count": 18,
+      "real_count": 10,
+      "fake_count": 8,
+      "fake_ratio": 0.4444,
+      "earliest_timestamp_utc": "2014-08-09 23:47:46+00:00",
+      "latest_timestamp_utc": "2014-08-15 23:20:59+00:00"
+    },
+    {
+      "event": "ebola-essien",
+      "record_count": 14,
+      "real_count": 0,
+      "fake_count": 14,
+      "fake_ratio": 1.0,
+      "earliest_timestamp_utc": "2014-10-12 14:44:23+00:00",
+      "latest_timestamp_utc": "2014-10-15 07:23:48+00:00"
+    },
+    {
+      "event": "ottawashooting",
+      "record_count": 401,
+      "real_count": 329,
+      "fake_count": 72,
+      "fake_ratio": 0.1796,
+      "earliest_timestamp_utc": "2014-10-22 13:57:33+00:00",
+      "latest_timestamp_utc": "2014-10-22 23:55:12+00:00"
+    },
+    {
+      "event": "prince-toronto",
+      "record_count": 222,
+      "real_count": 0,
+      "fake_count": 222,
+      "fake_ratio": 1.0,
+      "earliest_timestamp_utc": "2014-11-03 22:29:15+00:00",
+      "latest_timestamp_utc": "2014-11-05 02:59:26+00:00"
+    },
+    {
+      "event": "gurlitt",
+      "record_count": 59,
+      "real_count": 59,
+      "fake_count": 0,
+      "fake_ratio": 0.0,
+      "earliest_timestamp_utc": "2014-11-20 01:20:18+00:00",
+      "latest_timestamp_utc": "2014-11-24 11:49:01+00:00"
+    },
+    {
+      "event": "sydneysiege",
+      "record_count": 468,
+      "real_count": 382,
+      "fake_count": 86,
+      "fake_ratio": 0.1838,
+      "earliest_timestamp_utc": "2014-12-14 23:08:15+00:00",
+      "latest_timestamp_utc": "2014-12-15 15:55:37+00:00"
+    },
+    {
+      "event": "charliehebdo",
+      "record_count": 309,
+      "real_count": 193,
+      "fake_count": 116,
+      "fake_ratio": 0.3754,
+      "earliest_timestamp_utc": "2015-01-07 11:06:08+00:00",
+      "latest_timestamp_utc": "2015-01-09 16:36:56+00:00"
+    },
+    {
+      "event": "putinmissing",
+      "record_count": 9,
+      "real_count": 0,
+      "fake_count": 9,
+      "fake_ratio": 1.0,
+      "earliest_timestamp_utc": "2015-03-13 00:19:05+00:00",
+      "latest_timestamp_utc": "2015-03-14 17:26:00+00:00"
+    },
+    {
+      "event": "germanwings-crash",
+      "record_count": 205,
+      "real_count": 94,
+      "fake_count": 111,
+      "fake_ratio": 0.5415,
+      "earliest_timestamp_utc": "2015-03-24 10:39:27+00:00",
+      "latest_timestamp_utc": "2015-03-27 20:17:38+00:00"
+    }
+  ]
+}

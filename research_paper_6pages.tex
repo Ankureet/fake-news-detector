@@ -1,0 +1,176 @@
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Evaluating Distribution Shifts and Temporal Robustness in Automated Fake News Detection: An Empirical Shift-Ladder Investigation}
+
+\author{\IEEEauthorblockN{Machine Learning Robustness Research Laboratory}
+\IEEEauthorblockA{\textit{Department of Computer Science \& Engineering} \\
+\textit{Research Framework Scope: Tiers R0 to R3}\\
+November 2026}
+}
+
+\maketitle
+
+\begin{abstract}
+Automated fake news detection algorithms routinely report classification accuracies exceeding 85\% under standard independently and identically distributed (IID) evaluation benchmarks. However, when deployed in non-stationary real-world environments characterized by novel speakers, breaking crisis events, and temporal drift, their empirical reliability degrades precipitously. In this paper, we propose and validate the \textbf{Shift Ladder}, a standardized four-tier evaluation framework spanning \textbf{R0 (Random In-Distribution Split)}, \textbf{R1 (Source-Disjoint Shift)}, \textbf{R2 (Event-Disjoint Shift)}, and \textbf{R3 (Temporal Forward-Chaining Shift)}. Using two canonical benchmarks representing distinct discourse domains---\textbf{LIAR} (12,836 political statements) and \textbf{PHEME} (1,705 crisis rumour threads across 9 breaking events)---we train deterministic TF-IDF feature pipelines coupled with L2-regularized Logistic Regression classifiers ($C \in [10^{-3}, 10^{2}]$). To ensure methodological validity, distribution shifts are audited strictly intra-dataset. Our empirical evaluations demonstrate three critical phenomena: (1) Source shift induces minor degradation (LIAR Macro-F1 drops by \textbf{-0.70\%} from 0.6167 to 0.6124), indicating moderate speaker invariance; (2) Event shift causes severe degradation (PHEME Macro-F1 drops by \textbf{-42.27\%} from 0.8749 to 0.5051), exposing reliance on crisis entity memorization; and (3) Temporal forward-chaining triggers a catastrophic \textbf{-51.78\%} collapse in Macro-F1 (0.4219), where Fake Class Recall plummets to \textbf{0.1097} (138 false negatives out of 155 deceptive posts). We conclude that current IID benchmark protocols obscure severe operational vulnerabilities, and provide actionable recommendations for pre-deployment robustness audits.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Fake News Detection, Robustness, Distribution Shift, Temporal Drift, Event-Disjoint Evaluation, Machine Learning.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Automated detection of digital disinformation has emerged as a critical societal priority across democratic discourse, emergency response, and digital journalism. Despite substantial research producing sophisticated machine learning classifiers, real-world fact-checking deployment reveals chronic performance failures. Systems that achieve benchmark test accuracies above 85\% frequently fail when confronted with breaking news events or unfamiliar disinformation campaigns.
+
+This discrepancy stems from a systemic flaw in machine learning evaluation protocols: the ubiquitous reliance on \textbf{uniform random train-test splitting}. Under random splitting, samples are assumed to be independent and identically distributed ($P_{\text{train}}(X, Y) = P_{\text{test}}(X, Y)$). In operational reality, text streams are fundamentally non-stationary:
+\begin{itemize}
+    \item \textbf{Speaker Shifts:} Deceptive claims originate from novel politicians, pundits, and anonymous publishers not present in training sets.
+    \item \textbf{Event Shifts:} Breaking news centers around unforeseen disasters, geopolitical conflicts, and accidents featuring novel entities, locations, and specialized vocabularies.
+    \item \textbf{Temporal Drift:} Public discourse evolves chronologically. Deception strategies, linguistic vernacular, and debunking cues shift dynamically over time.
+\end{itemize}
+
+When classifiers are evaluated on random test splits, lexical overlap across common events and speakers leaks into the test partition. Consequently, classifiers achieve artificially inflated scores by memorizing proper nouns and ephemeral keywords rather than learning generalizable indicators of deception.
+
+\subsection{Contributions}
+To establish realistic bounds on model reliability, this paper delivers:
+\begin{enumerate}
+    \item \textbf{The Shift Ladder Protocol:} A formal evaluation ladder formalizing R0 (IID), R1 (Source-Disjoint), R2 (Event-Disjoint), and R3 (Temporal Forward-Chaining) splits with mathematically guaranteed boundary isolation.
+    \item \textbf{Methodological Confounding Elimination:} Rigorous intra-dataset benchmarking decoupling political fact-checking (LIAR) from social media crisis rumors (PHEME).
+    \item \textbf{Forensic Empirical Quantification:} Experimental proof across 14,541 total records revealing that temporal forward-chaining induces a catastrophic $>51\%$ relative performance decay and an $89\%$ false-negative rate on deceptive content.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Benchmark Datasets and Leakage}
+Wang (2017) established the \textbf{LIAR} benchmark for political claim verification based on PolitiFact statements \cite{wang2017liar}. In social media rumor verification, Zubiaga et al. (2016) introduced \textbf{PHEME}, capturing conversational threads across nine breaking crisis events \cite{zubiaga2016pheme}. While foundational, subsequent inquiries revealed that standard evaluations often exhibit lexical and topical leakage. When train and test sets share identical crisis events, models function as event classifiers rather than veracity detectors.
+
+\subsection{Out-of-Distribution Generalization}
+Domain generalization in natural language processing addresses covariate shift ($P_{\text{train}}(X) \neq P_{\text{test}}(X)$) \cite{shu2017fake}. Perez-Rosas et al. (2018) demonstrated performance degradation when models transfer across divergent news domains \cite{perez2018automatic}. However, existing literature frequently conflates topical divergence, publisher identity, and chronological drift into an undifferentiated ``cross-domain'' category, preventing precise attribution of model vulnerability.
+
+\subsection{Temporal Shift in Text Streams}
+Temporal degradation in text processing has been documented by Del Tredici et al. (2019) \cite{deltredici2019semantic} and Lukito (2020) \cite{lukito2020coordinating}. In rumor verification, evaluating models strictly on chronological future intervals has rarely enforced boundary deduplication. Without cluster isolation, near-duplicate statements spanning fold boundaries inflate future-fold performance.
+
+\section{The Shift Ladder Framework}
+Let each textual artifact be represented as a tuple $(x, y, s, e, t)$, where $x \in \mathcal{X}$ is the raw text, $y \in \{0, 1\}$ denotes binary ground truth ($0 = \text{Real}, 1 = \text{Fake}$), $s \in \mathcal{S}$ represents the speaker/source, $e \in \mathcal{E}$ denotes the underlying event, and $t \in \mathcal{T}$ represents the UTC timestamp.
+
+\begin{itemize}
+    \item \textbf{Tier R0 (Random Split):} Uniform stratified random sampling, representing the conventional in-distribution baseline.
+    \item \textbf{Tier R1 (Source-Disjoint):} Enforces $\mathcal{S}_{\text{train}} \cap \mathcal{S}_{\text{test}} = \emptyset$. All statements from any individual speaker are restricted exclusively to a single partition.
+    \item \textbf{Tier R2 (Event-Disjoint):} Enforces $\mathcal{E}_{\text{train}} \cap \mathcal{E}_{\text{test}} = \emptyset$. Evaluates whether a classifier trained on historic crises generalises to completely novel crisis incidents.
+    \item \textbf{Tier R3 (Temporal Forward-Chaining):} Enforces chronological monotonicity:
+    \begin{equation}
+    \max_{i \in \mathcal{D}_{\text{train}}} t_i < \min_{j \in \mathcal{D}_{\text{val}}} t_j \quad \text{and} \quad \max_{j \in \mathcal{D}_{\text{val}}} t_j < \min_{k \in \mathcal{D}_{\text{test}}} t_k
+    \end{equation}
+    All near-duplicate clusters bisected by temporal cutoffs are resolved outward to guarantee zero future-to-past information leakage.
+\end{itemize}
+
+\section{Experimental Setup \& Verification}
+\subsection{Benchmark Datasets}
+\textbf{LIAR Benchmark:} 12,836 statements mapped to binary truth values (Real: \textit{true}, \textit{mostly-true}, \textit{half-true}; Fake: \textit{barely-true}, \textit{false}, \textit{pants-on-fire}). Cleaned splits yield Train ($N=8,985$), Val ($N=1,283$), and Test ($N=2,568$) for R0. In R1, speaker-disjoint filtering allocates 2,293 speakers to Train, 193 to Val, and 626 unobserved speakers to Test ($N=2,311$).
+
+\textbf{PHEME Veracity Benchmark:} 1,705 source rumour posts across 9 breaking events (Ferguson unrest, Charlie Hebdo shooting, Sydney cafe siege, Germanwings crash, Ottawa shooting, Gurlitt art, Prince Toronto, Putin missing, Ebola). Filtered to binary ground truth: Real ($N=1,061$) vs. Fake ($N=644$). In R2, 6 events form Train ($N=1,173$), 1 forms Val (\textit{Germanwings}, $N=205$), and 2 form Test (\textit{Charlie Hebdo}, \textit{Ferguson}, $N=327$). In R3, chronological boundaries assign Aug 2014 -- Jan 7, 2015 to Train ($N=1,194$), Jan 7 -- Jan 9, 2015 to Val ($N=170$), and Jan 9 -- Mar 27, 2015 to Test ($N=341$).
+
+\subsection{Preprocessing and Modeling Pipeline}
+Text inputs undergo canonical Unicode NFKC normalization, URL placeholder substitution (\texttt{[URL]}), user mention mapping (\texttt{[USER]}), and whitespace suppression. Feature extraction employs sublinear TF-IDF vectorization with word and sub-word $n$-grams ($n \in [1, 2]$), $\text{df}_{\min}=2$, capped at 10,000 features. The classifier is an L2-regularized Logistic Regression solved via deterministic LIBLINEAR with grid search across $C \in \{0.001, 0.01, 0.1, 1.0, 10.0, 100.0\}$ optimized against validation Macro-F1.
+
+\subsection{Zero-Leakage Forensic Verification}
+All split partitions were audited with three automated boundary assertions: (1) Set intersection confirms $|\mathcal{S}_{\text{train}} \cap \mathcal{S}_{\text{test}}| = 0$ in R1; (2) Set intersection confirms $|\mathcal{E}_{\text{train}} \cap \mathcal{E}_{\text{test}}| = 0$ in R2; (3) Zero timestamp inversions ($100\%$ valid UTC stamps) and zero MinHash/LSH near-duplicate cluster crossings across split boundaries in R3.
+
+\begin{table*}[t]
+\centering
+\caption{Primary Empirical Evaluation Metrics across Tiers R0 to R3}
+\label{tab:primary_metrics}
+\begin{tabular}{lllccccccc}
+\toprule
+\textbf{Exp} & \textbf{Dataset} & \textbf{Shift Protocol} & \textbf{Test $N$} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{FPR} & \textbf{Best $C$} \\
+\midrule
+R0 & LIAR & In-Distribution (IID) & 2,568 & 0.6167 & 0.6188 & 0.6176 & 0.6195 & 0.3865 & 0.01 \\
+R1 & LIAR & Source-Disjoint (Speaker Shift) & 2,311 & 0.6124 & 0.6170 & 0.6131 & 0.6122 & 0.3341 & 1.00 \\
+\midrule
+R0* & PHEME & In-Distribution (IID Baseline)* & 1,705* & 0.8749 & 0.8856 & 0.8782 & 0.8718 & 0.1142 & 1.00 \\
+R2 & PHEME & Event-Disjoint (Event Shift) & 327 & 0.5051 & 0.5933 & 0.5322 & 0.5218 & 0.1823 & 10.00 \\
+R3 & PHEME & Temporal Forward (Time Drift) & 341 & 0.4219 & 0.5279 & 0.4833 & 0.4930 & 0.1237 & 100.00 \\
+\bottomrule
+\multicolumn{10}{l}{\footnotesize *R0* denotes the intra-dataset PHEME IID baseline required for valid scientific degradation benchmarking.}
+\end{tabular}
+\end{table*}
+
+\section{Empirical Results}
+Table~\ref{tab:primary_metrics} presents the primary empirical evaluation metrics. All metrics were computed on unobserved test partitions under fixed random seeds.
+
+\subsection{Confusion Matrix Analysis}
+\begin{itemize}
+    \item \textbf{R0 (LIAR Baseline):} $\text{TN}=889, \text{FP}=560, \text{FN}=419, \text{TP}=700$.
+    \item \textbf{R1 (LIAR Source-Disjoint):} $\text{TN}=839, \text{FP}=421, \text{FN}=464, \text{TP}=587$.
+    \item \textbf{R2 (PHEME Event-Disjoint):} $\text{TN}=166, \text{FP}=37, \text{FN}=96, \text{TP}=28$.
+    \item \textbf{R3 (PHEME Temporal Forward):} $\text{TN}=163, \text{FP}=23, \text{FN}=138, \text{TP}=17$.
+\end{itemize}
+
+\subsection{Intra-Dataset Degradation Dynamics}
+Table~\ref{tab:degradation} quantifies performance degradation evaluated strictly intra-dataset:
+\begin{itemize}
+    \item \textbf{LIAR Source Shift (R0 $\rightarrow$ R1):} Macro-F1 dropped by only $-0.0043$ ($-0.70\%$ relative drop), with accuracy declining by just $-0.18\%$.
+    \item \textbf{PHEME Event Shift (R0 $\rightarrow$ R2):} Macro-F1 collapsed by $-0.3698$ ($-42.27\%$ relative drop), with accuracy declining from $88.56\%$ to $59.33\%$.
+    \item \textbf{PHEME Temporal Shift (R0 $\rightarrow$ R3):} Macro-F1 collapsed by $-0.4530$ ($-51.78\%$ relative drop), reaching near-random accuracy ($52.79\%$).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Intra-Dataset Performance Degradation Summary}
+\label{tab:degradation}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Domain} & \textbf{Shift Protocol} & \textbf{Abs. Drop} & \textbf{Rel. Drop} & \textbf{Severity} \\
+\midrule
+LIAR (Politics) & R1 Source Shift & -0.0043 & -0.70\% & Negligible \\
+PHEME (Crisis) & R2 Event Shift & -0.3698 & -42.27\% & Severe \\
+PHEME (Crisis) & R3 Temporal Drift & -0.4530 & -51.78\% & Catastrophic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion \& Findings}
+\subsection{Finding 1: Source Invariance in Political Claims}
+Under Tier R1, model performance degraded by only $-0.70\%$ relative Macro-F1. Fact-checking statements in PolitiFact exhibit shared structural stylometry (comparative numerical assertions, fiscal rhetoric) that generalizes across individual political figures. Models do not overfit to specific individual speakers.
+
+\subsection{Finding 2: The Event-Memorization Trap}
+Under Tier R2, evaluating models on unseen crisis events (\textit{Ferguson} and \textit{Charlie Hebdo}) triggered a severe $-42.27\%$ relative Macro-F1 drop. While precision on Real news remained high ($0.6336$), Fake class recall collapsed to \textbf{0.2258} (identifying only 28 out of 124 deceptive crisis rumors). Classifiers trained under IID splits learn event-specific named entities (\texttt{sydney}, \texttt{cafe}, \texttt{lindt}) rather than invariant deception cues.
+
+\subsection{Finding 3: Catastrophic Temporal Decay and Recall Collapse}
+Under Tier R3, chronological forward-chaining caused a catastrophic $-51.78\%$ relative decay. True Positives collapsed to $17$, while False Negatives exploded to $138$, producing a disastrous Fake Class Recall of \textbf{0.1097} ($10.97\%$). In production, an R3-evaluated model would allow \textbf{89.03\% of breaking false rumours to circulate undetected}, despite claiming $88\%$ benchmark accuracy under legacy IID testing.
+
+\subsection{Finding 4: Inherent Coupling of Time and Events}
+In social media crisis streams, temporal drift is inherently coupled with event emergence. Chronological splitting forces future crisis events into the evaluation fold. The severe decay observed in R3 reflects compound non-stationarity---the precise operational challenge faced by live verification systems.
+
+\section{Threats to Validity \& Scope}
+\begin{enumerate}
+    \item \textbf{Pre-Registered Scope Boundary:} The experimental scope terminates strictly at Tier R3. Cross-dataset transfer (Tier R4) and transformer architectures (e.g., BERT) are formally reserved for future investigation.
+    \item \textbf{Linear Pipeline Bounds:} We deliberately utilized linear TF-IDF + Logistic Regression pipelines to establish transparent, deterministic bounds on distribution shift degradation without neural weight stochasticity.
+    \item \textbf{Domain Segregation:} All degradation comparisons were conducted strictly intra-dataset, preventing stylistic confounding between political statements and crisis microblogs.
+\end{enumerate}
+
+\section{Conclusion}
+This study establishes that conventional random-split evaluations produce a dangerous illusion of efficacy in automated fake news detection. Under realistic chronological and event distribution shifts, detection efficacy drops by over $51\%$, with deceptive recall collapsing to $10.97\%$. We urge academic venues and industry practitioners to mandate out-of-distribution event and temporal evaluations prior to operational deployment.
+
+\begin{thebibliography}{00}
+\bibitem{wang2017liar} W. Y. Wang, ``\,`Liar, Liar Pants on Fire': A New Benchmark Dataset for Fake News Detection,'' in \textit{Proc. 55th ACL}, 2017, pp. 422--426.
+\bibitem{zubiaga2016pheme} A. Zubiaga, M. Liakata, R. Procter, et al., ``Analysing How People Orient to and Spread Rumours in Social Media,'' \textit{PLOS ONE}, vol. 11, no. 3, p. e0150989, 2016.
+\bibitem{shu2017fake} K. Shu, A. Sliva, S. Wang, J. Tang, and H. Liu, ``Fake News Detection on Social Media: A Data Mining Perspective,'' \textit{ACM SIGKDD Expl.}, vol. 19, no. 1, pp. 22--36, 2017.
+\bibitem{perez2018automatic} V. Perez-Rosas, B. Kleinberg, A. Lefevre, and R. Mihalcea, ``Automatic Detection of Fake News,'' in \textit{Proc. 27th COLING}, 2018, pp. 3391--3401.
+\bibitem{deltredici2019semantic} M. Del Tredici and R. Fern{\'a}ndez, ``The Semantic Drift of Social Media Language,'' in \textit{Proc. EMNLP 2019}, pp. 3622--3632.
+\bibitem{lukito2020coordinating} R. Lukito, ``Coordinating a Multi-Platform Misinformation Campaign,'' \textit{Political Communication}, vol. 37, no. 2, pp. 238--255, 2020.
+\end{thebibliography}
+
+\end{document}

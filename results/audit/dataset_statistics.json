@@ -1,0 +1,250 @@
+{
+  "size_stats": {
+    "splits": {
+      "train": {
+        "records": 10269,
+        "columns": 18,
+        "memory_kb": 10749.55
+      },
+      "valid": {
+        "records": 1284,
+        "columns": 18,
+        "memory_kb": 1345.97
+      },
+      "test": {
+        "records": 1283,
+        "columns": 18,
+        "memory_kb": 1342.37
+      }
+    },
+    "total_records": 12836
+  },
+  "exact_duplicates": {
+    "within_split_duplicates": {
+      "train": 17,
+      "valid": 0,
+      "test": 0
+    },
+    "total_verbatim_cross_leakage_count": 9,
+    "leakage_breakdown": {
+      "valid_leaked": 5,
+      "test_leaked": 4
+    }
+  },
+  "near_duplicates": {
+    "evaluated_records": 5000,
+    "threshold": 0.8,
+    "near_duplicate_pairs_found": 11
+  },
+  "class_metrics": {
+    "train": {
+      "total": 10269,
+      "fake_count": 4497,
+      "real_count": 5772,
+      "fake_pct": 43.79,
+      "real_pct": 56.21,
+      "imbalance_ratio": 1.284,
+      "class_entropy_bits": 0.9889
+    },
+    "valid": {
+      "total": 1284,
+      "fake_count": 616,
+      "real_count": 668,
+      "fake_pct": 47.98,
+      "real_pct": 52.02,
+      "imbalance_ratio": 1.084,
+      "class_entropy_bits": 0.9988
+    },
+    "test": {
+      "total": 1283,
+      "fake_count": 556,
+      "real_count": 727,
+      "fake_pct": 43.34,
+      "real_pct": 56.66,
+      "imbalance_ratio": 1.308,
+      "class_entropy_bits": 0.9871
+    }
+  },
+  "source_metrics": {
+    "unique_sources": 2916,
+    "total_source_instances": 10269,
+    "shannon_entropy_bits": 9.6502,
+    "normalized_entropy": 0.8384,
+    "herfindahl_index_hhi": 61.87,
+    "gini_coefficient": 0.6407,
+    "top_10_sources": [
+      {
+        "speaker": "barack-obama",
+        "count": 493,
+        "share_pct": 4.8
+      },
+      {
+        "speaker": "donald-trump",
+        "count": 274,
+        "share_pct": 2.67
+      },
+      {
+        "speaker": "hillary-clinton",
+        "count": 239,
+        "share_pct": 2.33
+      },
+      {
+        "speaker": "mitt-romney",
+        "count": 180,
+        "share_pct": 1.75
+      },
+      {
+        "speaker": "scott-walker",
+        "count": 150,
+        "share_pct": 1.46
+      },
+      {
+        "speaker": "john-mccain",
+        "count": 148,
+        "share_pct": 1.44
+      },
+      {
+        "speaker": "chain-email",
+        "count": 142,
+        "share_pct": 1.38
+      },
+      {
+        "speaker": "rick-perry",
+        "count": 142,
+        "share_pct": 1.38
+      },
+      {
+        "speaker": "marco-rubio",
+        "count": 117,
+        "share_pct": 1.14
+      },
+      {
+        "speaker": "rick-scott",
+        "count": 115,
+        "share_pct": 1.12
+      }
+    ]
+  },
+  "source_dependence": {
+    "speakers_evaluated": 97,
+    "total_statements_evaluated": 4686,
+    "chi2_statistic": 649.73,
+    "p_value": 4.156325464593267e-83,
+    "degrees_of_freedom": 96,
+    "cramers_v": 0.3724,
+    "mutual_information_bits": 0.106,
+    "shortcut_risk": "HIGH (Models can exploit speaker identity as a spurious shortcut)"
+  },
+  "topic_metrics": {
+    "unique_topics": 142,
+    "jensen_shannon_divergence": 0.0125,
+    "divergence_interpretation": "Low topic shift (Fake and Real discuss similar themes)"
+  },
+  "pmi_shortcuts": {
+    "vocabulary_evaluated": 1317,
+    "top_10_fake_shortcut_words": [
+      {
+        "word": "ken",
+        "pmi_fake": 1.0979,
+        "fake_occurrences": 14
+      },
+      {
+        "word": "face",
+        "pmi_fake": 1.0104,
+        "fake_occurrences": 14
+      },
+      {
+        "word": "radical",
+        "pmi_fake": 0.9845,
+        "fake_occurrences": 12
+      },
+      {
+        "word": "hikes",
+        "pmi_fake": 0.9845,
+        "fake_occurrences": 12
+      },
+      {
+        "word": "murphy",
+        "pmi_fake": 0.9845,
+        "fake_occurrences": 12
+      },
+      {
+        "word": "frank",
+        "pmi_fake": 0.9845,
+        "fake_occurrences": 12
+      },
+      {
+        "word": "bureaucrats",
+        "pmi_fake": 0.9109,
+        "fake_occurrences": 13
+      },
+      {
+        "word": "benghazi",
+        "pmi_fake": 0.8829,
+        "fake_occurrences": 20
+      },
+      {
+        "word": "groups",
+        "pmi_fake": 0.8691,
+        "fake_occurrences": 15
+      },
+      {
+        "word": "talking",
+        "pmi_fake": 0.8284,
+        "fake_occurrences": 13
+      }
+    ],
+    "top_10_real_shortcut_words": [
+      {
+        "word": "twenty",
+        "pmi_real": 0.8309,
+        "real_occurrences": 21
+      },
+      {
+        "word": "bottom",
+        "pmi_real": 0.7743,
+        "real_occurrences": 24
+      },
+      {
+        "word": "decades",
+        "pmi_real": 0.7667,
+        "real_occurrences": 21
+      },
+      {
+        "word": "share",
+        "pmi_real": 0.7569,
+        "real_occurrences": 18
+      },
+      {
+        "word": "nationally",
+        "pmi_real": 0.7484,
+        "real_occurrences": 16
+      },
+      {
+        "word": "vetoed",
+        "pmi_real": 0.7378,
+        "real_occurrences": 14
+      },
+      {
+        "word": "statewide",
+        "pmi_real": 0.7378,
+        "real_occurrences": 14
+      },
+      {
+        "word": "region",
+        "pmi_real": 0.7313,
+        "real_occurrences": 13
+      },
+      {
+        "word": "worth",
+        "pmi_real": 0.7198,
+        "real_occurrences": 24
+      },
+      {
+        "word": "wealth",
+        "pmi_real": 0.6934,
+        "real_occurrences": 19
+      }
+    ]
+  }
+}

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection (6-Page Research Paper)</title>
+  <style>
+    /* =========================================================================
+       Strict 6-Page A4 Academic Research Paper Layout (IEEE Two-Column Style)
+       Print Settings: A4, Scale 100%, Margins: None (handled by .page padding)
+       ========================================================================= */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: #111827;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Screen-only toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar .meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar .badge {
+      background: #6d28d9;
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .toolbar button {
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .toolbar button:hover {
+      background: #6d28d9;
+    }
+
+    .document-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 0 36px 0;
+    }
+
+    /* Fixed A4 Page Container: Strictly 6 Pages */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 13mm 13mm 14mm 13mm;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .running-header {
+      font-size: 7.5pt;
+      color: #475569;
+      border-bottom: 0.6pt solid #cbd5e1;
+      padding-bottom: 2.5pt;
+      margin-bottom: 7pt;
+      display: flex;
+      justify-content: space-between;
+      font-style: italic;
+    }
+
+    .running-footer {
+      margin-top: auto;
+      padding-top: 3pt;
+      border-top: 0.6pt solid #cbd5e1;
+      font-size: 7.5pt;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Title Block on Page 1 */
+    .paper-header {
+      text-align: center;
+      margin-bottom: 8pt;
+      border-bottom: 1pt solid #1e293b;
+      padding-bottom: 7pt;
+    }
+
+    .paper-title {
+      font-size: 15.5pt;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #0f172a;
+      margin: 0 0 5pt 0;
+    }
+
+    .paper-authors {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0 0 2pt 0;
+    }
+
+    .paper-affiliation {
+      font-size: 8.2pt;
+      color: #475569;
+      font-style: italic;
+      margin: 0;
+    }
+
+    /* Two-column academic body */
+    .two-col {
+      column-count: 2;
+      column-gap: 6mm;
+      column-fill: balance;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .abstract-box {
+      background: #f8fafc;
+      border-left: 2.2pt solid #4c1d95;
+      padding: 5pt 7pt;
+      margin-bottom: 6pt;
+      font-size: 8.4pt;
+      line-height: 1.28;
+      text-align: justify;
+    }
+
+    .abstract-box strong {
+      color: #0f172a;
+    }
+
+    .keywords {
+      font-size: 8pt;
+      line-height: 1.25;
+      margin: 0 0 7pt 0;
+      color: #1e293b;
+      text-align: justify;
+    }
+
+    h2 {
+      font-size: 9.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3pt;
+      color: #0f172a;
+      border-bottom: 0.6pt solid #94a3b8;
+      padding-bottom: 1.5pt;
+      margin: 6.5pt 0 4pt 0;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 8.9pt;
+      font-weight: 700;
+      font-style: italic;
+      color: #1e293b;
+      margin: 5pt 0 2.5pt 0;
+      break-after: avoid;
+    }
+
+    p {
+      font-size: 8.6pt;
+      line-height: 1.29;
+      margin: 0 0 4.5pt 0;
+      text-align: justify;
+      hyphens: auto;
+    }
+
+    ul, ol {
+      margin: 2pt 0 5pt 0;
+      padding-left: 13pt;
+      font-size: 8.4pt;
+      line-height: 1.27;
+      text-align: justify;
+    }
+
+    li {
+      margin-bottom: 2pt;
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 7.7pt;
+      background: #f1f5f9;
+      padding: 0.5pt 2pt;
+      border-radius: 2pt;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 0.5pt solid #cbd5e1;
+      padding: 3.5pt 6pt;
+      margin: 4pt 0 5pt 0;
+      font-size: 8.3pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .eq-num {
+      font-size: 8pt;
+      color: #475569;
+    }
+
+    /* Tables */
+    .table-block {
+      margin: 5pt 0 6pt 0;
+      break-inside: avoid;
+    }
+
+    .table-caption {
+      font-size: 7.8pt;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 2.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.2pt;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.3pt;
+      line-height: 1.2;
+    }
+
+    th, td {
+      border-top: 0.5pt solid #94a3b8;
+      border-bottom: 0.5pt solid #cbd5e1;
+      padding: 2.2pt 3pt;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      border-top: 1.1pt solid #0f172a;
+      border-bottom: 0.9pt solid #0f172a;
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 1.1pt solid #0f172a;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .highlight-row {
+      background: #faf5ff;
+      font-weight: 600;
+    }
+
+    .drop-bad {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .drop-ok {
+      color: #047857;
+      font-weight: 700;
+    }
+
+    /* Figures */
+    .figure-block {
+      margin: 5pt 0 6pt 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .figure-block img {
+      max-width: 100%;
+      height: auto;
+      border: 0.5pt solid #cbd5e1;
+      border-radius: 2pt;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .figure-caption {
+      font-size: 7.5pt;
+      line-height: 1.22;
+      color: #334155;
+      margin-top: 2.5pt;
+      text-align: justify;
+    }
+
+    .mini-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3pt;
+      margin-bottom: 2pt;
+    }
+
+    .mini-grid-3 img {
+      width: 100%;
+      height: auto;
+      border: 0.5pt solid #cbd5e1;
+    }
+
+    .full-span-block {
+      width: 100%;
+      margin-bottom: 5pt;
+    }
+
+    /* References */
+    .ref-list {
+      padding-left: 0;
+      list-style: none;
+      font-size: 7.7pt;
+      line-height: 1.24;
+    }
+
+    .ref-list li {
+      margin-bottom: 3.2pt;
+      text-align: justify;
+      padding-left: 15pt;
+      text-indent: -15pt;
+    }
+
+    /* Print Override */
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .document-wrapper {
+        padding: 0;
+        gap: 0;
+        display: block;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="meta">
+      <span class="badge">EXACTLY 6 PAGES (A4)</span>
+      <span>Research Paper: Fake News Robustness Evaluation Framework &amp; <code>/test-article</code> Console</span>
+    </div>
+    <button onclick="window.print()">Print / Save as 6-Page PDF</button>
+  </div>
+
+  <div class="document-wrapper">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-1">
+      <div class="paper-header">
+        <h1 class="paper-title">A Framework for Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</h1>
+        <p class="paper-authors">Final-Year Research Evaluation &amp; Interactive Verification System (<code>http://127.0.0.1:5000/test-article</code>)</p>
+        <p class="paper-affiliation">Fake News Robustness Framework &bull; Protocols R0–R3 &bull; LIAR (PolitiFact) &amp; PHEME (Twitter Crisis Rumours) &bull; November 2026</p>
+      </div>
+
+      <div class="two-col">
+        <div class="abstract-box">
+          <strong>Abstract—</strong>Machine learning classifiers for automated fake news detection routinely achieve high accuracy under standard independent and identically distributed (IID) random splits, yet fail silently when deployed on emerging events, unseen speakers, or future timelines. To quantify this fragility rigorously, we present an end-to-end, deterministic evaluation framework and interactive web verification system implementing a four-stage <em>Shift Ladder</em> (<strong>R0–R3</strong>) across two heterogeneous benchmarks: the <strong>LIAR</strong> political claim corpus (12,836 statements) and the <strong>PHEME</strong> crisis rumour corpus (1,705 verified source tweets spanning nine breaking events from August 2014 to March 2015). Before model training, our pipeline enforces Unicode NFKC normalization, placeholder sanitization, Disjoint Set Union (DSU) duplicate clustering, and statistical bias auditing, revealing severe speaker-label dependence in LIAR (&chi;<sup>2</sup> = 649.73, <em>p</em> = 4.16 &times; 10<sup>&minus;83</sup>, Cramér's <em>V</em> = 0.3724) and verbatim cross-split leakage. Evaluating class-balanced TF-IDF (1–2 word n-grams) with Logistic Regression under strict zero-overlap verification shows only minor degradation under LIAR speaker shift (<strong>R0</strong> Macro-F1 = 0.6167 to <strong>R1</strong> = 0.6124, &minus;0.70%), but catastrophic collapse on PHEME under unseen-event shift (<strong>R0</strong> = 0.8749 to <strong>R2</strong> = 0.5051, &minus;42.27%) and chronological forward-chaining (<strong>R3</strong> = 0.4219, &minus;51.78%), where Fake recall falls to 0.1097. Finally, we deploy the serialized pipelines inside a Flask research dashboard featuring the <code>/test-article</code> inference console with real-time probability meters, n-gram weight attribution, and experimental disclaimers.
+        </div>
+
+        <p class="keywords"><strong><em>Index Terms</em>—</strong>Fake news detection, distribution shift, temporal drift, event-disjoint splitting, lexical shortcuts, TF-IDF, Logistic Regression, reproducible ML systems.</p>
+
+        <h2>I. Introduction</h2>
+        <p>Automated misinformation detection has become a critical research priority as false claims propagate rapidly across political discourse and breaking-news social streams. In standard supervised benchmarks, models are commonly evaluated via stratified random partitioning of a dataset into training, validation, and test folds. Under this independent and identically distributed (IID) assumption, surface-level n-gram classifiers and neural encoders frequently report strong classification metrics. However, real-world deployment violates the IID assumption across three fundamental axes: <em>source shift</em> (new speakers or authors), <em>event shift</em> (novel real-world crises), and <em>temporal drift</em> (chronological evolution of vocabulary and narratives).</p>
+
+        <p>When training and test splits share recurring speakers, near-duplicate claims, or tweets from the same breaking event, classifiers exploit <em>spurious lexical shortcuts</em>—such as entity names, hashtags, or speaker-specific phrasing—rather than generalizable veracity cues. Consequently, IID test metrics overestimate operational reliability while hiding severe failure modes on unseen future events.</p>
+
+        <p>To diagnose and measure this gap without methodological leakage, we design and implement a modular, deterministic evaluation framework coupled with an interactive Flask web application culminating at the <code>/test-article</code> prediction console. Our primary contributions are fourfold:</p>
+        <ul>
+          <li><strong>Canonical Schema &amp; Leakage-Safe Preprocessing:</strong> We unify LIAR and PHEME into a standardized schema using Unicode NFKC normalization, <code>[URL]</code>/<code>[USER]</code> masking, and Disjoint Set Union (DSU) duplicate clustering under fixed seed 42.</li>
+          <li><strong>Quantitative Dataset Quality &amp; Bias Audits:</strong> We measure verbatim cross-split leakage, source concentration (Shannon entropy, HHI, Gini), speaker-label dependence (&chi;<sup>2</sup>, Cramér's <em>V</em>), topic Jensen–Shannon divergence, and pointwise mutual information (PMI) shortcuts.</li>
+          <li><strong>Verified Shift-Ladder Protocol (R0–R3):</strong> We evaluate identical TF-IDF + Logistic Regression architectures under IID random split (R0), source-disjoint split (R1), event-disjoint split (R2), and chronological forward-chaining (R3) with strict intra-dataset degradation reporting.</li>
+          <li><strong>Interactive Verification Dashboard (<code>/test-article</code>):</strong> We expose all trained pipelines via a web UI and REST API (<code>/api/predict</code>) providing class probabilities, top-8 influential n-gram attributions, and transparency safeguards.</li>
+        </ul>
+
+        <h2>II. Problem Formulation &amp; Shift Ladder</h2>
+        <p>We formulate automated veracity assessment as binary classification over normalized text <em>x</em> &isin; <em>X</em> predicting <em>y</em> &isin; {0, 1}, where <code>0</code> denotes <em>Real</em> (truthful/verified) and <code>1</code> denotes <em>Fake</em> (false/misleading). Given the structural differences between curated political fact-checks and breaking Twitter crisis rumours, cross-dataset degradation comparisons (e.g., comparing LIAR R0 directly against PHEME R2) are methodologically invalid because they conflate platform conventions, utterance length, and annotation semantics. Accordingly, all robustness degradation is computed strictly <em>intra-dataset</em>.</p>
+
+        <div class="eq-box">
+          <span>&Delta;<sub>rel</sub>(R<sub>0</sub> &rarr; R<sub>k</sub>) = [ F1<sub>macro</sub>(R<sub>0</sub>) &minus; F1<sub>macro</sub>(R<sub>k</sub>) ] / F1<sub>macro</sub>(R<sub>0</sub>) &times; 100%</span>
+          <span class="eq-num">(1)</span>
+        </div>
+
+        <p>The Shift Ladder defines four progressively stricter evaluation regimes: <strong>R0 (Random Split)</strong> tests in-distribution generalization while grouping exact and near-duplicates into unified clusters; <strong>R1 (Source-Disjoint)</strong> partitions speakers so zero speakers appear in both training and evaluation folds; <strong>R2 (Event-Disjoint)</strong> partitions crisis events so test crises are completely unseen; and <strong>R3 (Temporal Forward-Chaining)</strong> enforces strict chronological ordering where max(<em>t</em><sub>train</sub>) &le; min(<em>t</em><sub>val</sub>) and max(<em>t</em><sub>val</sub>) &le; min(<em>t</em><sub>test</sub>).</p>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 1 of 6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 2                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-2">
+      <div class="running-header">
+        <span>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</span>
+        <span>Dataset Architecture &amp; Bias Audits</span>
+      </div>
+
+      <div class="two-col">
+        <h2>III. Datasets, Preprocessing &amp; Bias Audit</h2>
+
+        <h3>A. Benchmark Corpora and Label Mapping</h3>
+        <p>Our framework integrates two widely studied, domain-distinct benchmarks normalized to a 14-column canonical schema (<code>src/config.py</code>) with deterministic seed enforcement (<code>seed=42</code>):</p>
+        <ul>
+          <li><strong>LIAR (PolitiFact Political Claims):</strong> Contains 12,836 statements across official splits (10,269 train, 1,284 valid, 1,283 test). Following the standard Wang (2017) 6-to-2 binarization, <code>pants-fire</code>, <code>false</code>, and <code>barely-true</code> map to <strong>Fake (1)</strong>, while <code>half-true</code>, <code>mostly-true</code>, and <code>true</code> map to <strong>Real (0)</strong>. Across the full corpus, train contains 4,497 Fake (43.79%) and 5,772 Real (56.21%) records; valid has 47.98% Fake; test has 43.34% Fake.</li>
+          <li><strong>PHEME (Twitter Crisis Rumours):</strong> Extracted from <code>PHEME_veracity.tar.bz2</code> (<code>src/data/pheme_loader.py</code>), mapping verified <code>true</code> rumours to <strong>Real (0)</strong> and <code>false</code> rumours to <strong>Fake (1)</strong>, while excluding non-rumours and unverified threads. This yields <strong>1,705</strong> verified rumour source tweets across <strong>9 breaking events</strong> spanning 229.85 days (<code>2014-08-09 23:47:46 UTC</code> to <code>2015-03-27 20:17:38 UTC</code>) with 100.0% valid parsed UTC timestamps (0 missing, 0 failed).</li>
+        </ul>
+
+        <h3>B. Normalization and Duplicate Clustering</h3>
+        <p>In <code>src/preprocessing.py</code>, <code>clean_text_statement</code> applies Unicode NFKC normalization, replaces URLs with <code>[URL]</code> and @-handles with <code>[USER]</code>, and collapses whitespace while preserving punctuation and content words. To prevent lexical memorization across splits, we build a Disjoint Set Union (DSU) cluster graph prior to splitting. On LIAR, merging 11 MinHash near-duplicate pairs (Jaccard threshold 0.80) and 26 exact-duplicate records yields <strong>12,808</strong> unique clusters across 12,836 statements. On PHEME, 69 exact-duplicate rows (32 unique duplicated texts) and near-duplicate pairs group into <strong>1,641</strong> clusters (50 multi-item clusters covering 114 records).</p>
+
+        <h3>C. LIAR Quality, Source Bias &amp; Shortcut Audit</h3>
+        <p>Table I summarizes our empirical audit of LIAR (<code>results/audit/</code>). We detect 17 exact duplicates inside the official training split and <strong>9 verbatim cross-split leaks</strong> (5 in validation, 4 in test), motivating our cluster-grouped re-partitioning in R0. Metadata auditing shows missing/unknown values in <code>speaker_job</code> (28.26% train, 26.87% valid, 25.72% test) and <code>state_info</code> (21.55% train), while core text and labels are 100% populated.</p>
+
+        <p>Speaker distribution across 10,269 training instances spans 2,916 unique sources (Shannon entropy = 9.6502 bits; normalized entropy = 0.8384; HHI = 61.87; Gini = 0.6407). The top three speakers—<code>barack-obama</code> (493, 4.80%), <code>donald-trump</code> (274, 2.67%), and <code>hillary-clinton</code> (239, 2.33%)—account for nearly 10% of training claims. Crucially, a contingency analysis across 97 frequent speakers (4,686 claims) reveals highly significant speaker-label dependence (&chi;<sup>2</sup> = 649.73, df = 96, <em>p</em> = 4.16 &times; 10<sup>&minus;83</sup>, Cramér's <em>V</em> = 0.3724, mutual information = 0.106 bits), confirming <strong>HIGH shortcut risk</strong> if speaker identity leaks into features or splits.</p>
+
+        <div class="table-block">
+          <div class="table-caption">Table I: LIAR Corpus Audit &amp; Bias Diagnostics</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Audit Dimension</th>
+                <th>Metric / Scope</th>
+                <th class="num">Observed Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Corpus Volume</td><td>Train / Valid / Test</td><td class="num">10,269 / 1,284 / 1,283</td></tr>
+              <tr><td>Duplicate Leakage</td><td>Within-train / Cross-split</td><td class="num">17 / 9 (5 val, 4 test)</td></tr>
+              <tr><td>Near-Duplicates</td><td>Evaluated 5,000 (J &ge; 0.80)</td><td class="num">11 pairs (12,808 clusters)</td></tr>
+              <tr><td>Source Diversity</td><td>Unique / Entropy / Gini</td><td class="num">2,916 / 9.65b / 0.6407</td></tr>
+              <tr><td>Source Dependence</td><td>97 spk, &chi;<sup>2</sup> / Cramér's V</td><td class="num">649.73 / 0.3724</td></tr>
+              <tr><td>Topic Shift</td><td>142 topics (JSD)</td><td class="num">0.0125 (Low shift)</td></tr>
+              <tr><td>PMI Fake Top-3</td><td><code>ken</code>, <code>face</code>, <code>radical</code></td><td class="num">1.098, 1.010, 0.985</td></tr>
+              <tr><td>PMI Real Top-3</td><td><code>twenty</code>, <code>bottom</code>, <code>decades</code></td><td class="num">0.831, 0.774, 0.767</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Topic modeling over 142 subjects shows low topic divergence between Fake and Real claims (Jensen–Shannon divergence = 0.0125), whereas lexical PMI over 1,317 vocabulary terms highlights strong class-skewed tokens such as <code>ken</code> (PMI<sub>fake</sub> = 1.0979), <code>radical</code> (0.9845), and <code>benghazi</code> (0.8829) versus <code>twenty</code> (PMI<sub>real</sub> = 0.8309) and <code>decades</code> (0.7667).</p>
+
+        <h3>D. PHEME Event Timeline and Label Skew</h3>
+        <p>Table II details all nine PHEME crisis events ordered chronologically from <code>results/metrics/r3_timestamp_audit.json</code>. Unlike LIAR's balanced political topics, PHEME events exhibit extreme label polarization: <code>ebola-essien</code> (14/14), <code>prince-toronto</code> (222/222), and <code>putinmissing</code> (9/9) are 100% Fake rumours, whereas <code>gurlitt</code> (59/59) is 0% Fake, and <code>sydneysiege</code> (468 records) is only 18.38% Fake. This coupling between crisis identity, publication date, and veracity prevalence explains why event and temporal shifts severely challenge lexical models.</p>
+
+        <div class="table-block">
+          <div class="table-caption">Table II: Chronological Audit of PHEME Events (N = 1,705)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Event Identifier</th>
+                <th>UTC Window</th>
+                <th class="num">Total</th>
+                <th class="num">Real</th>
+                <th class="num">Fake</th>
+                <th class="num">Fake %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ferguson</code></td><td>2014-08-09 – 08-15</td><td class="num">18</td><td class="num">10</td><td class="num">8</td><td class="num">44.4%</td></tr>
+              <tr><td><code>ebola-essien</code></td><td>2014-10-12 – 10-15</td><td class="num">14</td><td class="num">0</td><td class="num">14</td><td class="num">100.0%</td></tr>
+              <tr><td><code>ottawashooting</code></td><td>2014-10-22</td><td class="num">401</td><td class="num">329</td><td class="num">72</td><td class="num">18.0%</td></tr>
+              <tr><td><code>prince-toronto</code></td><td>2014-11-03 – 11-05</td><td class="num">222</td><td class="num">0</td><td class="num">222</td><td class="num">100.0%</td></tr>
+              <tr><td><code>gurlitt</code></td><td>2014-11-20 – 11-24</td><td class="num">59</td><td class="num">59</td><td class="num">0</td><td class="num">0.0%</td></tr>
+              <tr><td><code>sydneysiege</code></td><td>2014-12-14 – 12-15</td><td class="num">468</td><td class="num">382</td><td class="num">86</td><td class="num">18.4%</td></tr>
+              <tr><td><code>charliehebdo</code></td><td>2015-01-07 – 01-09</td><td class="num">309</td><td class="num">193</td><td class="num">116</td><td class="num">37.5%</td></tr>
+              <tr><td><code>putinmissing</code></td><td>2015-03-13 – 03-14</td><td class="num">9</td><td class="num">0</td><td class="num">9</td><td class="num">100.0%</td></tr>
+              <tr><td><code>germanwings-crash</code></td><td>2015-03-24 – 03-27</td><td class="num">205</td><td class="num">94</td><td class="num">111</td><td class="num">54.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 2 of 6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 3                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-3">
+      <div class="running-header">
+        <span>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</span>
+        <span>Experimental Methodology &amp; Shift Protocols</span>
+      </div>
+
+      <div class="two-col">
+        <h2>IV. Experimental Methodology (R0–R3)</h2>
+
+        <h3>A. Shared Classifier Pipeline and Tuning Protocol</h3>
+        <p>To isolate the effect of distribution shifts from model-capacity differences, all four experiments employ an identical scikit-learn <code>Pipeline</code> (<code>build_tfidf_lr_pipeline</code> in <code>src/models_lr.py</code>):</p>
+        <ul>
+          <li><strong>Feature Extraction (<code>tfidf</code>):</strong> <code>TfidfVectorizer</code> with word n-gram range <code>(1, 2)</code>, minimum document frequency <code>min_df=2</code>, sublinear term-frequency scaling (<code>sublinear_tf=True</code>), and <code>l2</code> row normalization.</li>
+          <li><strong>Classifier (<code>clf</code>):</strong> <code>LogisticRegression</code> with <code>class_weight='balanced'</code>, L-BFGS solver (<code>max_iter=1000</code>), and <code>random_state=42</code>.</li>
+        </ul>
+        <p>For each regime, the inverse regularization strength <em>C</em> &isin; {0.01, 0.1, 1.0, 10.0, 100.0} is tuned exclusively on the corresponding Validation fold using <strong>Macro-F1</strong> as the selection criterion. The optimal pipeline is then evaluated once on the held-out Test fold without test-set leakage, logging Accuracy, Macro Precision, Macro Recall, Macro-F1, False Positive Rate (FPR = FP / (FP + TN)), and full confusion matrices.</p>
+
+        <h3>B. Verified Shift-Ladder Split Implementations</h3>
+        <ul>
+          <li><strong>R0 (LIAR Random-Split Baseline):</strong> Re-partitions all 12,836 LIAR records using stratified DSU-cluster grouping into <strong>8,985</strong> Train (70.0%), <strong>1,283</strong> Val (10.0%), and <strong>2,568</strong> Test (20.0%) records with zero cluster overlap.</li>
+          <li><strong>R1 (LIAR Source-Disjoint):</strong> Partitions records by speaker identity into <strong>8,086</strong> Train (2,293 speakers, 43.32% fake), <strong>1,155</strong> Val (193 speakers, 43.20% fake), and <strong>2,311</strong> Test (626 speakers, 45.48% fake). Automated checks assert <code>0</code> Train–Val, Train–Test, and Val–Test speaker overlaps.</li>
+          <li><strong>R2 (PHEME Event-Disjoint):</strong> Partitions the 9 events into 6 Train events (1,173 records, 68.80%: <code>sydneysiege</code>, <code>ottawashooting</code>, <code>prince-toronto</code>, <code>gurlitt</code>, <code>ebola-essien</code>, <code>putinmissing</code>), 1 Val event (205 records, 12.02%: <code>germanwings-crash</code>), and 2 Test events (327 records, 19.18%: <code>charliehebdo</code>, <code>ferguson</code>), verified with <code>0</code> event overlap (Fig. 1).</li>
+          <li><strong>R3 (PHEME Temporal Forward-Chaining):</strong> Sorts all 1,705 tweets by UTC timestamp into Train (1,194 records, 70.03%, <code>2014-08-09</code> to <code>2015-01-07 11:20 UTC</code>, 33.67% fake), Val (170 records, 9.97%, <code>2015-01-07 11:23</code> to <code>2015-01-09 09:12 UTC</code>, <code>charliehebdo</code>), and Test (341 records, 20.00%, <code>2015-01-09 09:15</code> to <code>2015-03-27 20:17 UTC</code>, spanning <code>charliehebdo</code> [127], <code>germanwings-crash</code> [205], and <code>putinmissing</code> [9]). Verification confirms strict chronological boundaries (<code>max_train &le; min_val</code>, <code>max_val &le; min_test</code>) and <code>0</code> crossing duplicate clusters or verbatim texts (Fig. 2).</li>
+        </ul>
+
+        <div class="table-block">
+          <div class="table-caption">Table III: Validation Macro-F1 Grid Search Across Regimes</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Reg. <em>C</em></th>
+                <th class="num">R0 (LIAR)</th>
+                <th class="num">R1 (LIAR)</th>
+                <th class="num">R2 (PHEME)</th>
+                <th class="num">R3 (PHEME)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0.01</td><td class="num highlight-row">0.6055*</td><td class="num">0.5690</td><td class="num">0.3147</td><td class="num">0.3436</td></tr>
+              <tr><td>0.10</td><td class="num">0.5961</td><td class="num">0.5715</td><td class="num">0.3295</td><td class="num">0.3436</td></tr>
+              <tr><td>1.00</td><td class="num">0.6013</td><td class="num highlight-row">0.5790*</td><td class="num">0.3742</td><td class="num">0.3618</td></tr>
+              <tr><td>10.0</td><td class="num">0.5925</td><td class="num">0.5503</td><td class="num highlight-row">0.3937*</td><td class="num">0.3646</td></tr>
+              <tr><td>100.0</td><td class="num">0.5787</td><td class="num">0.5391</td><td class="num">0.3758</td><td class="num highlight-row">0.3801*</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 7.4pt; color: #475569; margin-top: -3pt;">*Asterisks mark the selected hyperparameter <em>C</em> maximizing Validation Macro-F1. Notice that out-of-distribution PHEME regimes (R2/R3) select weaker regularization (<em>C</em>=10, 100) yet suffer lower validation F1 (&lt;0.40) due to vocabulary mismatch.</p>
+
+        <div class="figure-block">
+          <img src="../results/graphs/r2_event_distribution.png" alt="R2 Event-Disjoint Fold Allocations" />
+          <div class="figure-caption"><strong>Fig. 1.</strong> R2 Event-Disjoint fold allocation across the 9 PHEME events (6 Train, 1 Val, 2 Test), highlighting per-event volume and Fake ratio imbalances.</div>
+        </div>
+
+        <div class="figure-block">
+          <img src="../results/graphs/r3_temporal_distribution.png" alt="R3 Temporal Distribution" />
+          <div class="figure-caption"><strong>Fig. 2.</strong> R3 chronological volume (3-day bins) and verified forward-chaining boundaries separating Train (2014–Jan 07), Val (Jan 07–09), and Test (Jan 09–Mar 27).</div>
+        </div>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 3 of 6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 4                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-4">
+      <div class="running-header">
+        <span>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</span>
+        <span>Empirical Results &amp; Degradation Analysis</span>
+      </div>
+
+      <div class="two-col">
+        <h2>V. Experimental Results &amp; Analysis</h2>
+
+        <p>Table IV presents held-out test performance across all regimes alongside the PHEME R0 IID stratified reference baseline (Macro-F1 = 0.8749, Accuracy = 0.8856). Table V details per-class precision, recall, F1, support, and confusion matrix counts. All figures are loaded directly from persisted JSON artifacts in <code>results/metrics/</code>.</p>
+
+        <div class="table-block">
+          <div class="table-caption">Table IV: Held-Out Test Performance &amp; Intra-Dataset Degradation</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Protocol (Dataset)</th>
+                <th class="num"><em>C</em></th>
+                <th class="num">Macro-F1</th>
+                <th class="num">Acc.</th>
+                <th class="num">FPR</th>
+                <th class="num">&Delta;<sub>rel</sub> vs R0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>R0: Random (LIAR)</td><td class="num">0.01</td><td class="num">0.6167</td><td class="num">0.6188</td><td class="num">0.3865</td><td class="num">Baseline</td></tr>
+              <tr><td>R1: Source-Disj. (LIAR)</td><td class="num">1.0</td><td class="num">0.6124</td><td class="num">0.6170</td><td class="num">0.3341</td><td class="num drop-ok">&minus;0.70%</td></tr>
+              <tr><td>R0: Random (PHEME)*</td><td class="num">10.0</td><td class="num">0.8749</td><td class="num">0.8856</td><td class="num">0.0980</td><td class="num">Baseline</td></tr>
+              <tr><td>R2: Event-Disj. (PHEME)</td><td class="num">10.0</td><td class="num">0.5051</td><td class="num">0.5933</td><td class="num">0.1823</td><td class="num drop-bad">&minus;42.27%</td></tr>
+              <tr><td>R3: Temporal (PHEME)</td><td class="num">100.0</td><td class="num">0.4219</td><td class="num">0.5279</td><td class="num">0.1237</td><td class="num drop-bad">&minus;51.78%</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size: 7.2pt; color: #475569; margin: 2pt 0 0 0;">*PHEME R0 IID stratified reference (70/10/20, seed=42) persisted in <code>r2_metrics.json</code> and <code>r3_metrics.json</code> for valid intra-dataset comparison.</p>
+        </div>
+
+        <div class="table-block">
+          <div class="table-caption">Table V: Class-Wise Breakdown &amp; Confusion Matrix Counts</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Exp.</th>
+                <th>Class (Support)</th>
+                <th class="num">Prec.</th>
+                <th class="num">Rec.</th>
+                <th class="num">F1</th>
+                <th class="num">TN/FP | FN/TP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td rowspan="2"><strong>R0</strong></td><td>Real (1,449)</td><td class="num">0.6797</td><td class="num">0.6135</td><td class="num">0.6449</td><td class="num">889 / 560</td></tr>
+              <tr><td>Fake (1,119)</td><td class="num">0.5556</td><td class="num">0.6256</td><td class="num">0.5885</td><td class="num">419 / 700</td></tr>
+              <tr><td rowspan="2"><strong>R1</strong></td><td>Real (1,260)</td><td class="num">0.6439</td><td class="num">0.6659</td><td class="num">0.6547</td><td class="num">839 / 421</td></tr>
+              <tr><td>Fake (1,051)</td><td class="num">0.5823</td><td class="num">0.5585</td><td class="num">0.5702</td><td class="num">464 / 587</td></tr>
+              <tr><td rowspan="2"><strong>R2</strong></td><td>Real (203)</td><td class="num">0.6336</td><td class="num">0.8177</td><td class="num">0.7140</td><td class="num">166 / 37</td></tr>
+              <tr><td>Fake (124)</td><td class="num">0.4308</td><td class="num">0.2258</td><td class="num">0.2963</td><td class="num">96 / 28</td></tr>
+              <tr><td rowspan="2"><strong>R3</strong></td><td>Real (186)</td><td class="num">0.5415</td><td class="num">0.8763</td><td class="num">0.6694</td><td class="num">163 / 23</td></tr>
+              <tr><td>Fake (155)</td><td class="num">0.4250</td><td class="num">0.1097</td><td class="num">0.1744</td><td class="num">138 / 17</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>A. Source-Shift Stability on LIAR (R0 vs. R1)</h3>
+        <p>Enforcing strict speaker disjointness on LIAR reduces Macro-F1 by only <strong>0.0043</strong> (&minus;0.70% relative, from 0.6167 to 0.6124) and lowers FPR from 0.3865 to 0.3341. Because the baseline model operates exclusively on statement text (excluding explicit speaker metadata), its learned n-gram features exhibit moderate stability across unseen politicians—consistent with the low topic shift (JSD = 0.0125) between Real and Fake statements.</p>
+
+        <h3>B. Severe Event and Temporal Collapse on PHEME</h3>
+        <p>In stark contrast, PHEME exhibits dramatic OOD collapse (Fig. 3). Under IID random splitting (R0), TF-IDF + Logistic Regression achieves 0.8749 Macro-F1 by memorizing event-specific entities and phrasing shared across folds. Under unseen-event evaluation (R2), Macro-F1 plunges by <strong>&minus;42.27%</strong> to 0.5051, with Fake recall dropping to <strong>0.2258</strong> (96 false negatives vs. 28 true positives; Fig. 4). Under chronological forward-chaining (R3), Macro-F1 drops further to <strong>0.4219</strong> (&minus;51.78% vs. R0; &minus;16.47% beyond R2), and Fake recall collapses to <strong>0.1097</strong> (138 of 155 future fake rumours misclassified as Real; Fig. 5c). This demonstrates that temporal drift in crisis streams is heavily confounded with event novelty (e.g., the March 2015 <code>germanwings-crash</code> introduces vocabulary entirely absent from 2014 training data).</p>
+
+        <div class="figure-block">
+          <img src="../results/graphs/r3_shift_ladder_comparison.png" alt="PHEME Shift Ladder Degradation" />
+          <div class="figure-caption"><strong>Fig. 3.</strong> Intra-dataset Shift Ladder degradation on PHEME: Macro-F1 drops from 0.8749 (R0 IID) to 0.5051 (R2 Event-Disjoint, &minus;42.27%) and 0.4219 (R3 Temporal, &minus;51.78%).</div>
+        </div>
+
+        <div class="figure-block">
+          <img src="../results/graphs/r2_class_wise_performance.png" alt="R2 Class-Wise Breakdown" />
+          <div class="figure-caption"><strong>Fig. 4.</strong> R2 class-wise breakdown illustrating asymmetric failure: Real (0) achieves 0.818 recall while Fake (1) drops to 0.226 recall (0.296 F1).</div>
+        </div>
+
+        <div class="figure-block">
+          <div class="mini-grid-3">
+            <img src="../results/graphs/r0_confusion_matrix.png" alt="R0 Confusion Matrix" />
+            <img src="../results/graphs/r1_confusion_matrix.png" alt="R1 Confusion Matrix" />
+            <img src="../results/graphs/r3_confusion_matrix.png" alt="R3 Confusion Matrix" />
+          </div>
+          <div class="figure-caption"><strong>Fig. 5.</strong> Confusion matrices for (a) LIAR R0, (b) LIAR R1, and (c) PHEME R3, showing massive false-negative shift (138/155 fake tweets missed) under R3 temporal drift.</div>
+        </div>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 4 of 6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 5                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-5">
+      <div class="running-header">
+        <span>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</span>
+        <span>Web Framework &amp; /test-article Architecture</span>
+      </div>
+
+      <div class="full-span-block">
+        <div class="figure-block" style="margin-top: 0;">
+          <svg viewBox="0 0 680 175" width="100%" style="background:#f8fafc;border:0.5pt solid #cbd5e1;border-radius:2pt;">
+            <defs>
+              <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#475569" />
+              </marker>
+            </defs>
+            <rect x="14" y="12" width="145" height="48" rx="4" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.2"/>
+            <text x="86" y="30" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e1b4b">1. Raw Benchmarks</text>
+            <text x="86" y="42" text-anchor="middle" font-size="8" fill="#334155">LIAR (12,836) &amp; PHEME (1,705)</text>
+            <text x="86" y="53" text-anchor="middle" font-size="7.5" fill="#475569">Canonical 14-Column Schema</text>
+
+            <rect x="182" y="12" width="150" height="48" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+            <text x="257" y="30" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0c4a6e">2. Audit &amp; Shift Splits</text>
+            <text x="257" y="42" text-anchor="middle" font-size="8" fill="#334155">NFKC + DSU Clusters + Audits</text>
+            <text x="257" y="53" text-anchor="middle" font-size="7.5" fill="#475569">R0, R1, R2, R3 (0 Overlap)</text>
+
+            <rect x="355" y="12" width="150" height="48" rx="4" fill="#dcfce7" stroke="#047857" stroke-width="1.2"/>
+            <text x="430" y="30" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#064e3b">3. Serialized Pipelines</text>
+            <text x="430" y="42" text-anchor="middle" font-size="8" fill="#334155">TF-IDF (1–2) + LogReg</text>
+            <text x="430" y="53" text-anchor="middle" font-size="7.5" fill="#475569">results/models/*.joblib</text>
+
+            <rect x="528" y="12" width="138" height="48" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+            <text x="597" y="30" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#78350f">4. Persisted Outputs</text>
+            <text x="597" y="42" text-anchor="middle" font-size="8" fill="#334155">Metrics JSON / CSV</text>
+            <text x="597" y="53" text-anchor="middle" font-size="7.5" fill="#475569">PNG Charts / PDF Report</text>
+
+            <line x1="159" y1="36" x2="180" y2="36" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="332" y1="36" x2="353" y2="36" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="505" y1="36" x2="526" y2="36" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+            <rect x="14" y="84" width="652" height="80" rx="5" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="4,2"/>
+            <text x="340" y="99" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#4c1d95">Interactive Veracity Console: http://127.0.0.1:5000/test-article &amp; POST /api/predict</text>
+
+            <rect x="28" y="109" width="136" height="44" rx="3" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="96" y="127" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#0f172a">Article / Claim Input</text>
+            <text x="96" y="140" text-anchor="middle" font-size="7.5" fill="#334155">Textarea / .txt / 3 Samples</text>
+
+            <rect x="186" y="109" width="144" height="44" rx="3" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="258" y="127" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#0f172a">clean_text_statement</text>
+            <text x="258" y="140" text-anchor="middle" font-size="7.5" fill="#334155">NFKC, [URL], [USER]</text>
+
+            <rect x="352" y="109" width="140" height="44" rx="3" fill="#f1f5f9" stroke="#64748b"/>
+            <text x="422" y="127" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#0f172a">Cached Model Load</text>
+            <text x="422" y="140" text-anchor="middle" font-size="7.5" fill="#334155">R2 (default), R3, R0, R1</text>
+
+            <rect x="514" y="109" width="138" height="44" rx="3" fill="#ede9fe" stroke="#6d28d9"/>
+            <text x="583" y="127" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#4c1d95">Explainable Prediction</text>
+            <text x="583" y="140" text-anchor="middle" font-size="7.5" fill="#334155">Probs + Top-8 N-Grams</text>
+
+            <line x1="164" y1="131" x2="184" y2="131" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="330" y1="131" x2="350" y2="131" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="492" y1="131" x2="512" y2="131" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow)"/>
+            <line x1="422" y1="60" x2="422" y2="107" stroke="#047857" stroke-width="1.2" marker-end="url(#arrow)"/>
+          </svg>
+          <div class="figure-caption"><strong>Fig. 6.</strong> End-to-end architecture bridging offline Shift-Ladder evaluation (top) with the real-time Flask veracity prediction console at <code>/test-article</code> (bottom).</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <h2>VI. Interactive System &amp; <code>/test-article</code> Console</h2>
+
+        <p>To bridge empirical robustness auditing with practical inspection, the framework is operationalized as a Flask web application (<code>app.py</code>) backed by dynamically loaded metrics (<code>gui/data_loader.py</code>), a safe experiment runner (<code>gui/runner.py</code>), a ReportLab PDF generator (<code>gui/report_gen.py</code>), and the interactive inference engine (<code>gui/predictor.py</code>) exposed at <code>http://127.0.0.1:5000/test-article</code>.</p>
+
+        <h3>A. Web Dashboard Routes and Execution Safety</h3>
+        <p>The dashboard exposes 11 frontend views alongside JSON REST endpoints and downloadable artifacts (Table VI). Every chart, confusion matrix, and metric table is read dynamically from persisted outputs rather than hardcoded values. Asynchronous experiment execution in <code>ExperimentRunnerManager</code> (<code>gui/runner.py</code>) restricts invocation to a strict whitelist (<code>r0</code>–<code>r3</code>), enforces mutual exclusion via <code>threading.Lock()</code>, streams live stdout/stderr, and records execution metadata in <code>results/logs/execution_history.json</code>.</p>
+
+        <div class="table-block">
+          <div class="table-caption">Table VI: Core Flask Application Routes &amp; Capabilities</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Route / Endpoint</th>
+                <th>Module</th>
+                <th>Primary Functionality</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>/</code>, <code>/overview</code></td><td><code>data_loader</code></td><td>R0–R3 summary cards &amp; verification badges</td></tr>
+              <tr><td><code>/audit</code>, <code>/comparison</code></td><td><code>data_loader</code></td><td>LIAR/PHEME audits &amp; intra-dataset tables</td></tr>
+              <tr><td><code>/experiment/&lt;id&gt;</code></td><td><code>data_loader</code></td><td>Per-regime C tuning, CM &amp; R3 timeline</td></tr>
+              <tr><td><code>/api/experiments/run/&lt;id&gt;</code></td><td><code>runner</code></td><td>Mutex-locked background experiment launch</td></tr>
+              <tr><td><code>/download/pdf-report</code></td><td><code>report_gen</code></td><td>ReportLab consolidated PDF synthesis</td></tr>
+              <tr><td><code>/test-article</code>, <code>/api/predict</code></td><td><code>predictor</code></td><td>Live veracity inference &amp; token attribution</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>B. Exact Training–Inference Parity on <code>/test-article</code></h3>
+        <p>A frequent pitfall in applied ML systems is training–serving skew. On <code>/test-article</code> (<code>gui/templates/test_article.html</code> and <code>gui/predictor.py</code>), every submitted headline, statement, or uploaded <code>.txt</code> file (UTF-8 with Latin-1 fallback; minimum 10 characters) passes through the exact <code>clean_text_statement</code> preprocessor used during dataset preparation. Users choose among the four serialized pipelines cached in memory via <code>joblib.load</code>: <strong>R2 Event-Disjoint</strong> (default recommended for breaking news, <em>C</em> = 10.0), <strong>R3 Temporal</strong> (<em>C</em> = 100.0), <strong>R0 Random</strong> (<em>C</em> = 0.01), and <strong>R1 Source-Disjoint</strong> (<em>C</em> = 1.0).</p>
+
+        <h3>C. Interpretability, Samples &amp; Integrity Safeguards</h3>
+        <p>For each prediction, <code>predict_news_article</code> executes <code>predict</code> and <code>predict_proba</code>, rendering a Real-vs-Fake probability meter and extracting up to <strong>8 most salient vocabulary features</strong> ranked by |<em>w<sub>i</sub></em>|:</p>
+
+        <div class="eq-box">
+          <span><em>w<sub>i</sub></em> = &beta;<sub><em>i</em></sub> &middot; TF-IDF(<em>t<sub>i</sub></em>, <em>x</em>), &nbsp; <em>w<sub>i</sub></em> &gt; 0 &rArr; Fake (1), &nbsp; <em>w<sub>i</sub></em> &lt; 0 &rArr; Real (0)</span>
+          <span class="eq-num">(2)</span>
+        </div>
+
+        <p>This attribution reveals whether predictions rely on domain-general cues or memorized event tokens (e.g., <em>Sydney</em>, <em>Lindt</em>, or <em>Germanwings</em> in the three one-click sample buttons). The console also includes an expandable normalized text preview, a 10-entry session prediction log (<code>/api/clear-prediction-history</code>), and an explicit academic disclaimer noting that statistical predictions do not independently verify factual truth.</p>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 5 of 6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 6                                                              -->
+    <!-- =================================================================== -->
+    <section class="page" id="page-6">
+      <div class="running-header">
+        <span>Evaluating Temporal and Cross-Domain Robustness in Fake News Detection</span>
+        <span>Discussion, Conclusion &amp; References</span>
+      </div>
+
+      <div class="two-col">
+        <h2>VII. Discussion, Limitations &amp; Future Work</h2>
+
+        <h3>A. Key Empirical Takeaways</h3>
+        <p>Our Shift-Ladder experiments confirm that standard IID evaluations can mask severe generalization failure. On PHEME, a 0.8749 Macro-F1 classifier loses over half its effectiveness (&minus;51.78% relative drop to 0.4219) when evaluated chronologically on future tweets. Notably, the model does not fail symmetrically: in R3, Real recall remains high (0.8763), whereas Fake recall collapses to 0.1097. Because unseen crisis nouns lack positive Fake weights learned from past events, the linear decision boundary defaults toward predicting Real, creating high false-negative risk in real-world misinformation triage.</p>
+
+        <p>Conversely, LIAR shows virtually unchanged performance between R0 (0.6167) and R1 (0.6124) because speaker identifiers were excluded from model features. Nevertheless, our &chi;<sup>2</sup> audit (<em>V</em> = 0.3724) proves that any model ingesting speaker metadata or entity proxies on LIAR would inherit high shortcut vulnerability.</p>
+
+        <h3>B. Threats to Validity and Scope Boundaries</h3>
+        <ul>
+          <li><strong>Confounding of Time and Event Novelty:</strong> In PHEME, discrete crisis bursts occur at distinct timestamps, meaning R3 temporal degradation captures both chronological drift and unseen-event shift simultaneously.</li>
+          <li><strong>Event-Level Class Polarity:</strong> Four of the nine PHEME events are single-class (100% Fake or 0% Fake), so event-disjoint validation folds (such as <code>germanwings-crash</code> in R2) carry high variance across hyperparameter trials.</li>
+          <li><strong>Model Scope:</strong> The completed scope (R0–R3) evaluates interpretable linear TF-IDF baselines. While ideal for auditing lexical shortcuts and serving low-latency predictions on <code>/test-article</code>, bag-of-words n-grams cannot capture deep semantic or contextual entailment.</li>
+        </ul>
+
+        <h3>C. Future Directions</h3>
+        <p>Planned extensions beyond the R3 boundary include: (1) implementing <strong>R4 cross-domain transfer</strong> (training on LIAR political claims and evaluating zero-shot on PHEME crisis rumours and FakeNewsNet); (2) benchmarking fine-tuned transformer encoders (e.g., RoBERTa/BERT) under the exact same R0–R3 zero-overlap splits; (3) domain-adversarial regularization or entity-masking to suppress event-specific vocabulary memorization; and (4) integrating retrieval-augmented evidence verification alongside statistical scoring in <code>/test-article</code>.</p>
+
+        <h2>VIII. Conclusion</h2>
+        <p>We presented a reproducible, audit-driven robustness evaluation framework and interactive Flask verification system for fake news detection. Across 12,836 LIAR claims and 1,705 timestamp-verified PHEME rumours, our Shift Ladder (R0–R3) exposes how IID accuracy (0.8856 on PHEME) conceals dramatic collapse under unseen events (&minus;42.27% Macro-F1) and future time horizons (&minus;51.78% Macro-F1, 10.97% Fake recall). By pairing leakage-free data partitioning, statistical shortcut audits, and live token-level inference diagnostics at <code>http://127.0.0.1:5000/test-article</code>, the framework provides both a rigorous experimental testbed and a transparent demonstration platform for robustness-aware misinformation research.</p>
+
+        <h2>References</h2>
+        <ol class="ref-list">
+          <li>[1] W. Y. Wang, "Liar, liar pants on fire: A new benchmark dataset for fake news detection," in <em>Proc. 55th Annu. Meeting Assoc. Comput. Linguist. (ACL)</em>, vol. 2, 2017, pp. 422–426.</li>
+          <li>[2] A. Zubiaga, M. Liakata, R. Procter, G. Wong Sak Hoi, and P. Tolmie, "Analysing how people orient to and spread rumours in social media by looking at conversational threads," <em>PLoS ONE</em>, vol. 11, no. 3, e0150989, 2016.</li>
+          <li>[3] E. Kochkina, M. Liakata, and A. Zubiaga, "All-in-one: Multi-task learning for rumour verification," in <em>Proc. 27th Int. Conf. Comput. Linguist. (COLING)</em>, 2018, pp. 3402–3413.</li>
+          <li>[4] R. Geirhos et al., "Shortcut learning in deep neural networks," <em>Nature Machine Intelligence</em>, vol. 2, no. 11, pp. 665–673, 2020.</li>
+          <li>[5] P. W. Koh et al., "WILDS: A benchmark of in-the-wild distribution shifts," in <em>Proc. 38th Int. Conf. Mach. Learn. (ICML)</em>, PMLR 139, 2021, pp. 5637–5664.</li>
+          <li>[6] T. Schuster, D. Shah, Y. J. S. Yeo, D. Filizzola, E. Santus, and R. Barzilay, "Towards debiasing fact verification models," in <em>Proc. Conf. Empirical Methods Natural Lang. Process. (EMNLP)</em>, 2019, pp. 3419–3425.</li>
+          <li>[7] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," <em>J. Mach. Learn. Res.</em>, vol. 12, pp. 2825–2830, 2011.</li>
+          <li>[8] Fake News Robustness Framework, "Persisted Evaluation Artifacts &amp; Flask Inference Console (<code>app.py</code>, <code>gui/predictor.py</code>, <code>results/metrics/</code>)," Workspace Repository, 2026.</li>
+        </ol>
+      </div>
+
+      <div class="running-footer">
+        <span>Fake News Robustness Evaluation Framework (R0–R3)</span>
+        <span>Page 6 of 6</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

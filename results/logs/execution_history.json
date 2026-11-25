@@ -1,0 +1,62 @@
+[
+  {
+    "experiment_id": "r0",
+    "experiment_name": "R0: Random-Split Baseline",
+    "start_time": "2026-11-12 05:05:16 UTC",
+    "end_time": "2026-11-12 05:07:57 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 161.3,
+    "return_code": 0,
+    "log_file": "r0_20261112_050516.log"
+  },
+  {
+    "experiment_id": "r1",
+    "experiment_name": "R1: Source-Disjoint Baseline",
+    "start_time": "2026-11-10 09:36:27 UTC",
+    "end_time": "2026-11-10 09:36:51 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 23.81,
+    "return_code": 0,
+    "log_file": "r1_20261110_093627.log"
+  },
+  {
+    "experiment_id": "r0",
+    "experiment_name": "R0: Random-Split Evaluation (LIAR)",
+    "start_time": "2026-11-10 12:55:10 UTC",
+    "end_time": "2026-11-10 12:57:45 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 155.0,
+    "return_code": 0,
+    "log_file": "r0_initial_run.log"
+  },
+  {
+    "experiment_id": "r1",
+    "experiment_name": "R1: Source-Disjoint Evaluation (LIAR)",
+    "start_time": "2026-11-10 14:39:26 UTC",
+    "end_time": "2026-11-10 14:39:35 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 9.0,
+    "return_code": 0,
+    "log_file": "r1_initial_run.log"
+  },
+  {
+    "experiment_id": "r2",
+    "experiment_name": "R2: Event-Disjoint Evaluation (PHEME)",
+    "start_time": "2026-11-10 13:42:53 UTC",
+    "end_time": "2026-11-10 13:44:52 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 119.0,
+    "return_code": 0,
+    "log_file": "r2_initial_run.log"
+  },
+  {
+    "experiment_id": "r3",
+    "experiment_name": "R3: Temporal Forward-Chaining Evaluation (PHEME)",
+    "start_time": "2026-11-10 14:02:18 UTC",
+    "end_time": "2026-11-10 14:02:25 UTC",
+    "status": "COMPLETED",
+    "runtime_seconds": 7.0,
+    "return_code": 0,
+    "log_file": "r3_initial_run.log"
+  }
+]

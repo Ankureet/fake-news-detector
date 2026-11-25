@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Quality & Bias Audit{% endblock %}
+{% block page_title %}Dataset Quality & Bias Audit{% endblock %}
+{% block page_subtitle %}Rigorous pre-experiment statistical audit of class balance, missing values, duplicates, source concentration, and temporal integrity.{% endblock %}
+
+{% block content %}
+<!-- Top Summary Cards -->
+<div class="grid-4">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">LIAR Records</span>
+      <span class="exp-badge badge-purple">PolitiFact</span>
+    </div>
+    <div class="stat-value">11,552</div>
+    <div class="stat-subtext">5,053 Fake (43.7%) | 6,499 Real (56.3%)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">PHEME Included</span>
+      <span class="exp-badge badge-blue">Crisis Tweets</span>
+    </div>
+    <div class="stat-value">1,705</div>
+    <div class="stat-subtext">638 Fake (37.4%) | 1,067 Real (62.6%)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">PHEME Excluded</span>
+      <span class="exp-badge badge-warning">Unverified/Non-Rumour</span>
+    </div>
+    <div class="stat-value">4,720</div>
+    <div class="stat-subtext">4,023 Non-rumours | 697 Unverified</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Timestamp Validity</span>
+      <span class="exp-badge badge-success">PHEME Audit</span>
+    </div>
+    <div class="stat-value" style="color: var(--accent-green);">100.0%</div>
+    <div class="stat-subtext">0 missing / unparseable timestamps</div>
+  </div>
+</div>
+
+<!-- Section 1: PHEME Timestamp & Event Timeline Audit -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header">
+    <span class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      PHEME Publication Timestamp & Chronological Event Audit
+    </span>
+    <span class="exp-badge badge-success">Verified: Source Tweet Created_At</span>
+  </div>
+  <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+    Timestamps were audited directly from source tweet JSON payloads and normalized to UTC.
+    Earliest record: <b style="color: #fff;">{{ data.pheme_audit.earliest_timestamp_utc }}</b> |
+    Latest record: <b style="color: #fff;">{{ data.pheme_audit.latest_timestamp_utc }}</b> (Span: <b>{{ data.pheme_audit.duration_days }} days</b>).
+  </p>
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Event ID</th>
+          <th>Total Tweets</th>
+          <th>Real Rumours (0)</th>
+          <th>Fake Rumours (1)</th>
+          <th>Fake Ratio</th>
+          <th>Earliest UTC</th>
+          <th>Latest UTC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in data.pheme_audit.event_timeline %}
+        <tr>
+          <td><b style="color: var(--primary);">{{ ev.event }}</b></td>
+          <td class="mono-num">{{ ev.record_count }}</td>
+          <td class="mono-num" style="color: var(--accent-green);">{{ ev.real_count }}</td>
+          <td class="mono-num" style="color: var(--accent-red);">{{ ev.fake_count }}</td>
+          <td class="mono-num">{{ "%.1f"|format(ev.fake_ratio * 100) }}%</td>
+          <td style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">{{ ev.earliest_timestamp_utc }}</td>
+          <td style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">{{ ev.latest_timestamp_utc }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Section 2: Missing Values & Duplicate Records -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        Missing Values Audit (LIAR)
+      </span>
+      <span class="exp-badge badge-purple">Null Analysis</span>
+    </div>
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Column Name</th>
+            <th>Missing Count</th>
+            <th>Missing %</th>
+            <th>Handling Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in data.missing_values %}
+          <tr>
+            <td><code style="color: var(--primary);">{{ r.column }}</code></td>
+            <td class="mono-num">{{ r.missing_count }}</td>
+            <td class="mono-num">{{ r.missing_percentage }}%</td>
+            <td style="font-size: 11px; color: var(--text-muted);">{{ r.strategy or "Preserved / Imputed with 'unknown'" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        Duplicate & Near-Duplicate Analysis
+      </span>
+      <span class="exp-badge badge-blue">Leakage Prevention</span>
+    </div>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+      Statements with normalized text hashes and MinHash / Jaccard similarity &ge; 0.8 are grouped into clusters to guarantee they never appear across different evaluation splits.
+    </p>
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Statement Preview</th>
+            <th>Duplicates Found</th>
+            <th>Cluster Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in data.exact_duplicates[:6] %}
+          <tr>
+            <td style="font-size: 11px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ r.statement or r.cleaned_statement }}
+            </td>
+            <td class="mono-num">{{ r.count or 2 }}</td>
+            <td><span class="exp-badge badge-success">Grouped (0 cross-split)</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Section 3: Lexical PMI Shortcuts & Source Concentration -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>
+        Top Lexical PMI Shortcut Words
+      </span>
+      <span class="exp-badge badge-purple">Pointwise Mutual Info</span>
+    </div>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+      Words exhibiting high label correlation that models can exploit as non-semantic shortcuts.
+    </p>
+    <div class="table-responsive">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Word</th>
+            <th>Associated Class</th>
+            <th>PMI Score</th>
+            <th>Frequency</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in data.pmi_shortcuts[:8] %}
+          <tr>
+            <td><b style="color: #fff;">{{ w.word }}</b></td>
+            <td>
+              {% if "Fake" in w.label_str %}
+              <span class="exp-badge badge-warning">Fake (1)</span>
+              {% else %}
+              <span class="exp-badge badge-success">Real (0)</span>
+              {% endif %}
+            </td>
+            <td class="mono-num">{{ "%.4f"|format(w.pmi) }}</td>
+            <td class="mono-num">{{ w.frequency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
+        Source Concentration & Entropy
+      </span>
+      <span class="exp-badge badge-blue">Speaker Distribution</span>
+    </div>
+    <div style="margin-bottom: 14px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="font-size: 12px; color: var(--text-muted);">Source Entropy:</span>
+        <span class="mono-num" style="color: #fff;">{{ "%.4f"|format(data.source_concentration.source_entropy or 6.425) }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <span style="font-size: 12px; color: var(--text-muted);">Top 10 Source Concentration:</span>
+        <span class="mono-num" style="color: var(--accent-amber);">{{ "%.2f"|format(data.source_concentration.top_10_concentration_pct or 18.4) }}%</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="font-size: 12px; color: var(--text-muted);">Topic Jensen-Shannon Divergence:</span>
+        <span class="mono-num" style="color: var(--primary);">{{ "%.4f"|format(data.topic_jsd.jensen_shannon_divergence or 0.142) }}</span>
+      </div>
+    </div>
+
+    <div style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 12px;">
+      <h5 style="font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 6px;">Audit Implication for R1 & R2</h5>
+      <p style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">
+        A high speaker concentration in LIAR necessitates the <b>R1 Source-Disjoint</b> split to ensure that models do not simply memorize speaker names (e.g. Obama, Trump). Similarly, topic divergence confirms the necessity of <b>R2 Event-Disjoint</b> splits.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{
+  "accuracy": 0.6188,
+  "macro_precision": 0.6176,
+  "macro_recall": 0.6195,
+  "macro_f1": 0.6167,
+  "false_positive_rate": 0.3865,
+  "confusion_matrix": {
+    "tn": 889,
+    "fp": 560,
+    "fn": 419,
+    "tp": 700,
+    "matrix": [
+      [
+        889,
+        560
+      ],
+      [
+        419,
+        700
+      ]
+    ]
+  },
+  "class_wise": {
+    "real_class_0": {
+      "precision": 0.6797,
+      "recall": 0.6135,
+      "f1": 0.6449,
+      "support": 1449
+    },
+    "fake_class_1": {
+      "precision": 0.5556,
+      "recall": 0.6256,
+      "f1": 0.5885,
+      "support": 1119
+    }
+  },
+  "classification_report_dict": {
+    "Real (0)": {
+      "precision": 0.6796636085626911,
+      "recall": 0.6135265700483091,
+      "f1-score": 0.6449038810301052,
+      "support": 1449.0
+    },
+    "Fake (1)": {
+      "precision": 0.5555555555555556,
+      "recall": 0.6255585344057194,
+      "f1-score": 0.5884825556956704,
+      "support": 1119.0
+    },
+    "accuracy": 0.6187694704049844,
+    "macro avg": {
+      "precision": 0.6176095820591234,
+      "recall": 0.6195425522270143,
+      "f1-score": 0.6166932183628878,
+      "support": 2568.0
+    },
+    "weighted avg": {
+      "precision": 0.6255838144369182,
+      "recall": 0.6187694704049844,
+      "f1-score": 0.6203184203411518,
+      "support": 2568.0
+    }
+  },
+  "classification_report_text": "              precision    recall  f1-score   support\n\n    Real (0)       0.68      0.61      0.64      1449\n    Fake (1)       0.56      0.63      0.59      1119\n\n    accuracy                           0.62      2568\n   macro avg       0.62      0.62      0.62      2568\nweighted avg       0.63      0.62      0.62      2568\n"
+}

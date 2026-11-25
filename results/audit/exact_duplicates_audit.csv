@@ -1,0 +1,10 @@
+eval_split,id,statement,label,original_label
+valid,4435.json,Social Security is a Ponzi scheme.,1,false
+valid,2855.json,On high-speed rail.,1,false
+valid,5212.json,Martin Luther King Jr. was a Republican.,1,false
+valid,11898.json,Americans havent had a raise in 15 years.,0,mostly-true
+valid,6917.json,Signs letter saying Consumer Product Safety Commission is acting without consultation or input from the company to stop the sale of Buckyballs.,1,false
+test,6370.json,Says Milken Institute rated San Antonio as nations top-performing local economy.,0,true
+test,10917.json,On Common Core.,1,false
+test,1093.json,On a cap-and-trade plan.,1,false
+test,609.json,On offshore drilling.,0,half-true

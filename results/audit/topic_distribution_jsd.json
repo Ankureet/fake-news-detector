@@ -1,0 +1,5 @@
+{
+  "unique_topics": 142,
+  "jensen_shannon_divergence": 0.0125,
+  "divergence_interpretation": "Low topic shift (Fake and Real discuss similar themes)"
+}

@@ -1,0 +1,10 @@
+{
+  "speakers_evaluated": 97,
+  "total_statements_evaluated": 4686,
+  "chi2_statistic": 649.73,
+  "p_value": 4.156325464593267e-83,
+  "degrees_of_freedom": 96,
+  "cramers_v": 0.3724,
+  "mutual_information_bits": 0.106,
+  "shortcut_risk": "HIGH (Models can exploit speaker identity as a spurious shortcut)"
+}

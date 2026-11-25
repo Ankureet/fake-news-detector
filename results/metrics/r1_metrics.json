@@ -1,0 +1,77 @@
+{
+  "accuracy": 0.617,
+  "macro_precision": 0.6131,
+  "macro_recall": 0.6122,
+  "macro_f1": 0.6124,
+  "false_positive_rate": 0.3341,
+  "confusion_matrix": {
+    "tn": 839,
+    "fp": 421,
+    "fn": 464,
+    "tp": 587,
+    "matrix": [
+      [
+        839,
+        421
+      ],
+      [
+        464,
+        587
+      ]
+    ]
+  },
+  "class_wise": {
+    "real_class_0": {
+      "precision": 0.6439,
+      "recall": 0.6659,
+      "f1": 0.6547,
+      "support": 1260
+    },
+    "fake_class_1": {
+      "precision": 0.5823,
+      "recall": 0.5585,
+      "f1": 0.5702,
+      "support": 1051
+    }
+  },
+  "classification_report_dict": {
+    "Real (0)": {
+      "precision": 0.6438986953184958,
+      "recall": 0.6658730158730158,
+      "f1-score": 0.6547015216543114,
+      "support": 1260.0
+    },
+    "Fake (1)": {
+      "precision": 0.5823412698412699,
+      "recall": 0.5585156993339676,
+      "f1-score": 0.5701796988829528,
+      "support": 1051.0
+    },
+    "accuracy": 0.6170488965815665,
+    "macro avg": {
+      "precision": 0.6131199825798828,
+      "recall": 0.6121943576034917,
+      "f1-score": 0.6124406102686322,
+      "support": 2311.0
+    },
+    "weighted avg": {
+      "precision": 0.6159035182624316,
+      "recall": 0.6170488965815665,
+      "f1-score": 0.6162625620122959,
+      "support": 2311.0
+    }
+  },
+  "classification_report_text": "              precision    recall  f1-score   support\n\n    Real (0)       0.64      0.67      0.65      1260\n    Fake (1)       0.58      0.56      0.57      1051\n\n    accuracy                           0.62      2311\n   macro avg       0.61      0.61      0.61      2311\nweighted avg       0.62      0.62      0.62      2311\n",
+  "research_comparison": {
+    "dataset": "LIAR",
+    "liar_r0_random_macro_f1": 0.6167,
+    "liar_r0_random_accuracy": 0.6188,
+    "liar_r1_source_macro_f1": 0.6124,
+    "liar_r1_source_accuracy": 0.617,
+    "degradation_vs_r0": {
+      "absolute_macro_f1_drop": 0.0043,
+      "relative_macro_f1_drop_pct": 0.7,
+      "absolute_accuracy_drop": 0.0018
+    }
+  }
+}

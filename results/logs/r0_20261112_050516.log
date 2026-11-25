@@ -1,0 +1,75 @@
+================================================================================
+ GUI RUNNER: Starting R0: Random-Split Baseline
+ Script: run_r0_baseline.py | Timestamp: 2026-11-12T05:05:16.036343+00:00
+ Command: C:\Users\Hp\AppData\Local\Python\pythoncore-3.14-64\python.exe -u C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\run_r0_baseline.py
+================================================================================
+
+[2026-11-12 10:36:30] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+
+================================================================================
+ EXECUTING BASELINE EXPERIMENT: TF-IDF + LOGISTIC REGRESSION (R0 RANDOM SPLIT)
+================================================================================
+[*] Total dataset size for R0 evaluation: 12836 records
+[*] Label distribution: Fake (1) = 5669, Real (0) = 7167
+
+[+] Forming leakage-prevention cluster groups...
+  Method: minhash_near_duplicate_clustering
+  Unique Clusters: 12808 across 12836 records
+
+[+] Generating R0 Stratified Group Partition (70% Train, 10% Val, 20% Test)...
+  Train Fold :  8985 records (70.0%) | Fake: 3982, Real: 5003
+  Val Fold   :  1283 records (10.0%) | Fake: 568, Real: 715
+  Test Fold  :  2568 records (20.0%) | Fake: 1119, Real: 1449
+
+[+] Tuning Logistic Regression regularization (C) on Validation fold...
+  C = 0.01   -> Val Macro-F1: 0.6055 | Accuracy: 0.6072
+  C = 0.1    -> Val Macro-F1: 0.5961 | Accuracy: 0.5986
+  C = 1.0    -> Val Macro-F1: 0.6013 | Accuracy: 0.6056
+  C = 10.0   -> Val Macro-F1: 0.5925 | Accuracy: 0.5978
+  C = 100.0  -> Val Macro-F1: 0.5787 | Accuracy: 0.5846
+
+[✓] Selected Best Hyperparameter: C = 0.01 (Validation Macro-F1 = 0.6055)
+
+[+] Evaluating Selected Model on Held-Out Test Fold (Never seen during training/tuning)...
+-----------------------------------------------------------------
+ R0 TEST SET PERFORMANCE (C = 0.01)
+-----------------------------------------------------------------
+ Macro-F1 (Primary)   : 0.6167
+ Accuracy             : 0.6188
+ Macro Precision      : 0.6176
+ Macro Recall         : 0.6195
+ False Positive Rate  : 0.3865
+-----------------------------------------------------------------
+ Confusion Matrix:
+   TN: 889   | FP: 560  
+   FN: 419   | TP: 700  
+-----------------------------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+    Real (0)       0.68      0.61      0.64      1449
+    Fake (1)       0.56      0.63      0.59      1119
+
+    accuracy                           0.62      2568
+   macro avg       0.62      0.62      0.62      2568
+weighted avg       0.63      0.62      0.62      2568
+
+[+] Trained model saved to: C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\results\models\r0_tfidf_logreg.joblib
+
+[+] Rendering evaluation visualizations...
+  [✓] Graph saved: r0_confusion_matrix.png
+  [✓] Graph saved: r0_evaluation_metrics.png
+  [✓] Graph saved: r0_class_wise_performance.png
+
+================================================================================
+ R0 BASELINE EXPERIMENT COMPLETED SUCCESSFULLY
+ Metrics Saved : C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\results\metrics
+ Graphs Saved  : C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\results\graphs
+ Models Saved  : C:\Users\Hp\.gemini\antigravity\scratch\fake_news_robustness\results\models
+================================================================================
+
+
+================================================================================
+ EXECUTION FINISHED: Status=COMPLETED | ExitCode=0 | Runtime=161.30s
+================================================================================

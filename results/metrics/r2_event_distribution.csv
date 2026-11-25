@@ -1,0 +1,10 @@
+event,assigned_fold,total_records,real_records,fake_records,fake_ratio
+charliehebdo,test,309,193,116,0.3754
+ferguson,test,18,10,8,0.4444
+sydneysiege,train,468,382,86,0.1838
+ottawashooting,train,401,329,72,0.1796
+prince-toronto,train,222,0,222,1.0
+gurlitt,train,59,59,0,0.0
+ebola-essien,train,14,0,14,1.0
+putinmissing,train,9,0,9,1.0
+germanwings-crash,val,205,94,111,0.5415

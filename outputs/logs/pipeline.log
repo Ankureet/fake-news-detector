@@ -1,0 +1,42 @@
+[2026-11-10 12:49:33] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 12:51:21] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 12:51:55] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 12:53:30] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 12:56:54] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 12:57:08] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:41:59] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:42:08] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:42:28] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:42:53] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:43:12] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:46:57] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:47:06] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:48:04] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:48:14] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:48:28] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:48:28] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:50:42] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 13:50:58] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:02:18] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:04:22] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-11-10 14:04:22] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-11-10 14:04:22] [INFO] [LIARLoader]: ============================================================
+[2026-11-10 14:04:22] [INFO] [LIARLoader]: STARTING LIAR DATASET PREPROCESSING PIPELINE
+[2026-11-10 14:04:22] [INFO] [LIARLoader]: Mapping mode: standard
+[2026-11-10 14:04:22] [INFO] [LIARLoader]: ============================================================
+[2026-11-10 14:04:22] [INFO] [LIARLoader]: Downloading train.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-11-10 14:04:44] [WARNING] [LIARLoader]: Could not automatically download train.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/train.tsv: HTTP Error 404: Not Found. You can manually place 'train.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw.
+[2026-11-10 14:04:44] [INFO] [LIARLoader]: Downloading valid.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-11-10 14:05:18] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:05:27] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:07:02] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:07:02] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:39:26] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:39:26] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:50:15] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 14:50:24] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 15:06:38] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 15:06:38] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 15:18:19] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-10 15:18:28] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-11-12 10:36:30] [INFO] [SeedManager]: Deterministic seed globally set to: 42

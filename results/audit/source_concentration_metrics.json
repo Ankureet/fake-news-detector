@@ -1,0 +1,60 @@
+{
+  "unique_sources": 2916,
+  "total_source_instances": 10269,
+  "shannon_entropy_bits": 9.6502,
+  "normalized_entropy": 0.8384,
+  "herfindahl_index_hhi": 61.87,
+  "gini_coefficient": 0.6407,
+  "top_10_sources": [
+    {
+      "speaker": "barack-obama",
+      "count": 493,
+      "share_pct": 4.8
+    },
+    {
+      "speaker": "donald-trump",
+      "count": 274,
+      "share_pct": 2.67
+    },
+    {
+      "speaker": "hillary-clinton",
+      "count": 239,
+      "share_pct": 2.33
+    },
+    {
+      "speaker": "mitt-romney",
+      "count": 180,
+      "share_pct": 1.75
+    },
+    {
+      "speaker": "scott-walker",
+      "count": 150,
+      "share_pct": 1.46
+    },
+    {
+      "speaker": "john-mccain",
+      "count": 148,
+      "share_pct": 1.44
+    },
+    {
+      "speaker": "chain-email",
+      "count": 142,
+      "share_pct": 1.38
+    },
+    {
+      "speaker": "rick-perry",
+      "count": 142,
+      "share_pct": 1.38
+    },
+    {
+      "speaker": "marco-rubio",
+      "count": 117,
+      "share_pct": 1.14
+    },
+    {
+      "speaker": "rick-scott",
+      "count": 115,
+      "share_pct": 1.12
+    }
+  ]
+}

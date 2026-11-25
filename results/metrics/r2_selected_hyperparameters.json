@@ -1,0 +1,27 @@
+{
+  "selected_C": 10.0,
+  "selection_metric": "macro_f1",
+  "validation_macro_f1": 0.3937,
+  "c_grid_evaluated": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "vectorizer_config": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": true,
+    "norm": "l2"
+  },
+  "classifier_config": {
+    "class_weight": "balanced",
+    "max_iter": 1000,
+    "solver": "lbfgs",
+    "random_state": 42
+  }
+}

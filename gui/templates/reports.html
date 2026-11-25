@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Deliverables{% endblock %}
+{% block page_title %}Research Reports & Download Center{% endblock %}
+{% block page_subtitle %}Export official evaluation artifacts including metrics JSON, distribution tables CSV, classification reports TXT, and publication PDF.{% endblock %}
+
+{% block content %}
+<!-- PDF Download Highlight Card -->
+<div class="card" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(109, 40, 217, 0.18) 0%, rgba(14, 17, 23, 0.95) 100%); border-color: var(--primary);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+        <span class="exp-badge badge-purple">Official PDF Report</span>
+        <span class="exp-badge badge-success">Generated with ReportLab</span>
+      </div>
+      <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">
+        Consolidated Research Evaluation Report (R0 &ndash; R3)
+      </h3>
+      <p style="font-size: 13px; color: var(--text-muted); max-width: 700px; line-height: 1.5;">
+        A publication-ready multi-page PDF summarizing the methodology, dataset audit, complete Shift Ladder metrics (R0, R1, R2, R3), confusion matrices, and confounding factor analysis.
+      </p>
+    </div>
+
+    <div>
+      <a href="{{ url_for('download_pdf_report') }}" class="btn btn-primary" style="padding: 10px 22px; font-size: 14px;">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Download Research Report (PDF)
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Artifacts Download Table -->
+<div class="card" style="margin-bottom: 24px;">
+  <div class="card-header">
+    <span class="card-title">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Experiment Metrics & Split Distribution Artifacts
+    </span>
+    <span class="exp-badge badge-blue">Raw Data Downloads</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="custom-table">
+      <thead>
+        <tr>
+          <th>Experiment</th>
+          <th>Dataset</th>
+          <th>Metrics JSON</th>
+          <th>Classification Report TXT</th>
+          <th>Split Distribution CSV/JSON</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>R0: Random Evaluation</b></td>
+          <td>LIAR</td>
+          <td><a href="{{ url_for('download_metrics', exp_id='r0') }}" class="btn btn-outline btn-sm">r0_metrics.json</a></td>
+          <td><a href="{{ url_for('download_report', exp_id='r0') }}" class="btn btn-outline btn-sm">r0_report.txt</a></td>
+          <td><a href="{{ url_for('download_distribution', exp_id='r0') }}" class="btn btn-outline btn-sm">r0_split_indices.json</a></td>
+        </tr>
+        <tr>
+          <td><b>R1: Source-Disjoint</b></td>
+          <td>LIAR</td>
+          <td><a href="{{ url_for('download_metrics', exp_id='r1') }}" class="btn btn-outline btn-sm">r1_metrics.json</a></td>
+          <td><a href="{{ url_for('download_report', exp_id='r1') }}" class="btn btn-outline btn-sm">r1_report.txt</a></td>
+          <td><a href="{{ url_for('download_distribution', exp_id='r1') }}" class="btn btn-outline btn-sm">r1_source_distribution.csv</a></td>
+        </tr>
+        <tr>
+          <td><b>R2: Event-Disjoint</b></td>
+          <td>PHEME</td>
+          <td><a href="{{ url_for('download_metrics', exp_id='r2') }}" class="btn btn-outline btn-sm">r2_metrics.json</a></td>
+          <td><a href="{{ url_for('download_report', exp_id='r2') }}" class="btn btn-outline btn-sm">r2_report.txt</a></td>
+          <td><a href="{{ url_for('download_distribution', exp_id='r2') }}" class="btn btn-outline btn-sm">r2_event_distribution.csv</a></td>
+        </tr>
+        <tr>
+          <td><b>R3: Temporal Evaluation</b></td>
+          <td>PHEME</td>
+          <td><a href="{{ url_for('download_metrics', exp_id='r3') }}" class="btn btn-outline btn-sm">r3_metrics.json</a></td>
+          <td><a href="{{ url_for('download_report', exp_id='r3') }}" class="btn btn-outline btn-sm">r3_report.txt</a></td>
+          <td><a href="{{ url_for('download_distribution', exp_id='r3') }}" class="btn btn-outline btn-sm">r3_temporal_split.csv</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

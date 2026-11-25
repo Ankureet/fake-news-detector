@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Visualisations Gallery{% endblock %}
+{% block page_title %}Publication Visualisations Gallery{% endblock %}
+{% block page_subtitle %}High-resolution analytical graphs generated directly from actual experimental evaluations.{% endblock %}
+
+{% block content %}
+<!-- Filter Pills -->
+<div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+  <button class="btn btn-primary btn-sm filter-btn active" onclick="filterGraphs('all')">All Graphs ({{ graphs|length }})</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('Audit')">Dataset Audit</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R0')">R0 Random Split</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R1')">R1 Source-Disjoint</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R2')">R2 Event-Disjoint</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R3')">R3 Temporal Forward</button>
+</div>
+
+<!-- Graph Grid -->
+<div class="grid-3" id="graphs-container">
+  {% for g in graphs %}
+  <div class="graph-card" data-category="{{ g.category }}">
+    <a href="{{ g.path }}" target="_blank">
+      <img src="{{ g.path }}" alt="{{ g.title }}" class="graph-preview" loading="lazy">
+    </a>
+    <div class="graph-body">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
+        <span class="exp-badge badge-purple" style="font-size: 9px;">{{ g.category }}</span>
+        <a href="{{ url_for('download_graph', filename=g.filename) }}" class="btn btn-outline btn-sm" style="padding: 2px 8px; font-size: 11px;">
+          Download
+        </a>
+      </div>
+      <h4>{{ g.title }}</h4>
+      <div style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">{{ g.filename }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+function filterGraphs(category) {
+  const cards = document.querySelectorAll('.graph-card');
+  const buttons = document.querySelectorAll('.filter-btn');
+
+  buttons.forEach(b => {
+    b.classList.remove('btn-primary');
+    b.classList.add('btn-outline');
+  });
+  event.target.classList.remove('btn-outline');
+  event.target.classList.add('btn-primary');
+
+  cards.forEach(card => {
+    const cardCat = card.getAttribute('data-category');
+    if (category === 'all' || cardCat.includes(category)) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

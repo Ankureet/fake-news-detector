@@ -1,0 +1,41 @@
+{
+  "protocol": "R1: Source-Disjoint Split",
+  "random_seed": 42,
+  "verification_status": "PASSED (Zero Source/Speaker Overlap)",
+  "source_overlaps": {
+    "train_val_overlap_count": 0,
+    "train_test_overlap_count": 0,
+    "val_test_overlap_count": 0
+  },
+  "source_counts": {
+    "train": 2293,
+    "val": 193,
+    "test": 626
+  },
+  "fold_statistics": {
+    "train": {
+      "records": 8086,
+      "ratio": 0.7,
+      "speakers_count": 2293,
+      "real_count (0)": 4583,
+      "fake_count (1)": 3503,
+      "fake_prevalence": 0.4332
+    },
+    "val": {
+      "records": 1155,
+      "ratio": 0.1,
+      "speakers_count": 193,
+      "real_count (0)": 656,
+      "fake_count (1)": 499,
+      "fake_prevalence": 0.432
+    },
+    "test": {
+      "records": 2311,
+      "ratio": 0.2001,
+      "speakers_count": 626,
+      "real_count (0)": 1260,
+      "fake_count (1)": 1051,
+      "fake_prevalence": 0.4548
+    }
+  }
+}

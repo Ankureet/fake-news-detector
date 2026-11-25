@@ -1,0 +1,4 @@
+fold,records,ratio,speakers_count,real_count,fake_count,fake_prevalence
+train,8086,0.7,2293,4583,3503,0.4332
+val,1155,0.1,193,656,499,0.432
+test,2311,0.2001,626,1260,1051,0.4548
