@@ -38,7 +38,7 @@
       <span class="card-title">Macro-F1 (Primary)</span>
       <span class="exp-badge badge-purple">Evaluated</span>
     </div>
-    <div class="stat-value" style="color: #fff;">{{ "%.4f"|format(data.metrics.macro_f1) }}</div>
+    <div class="stat-value" style="color: var(--text-strong);">{{ "%.4f"|format(data.metrics.macro_f1) }}</div>
     <div class="stat-subtext">Unweighted mean of Real F1 and Fake F1</div>
   </div>
 
@@ -143,7 +143,7 @@
       </table>
     </div>
 
-    <div style="margin-top: 14px; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); padding: 10px;">
+    <div style="margin-top: 14px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px;">
       <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Selected Hyperparameter:</span>
       <code style="color: var(--primary); font-size: 12px; margin-left: 6px;">C = {{ data.selected_hyperparameters.selected_C or 1.0 }}</code>
       <span style="font-size: 11px; color: var(--text-dim); margin-left: 8px;">(Tuned strictly on Validation fold)</span>
@@ -199,7 +199,7 @@
 <!-- Pending State -->
 <div class="card" style="text-align: center; padding: 48px 24px;">
   <div style="font-size: 40px; margin-bottom: 12px;">⏳</div>
-  <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 6px;">Experiment Pending</h3>
+  <h3 style="font-size: 18px; font-weight: 700; color: var(--text-strong); margin-bottom: 6px;">Experiment Pending</h3>
   <p style="font-size: 13px; color: var(--text-muted); max-width: 500px; margin: 0 auto 20px auto;">
     This experiment has not been executed yet. Click the button below to launch the verified pipeline.
   </p>

@@ -3,91 +3,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Overview{% endblock %} | Fake News Detection Robustness Framework</title>
+  <title>{% block title %}Workbench{% endblock %} | ShiftObservatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <!-- Chart.js CDN with graceful fallback -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div class="app-container">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
+    <!-- Deep Pine-Ink Sidebar Rail -->
+    <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-header">
-        <div class="brand-badge">Research Lab</div>
-        <div class="brand-title">FakeNewsRobustness</div>
-        <div class="brand-sub">Evaluation Framework</div>
+        <div class="brand-row">
+          <div class="brand-emblem">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f6f4ee" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M4 15l4-5 4 3 4-7 4 4"/>
+              <circle cx="16" cy="6" r="2" fill="#5eead4" stroke="none"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">ShiftObservatory</div>
+            <div class="brand-sub">Misinformation Robustness</div>
+          </div>
+        </div>
+        <div class="brand-badge">Protocols R0&ndash;R3 &bull; Verified</div>
       </div>
 
       <ul class="nav-menu">
-        <li class="nav-section-title">Core Navigation</li>
+        <li class="nav-section-title">Workspace</li>
         <li class="nav-item">
           <a href="{{ url_for('overview') }}" class="nav-link {% if active_page == 'overview' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            Overview
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              Overview
+            </span>
+            <span class="nav-index">01</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('audit') }}" class="nav-link {% if active_page == 'audit' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Dataset Audit
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Dataset Audit
+            </span>
+            <span class="nav-index">02</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('test_article') }}" class="nav-link {% if active_page == 'test_article' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
-            Test a News Article
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+              Test a News Article
+            </span>
+            <span class="nav-index">03</span>
           </a>
         </li>
 
-        <li class="nav-section-title">Shift Ladder (R0 - R3)</li>
+        <li class="nav-section-title">Shift Ladder</li>
         <li class="nav-item">
           <a href="{{ url_for('experiment_detail', exp_id='r0') }}" class="nav-link {% if active_page == 'exp_r0' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-            R0: Random Evaluation
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+              Random Evaluation
+            </span>
+            <span class="nav-index">R0</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('experiment_detail', exp_id='r1') }}" class="nav-link {% if active_page == 'exp_r1' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-            R1: Source-Disjoint
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              Source-Disjoint
+            </span>
+            <span class="nav-index">R1</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('experiment_detail', exp_id='r2') }}" class="nav-link {% if active_page == 'exp_r2' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-            R2: Event-Disjoint
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              Event-Disjoint
+            </span>
+            <span class="nav-index">R2</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('experiment_detail', exp_id='r3') }}" class="nav-link {% if active_page == 'exp_r3' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            R3: Temporal Evaluation
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Temporal Forward
+            </span>
+            <span class="nav-index">R3</span>
           </a>
         </li>
 
-        <li class="nav-section-title">Analysis & Deliverables</li>
+        <li class="nav-section-title">Analysis &amp; Reports</li>
         <li class="nav-item">
           <a href="{{ url_for('comparison') }}" class="nav-link {% if active_page == 'comparison' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            Experiment Comparison
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              Shift Comparison
+            </span>
+            <span class="nav-index">04</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('visualisations') }}" class="nav-link {% if active_page == 'visualisations' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Visualisations
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Visualisations
+            </span>
+            <span class="nav-index">05</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('reports') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Reports
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Reports Center
+            </span>
+            <span class="nav-index">06</span>
           </a>
         </li>
         <li class="nav-item">
           <a href="{{ url_for('logs') }}" class="nav-link {% if active_page == 'logs' %}active{% endif %}">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            Experiment Logs
+            <span class="nav-link-inner">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              Execution Logs
+            </span>
+            <span class="nav-index">07</span>
           </a>
         </li>
       </ul>
@@ -95,25 +140,79 @@
       <div class="sidebar-footer">
         <div class="status-indicator">
           <div class="pulse-dot"></div>
-          <span>Framework Operational</span>
+          <span>Artifacts Synchronized</span>
         </div>
-        <div>Scope: R0 - R3 (Strict)</div>
+        <div style="color: #e4e4e7; font-weight: 600;">Ankureet Cheema &bull; CSE</div>
+        <div>Lovely Professional University</div>
       </div>
     </aside>
 
     <!-- Main Content Area -->
     <main class="main-content">
       <header class="top-header">
-        <div class="page-title-box">
-          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
-          <p>{% block page_subtitle %}Evaluating Temporal and Cross-Domain Robustness in Fake News Detection{% endblock %}</p>
+        <div class="header-left">
+          <button class="mobile-menu-btn" onclick="document.getElementById('app-sidebar').classList.toggle('open')" aria-label="Toggle Navigation">&#9776;</button>
+          <div class="page-title-box">
+            <h1>{% block page_title %}Research Observatory{% endblock %}</h1>
+            <p>{% block page_subtitle %}Evaluating Temporal and Cross-Domain Robustness in Fake News Detection{% endblock %}</p>
+          </div>
         </div>
+
         <div class="header-actions">
-          <span class="exp-badge badge-purple">Research Mode: R0 - R3</span>
-          <a href="{{ url_for('download_pdf_report') }}" class="btn btn-primary btn-sm">
-            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            Export PDF
+          <a href="{{ url_for('test_article') }}" class="btn btn-outline btn-sm">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            Live Tester
           </a>
+          <a href="{{ url_for('download_research_paper_pdf') }}" class="btn btn-primary btn-sm">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Paper PDF (6p)
+          </a>
+
+          <!-- Notifications Popover -->
+          <div style="position: relative;">
+            <button type="button" class="icon-btn" onclick="toggleHeaderPopover('notif-popover', event)" aria-label="System Notifications">
+              <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span class="notif-dot"></span>
+            </button>
+            <div class="popover-menu" id="notif-popover">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span style="font-weight:700;font-size:12.5px;color:var(--text-strong);">Audit &amp; System Checks</span>
+                <span class="exp-badge badge-success">3 Active</span>
+              </div>
+              <div class="popover-item">
+                <strong style="color:var(--accent-green);">&#x2713; Zero-Leakage Verified</strong>
+                <div style="color:var(--text-muted);font-size:11px;margin-top:2px;">R1 speaker, R2 event, and R3 temporal boundaries passed 0-overlap asserts.</div>
+              </div>
+              <div class="popover-item">
+                <strong style="color:var(--accent-red);">&#x26A0; R3 Temporal Alert</strong>
+                <div style="color:var(--text-muted);font-size:11px;margin-top:2px;">PHEME Fake recall dropped sharply (0.1097) on future 2015 crisis tweets.</div>
+              </div>
+              <div class="popover-item">
+                <strong style="color:var(--primary);">Inference Ready</strong>
+                <div style="color:var(--text-muted);font-size:11px;margin-top:2px;">All 4 .joblib pipelines loaded for /test-article and /api/predict.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Researcher Profile Popover -->
+          <div style="position: relative;">
+            <button type="button" class="profile-chip" onclick="toggleHeaderPopover('profile-popover', event)">
+              <span class="profile-avatar">AC</span>
+              <span class="profile-meta">
+                <span class="profile-name" style="display:block;">Ankureet Cheema</span>
+                <span class="profile-role" style="display:block;">CSE &bull; LPU</span>
+              </span>
+            </button>
+            <div class="popover-menu" id="profile-popover" style="width: 260px;">
+              <div style="font-weight:700;font-size:13px;color:var(--text-strong);">Ankureet Cheema</div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">School of Computer Science &amp; Engineering<br>Lovely Professional University, Phagwara</div>
+              <div style="font-family:var(--font-mono);font-size:11px;color:var(--primary);margin-bottom:10px;">ankureetkaur@gmail.com</div>
+              <div style="display:flex;gap:6px;">
+                <a href="{{ url_for('download_research_paper_pdf') }}" class="btn btn-primary btn-sm" style="flex:1;">PDF (6p)</a>
+                <a href="{{ url_for('download_research_paper_rtf') }}" class="btn btn-outline btn-sm" style="flex:1;">Word (.rtf)</a>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -128,10 +227,10 @@
     <div class="modal-content">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <h3 id="modal-exp-title" style="font-size: 15px; font-weight: 700;">Executing Experiment</h3>
+          <h3 id="modal-exp-title" style="font-size: 15px; font-weight: 700; color: var(--text-strong);">Executing Experiment</h3>
           <span id="modal-status-badge" class="exp-badge badge-purple">INITIALIZING</span>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="closeRunnerModal()">×</button>
+        <button class="btn btn-outline btn-sm" onclick="closeRunnerModal()">&times;</button>
       </div>
       <div class="modal-body">
         <div class="console-box" id="modal-console">Connecting live log stream...</div>
@@ -142,6 +241,18 @@
     </div>
   </div>
 
+  <script>
+    function toggleHeaderPopover(id, ev) {
+      ev.stopPropagation();
+      const target = document.getElementById(id);
+      const wasOpen = target.classList.contains("open");
+      document.querySelectorAll(".popover-menu").forEach(m => m.classList.remove("open"));
+      if (!wasOpen) target.classList.add("open");
+    }
+    document.addEventListener("click", function () {
+      document.querySelectorAll(".popover-menu").forEach(m => m.classList.remove("open"));
+    });
+  </script>
   <script src="{{ url_for('static', filename='js/experiment_runner.js') }}"></script>
   <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 </body>

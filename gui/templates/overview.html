@@ -1,184 +1,124 @@
 {% extends "base.html" %}
 
 {% block title %}Research Overview{% endblock %}
-{% block page_title %}Executive Research Dashboard{% endblock %}
-{% block page_subtitle %}Comprehensive evaluation of machine learning robustness under source, event, and temporal distribution shifts.{% endblock %}
+{% block page_title %}Executive Research Observatory{% endblock %}
+{% block page_subtitle %}Evaluating fake news detection under speaker, event, and temporal distribution shifts (R0 &ndash; R3).{% endblock %}
 
 {% block content %}
-<!-- Top Metrics Row -->
-<div class="grid-4">
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-        Total Records
-      </span>
-      <span class="exp-badge badge-purple">LIAR + PHEME</span>
-    </div>
-    <div class="stat-value">{{ "{:,}".format(data.total_records_analyzed) }}</div>
-    <div class="stat-subtext">11,552 LIAR statements + 1,705 PHEME source tweets</div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Completed Experiments
-      </span>
-      <span class="exp-badge badge-success">{{ data.completed_experiments }}/4 Completed</span>
-    </div>
-    <div class="stat-value">{{ data.completed_experiments }} <span style="font-size: 16px; color: var(--text-muted); font-weight: 500;">of 4</span></div>
-    <div class="stat-subtext">R0, R1, R2, R3 evaluated and logged</div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        Evaluation Protocol
-      </span>
-      <span class="exp-badge badge-blue">Shift Ladder</span>
-    </div>
-    <div class="stat-value" style="font-size: 20px; font-weight: 700; line-height: 1.4;">R0 &rarr; R1 &rarr; R2 &rarr; R3</div>
-    <div class="stat-subtext">Strict scope boundary at R3; no BERT / R4</div>
-  </div>
-
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-        Model Pipeline
-      </span>
-      <span class="exp-badge badge-purple">Standardized</span>
-    </div>
-    <div class="stat-value" style="font-size: 17px; font-weight: 700;">TF-IDF + LogReg</div>
-    <div class="stat-subtext">n-grams (1,2), sublinear_tf, balanced weights</div>
-  </div>
-</div>
-
-<!-- Four Experiment Cards (R0, R1, R2, R3) -->
-<h2 style="font-size: 15px; font-weight: 700; margin-bottom: 14px; color: #fff; display: flex; align-items: center; justify-content: space-between;">
-  <span style="display: flex; align-items: center; gap: 8px;">
-    <span style="display: inline-block; width: 4px; height: 16px; background: var(--primary); border-radius: 2px;"></span>
-    Shift Ladder Experiments (R0 &ndash; R3)
-  </span>
-  <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
-    <span style="color: var(--accent-green);">● Verified:</span> 0-Leakage Asserts Passed | 
-    <span style="color: var(--accent-blue);">● Completed:</span> Artifacts Persisted
-  </span>
-</h2>
-
-<div class="grid-4" style="margin-bottom: 24px;">
-  {% for card in data.experiment_cards %}
-  <div class="card experiment-card">
+<!-- Personalized Editorial Welcome Masthead + Dark Ink Telemetry Ledger -->
+<div class="bento-hero">
+  <div class="hero-masthead">
     <div>
-      <div class="card-header" style="margin-bottom: 10px;">
-        {% if card.is_verified %}
-        <span class="exp-badge badge-green" title="{{ card.verification_note }}">&#x1F6E1;&#xFE0F; Verified</span>
-        {% else %}
-        <span class="exp-badge badge-blue">Completed</span>
-        {% endif %}
-        <span style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono); font-weight: 600;">{{ card.id|upper }}</span>
-      </div>
-      <h3 style="font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px;">{{ card.short_name }}</h3>
-      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
-        <span style="color: var(--primary); font-weight: 600;">{{ card.dataset }}</span> &bull; {{ card.shift_type }}
-      </div>
-
-      <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Macro-F1 (Primary):</span>
-          <span class="mono-num" style="font-size: 17px; color: #fff;">
-            {% if card.macro_f1 is not none %}{{ "%.4f"|format(card.macro_f1) }}{% else %}<span style="color: var(--text-dim);">Pending</span>{% endif %}
-          </span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;">
-          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Accuracy:</span>
-          <span class="mono-num" style="font-size: 13px; color: var(--accent-green);">
-            {% if card.accuracy is not none %}{{ "%.4f"|format(card.accuracy) }}{% else %}<span style="color: var(--text-dim);">-</span>{% endif %}
-          </span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Test Records (N):</span>
-          <span class="mono-num" style="font-size: 12px; color: #cbd5e1;">
-            {% if card.test_records %}{{ "{:,}".format(card.test_records) }}{% else %}-{% endif %}
-          </span>
-        </div>
-      </div>
-
-      <div style="font-size: 10px; color: var(--text-dim); margin-bottom: 14px; display: flex; justify-content: space-between;">
-        <span>Last Run:</span>
-        <span class="mono-num">{{ card.last_executed }}</span>
-      </div>
+      <div class="hero-kicker">Welcome back, Ankureet &bull; Final-Year Research Workbench</div>
+      <h2 class="hero-heading">How Reliable Are Fake News Detectors When Headlines Shift?</h2>
+      <p class="hero-sub">
+        This workbench audits dataset leakage and measures out-of-distribution generalization across two domain-distinct benchmarks: <strong>LIAR</strong> (PolitiFact political claims) and <strong>PHEME</strong> (Twitter crisis rumours). Explore verified zero-overlap splits or test live headlines against all four models.
+      </p>
     </div>
-
-    <div>
-      <a href="{{ url_for('experiment_detail', exp_id=card.id) }}" class="btn btn-outline btn-sm" style="width: 100%;">
-        View Full Details &rarr;
+    <div class="hero-actions">
+      <a href="{{ url_for('test_article') }}" class="btn btn-primary">
+        Open Live Article Tester &rarr;
+      </a>
+      <a href="{{ url_for('comparison') }}" class="btn btn-outline">
+        Compare Shift Ladder (R0&ndash;R3)
+      </a>
+      <a href="{{ url_for('download_research_paper_pdf') }}" class="btn btn-outline">
+        Download 6-Page Paper (PDF)
       </a>
     </div>
   </div>
+
+  <div class="ledger-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#5eead4;font-weight:700;">System Ledger</span>
+      <span class="exp-badge badge-success" style="background:rgba(34,197,94,0.16);color:#86efac;border-color:rgba(134,239,172,0.25);">{{ data.completed_experiments }}/4 Ready</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label">Records Analyzed</span>
+      <span class="ledger-val">{{ "{:,}".format(data.total_records_analyzed) }}</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label">Shift Protocols</span>
+      <span class="ledger-val">R0 &rarr; R1 &rarr; R2 &rarr; R3</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label">Baseline Pipeline</span>
+      <span class="ledger-val" style="font-size:13px;">TF-IDF (1,2) + LogReg</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label">Deterministic Seed</span>
+      <span class="ledger-val" style="color:#5eead4;">seed = 42</span>
+    </div>
+  </div>
+</div>
+
+<!-- Shift Ladder Interactive Telemetry Strip -->
+<div class="shift-ladder-strip">
+  {% for card in data.experiment_cards %}
+  <a href="{{ url_for('experiment_detail', exp_id=card.id) }}" class="ladder-node">
+    <div class="ladder-node-top">
+      <span class="ladder-step-id">{{ card.id|upper }}</span>
+      {% if card.is_verified %}
+      <span class="exp-badge badge-success" style="font-size: 9px; padding: 2px 6px;">0-Leakage</span>
+      {% else %}
+      <span class="exp-badge badge-blue" style="font-size: 9px; padding: 2px 6px;">Completed</span>
+      {% endif %}
+    </div>
+    <div class="ladder-title">{{ card.short_name }}</div>
+    <div class="ladder-meta">
+      <span>{{ card.dataset.split(' ')[0] }}</span>
+      <span style="font-weight:700; color: {% if card.macro_f1 and card.macro_f1 < 0.5 %}var(--accent-red){% elif card.macro_f1 and card.macro_f1 < 0.6 %}var(--accent-amber){% else %}var(--primary){% endif %};">
+        F1 {% if card.macro_f1 is not none %}{{ "%.4f"|format(card.macro_f1) }}{% else %}-{% endif %}
+      </span>
+    </div>
+  </a>
+  {% if not loop.last %}
+  <div class="ladder-arrow">&rarr;</div>
+  {% endif %}
   {% endfor %}
 </div>
 
-<!-- Macro-F1 Performance Comparison Chart Grouped by Dataset -->
-<div class="card" style="margin-bottom: 28px;">
-  <div class="card-header">
-    <span class="card-title">
-      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-      Macro-F1 Performance by Dataset (Strict Intra-Dataset Shift Evaluation)
-    </span>
-    <span class="exp-badge badge-purple">Grouped by Domain</span>
-  </div>
-  <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
-    To preserve scientific validity, distribution shifts are evaluated strictly within the same dataset domain. LIAR models political statements; PHEME models breaking crisis tweets.
-  </p>
-  <div style="height: 260px; position: relative;">
-    <canvas id="chart-overview-macro-f1"></canvas>
-  </div>
-</div>
-
-<!-- Lower Row: Research Objective & Benchmark Datasets -->
-<div class="grid-2">
-  <div class="card">
+<!-- Asymmetric Middle Band: Macro-F1 Chart (7/12) + Benchmark Catalog & Scope (5/12) -->
+<div class="bento-asymmetric">
+  <div class="card card-accent-teal">
     <div class="card-header">
       <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-        Research Objective & Methodology
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Macro-F1 Performance by Domain &amp; Shift Regime
       </span>
-      <span class="exp-badge badge-purple">Final-Year Project</span>
+      <span class="exp-badge badge-purple">Intra-Dataset Only</span>
     </div>
-    <p style="color: var(--text-main); font-size: 13px; line-height: 1.6; margin-bottom: 12px;">
-      Evaluate how reliably machine learning fake news detection models generalize when tested on news sources, breaking crisis events, and future time intervals not seen during training.
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+      Shifts are evaluated strictly within the same dataset domain to avoid conflating political speech (LIAR) with breaking Twitter rumours (PHEME).
     </p>
-    <div style="background: rgba(139, 92, 246, 0.08); border-left: 3px solid var(--primary); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12px; color: #e2e8f0; line-height: 1.5;">
-      <b>Strict Scope Limit:</b> The investigation scope ends strictly at <b>R3</b>. Extensions such as cross-dataset transfer (R4) and deep transformers (BERT) are formally documented as future work.
+    <div style="height: 255px; position: relative;">
+      <canvas id="chart-overview-macro-f1"></canvas>
     </div>
   </div>
 
   <div class="card">
     <div class="card-header">
       <span class="card-title">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
-        Benchmark Datasets
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+        Benchmark Catalog &amp; Scope
       </span>
-      <span class="exp-badge badge-blue">Data Catalog</span>
+      <span class="exp-badge badge-blue">2 Domains</span>
     </div>
-    <div class="table-responsive">
+    <div class="table-responsive" style="margin-bottom: 14px;">
       <table class="custom-table">
         <thead>
           <tr>
             <th>Dataset</th>
             <th>Domain</th>
-            <th>Total Records</th>
-            <th>Experiments</th>
+            <th>Records</th>
+            <th>Splits</th>
           </tr>
         </thead>
         <tbody>
           {% for ds in data.datasets %}
           <tr>
             <td><b>{{ ds.name }}</b></td>
-            <td>{{ ds.domain }}</td>
+            <td style="font-size: 12px; color: var(--text-muted);">{{ ds.domain }}</td>
             <td class="mono-num">{{ "{:,}".format(ds.records) }}</td>
             <td><span class="exp-badge badge-purple">{{ ds.experiments }}</span></td>
           </tr>
@@ -186,6 +126,50 @@
         </tbody>
       </table>
     </div>
+    <div class="callout-banner" style="margin-bottom: 0; padding: 11px 14px; font-size: 12px;">
+      <strong>Scope Boundary:</strong> Evaluation terminates at <strong>R3</strong>. Cross-dataset transfer (R4) and transformer fine-tuning (BERT) are documented as future extensions.
+    </div>
+  </div>
+</div>
+
+<!-- Domain-Grouped Experiment Dossiers (Replaces repetitive 4-box grid) -->
+<div class="dossier-grid">
+  <div class="card card-accent-teal">
+    <div class="card-header">
+      <span class="card-title">Domain Dossier A: LIAR (PolitiFact)</span>
+      <span class="exp-badge badge-success">Speaker Shift (R0 &rarr; R1)</span>
+    </div>
+    {% for card in data.experiment_cards if card.id in ['r0', 'r1'] %}
+    <a href="{{ url_for('experiment_detail', exp_id=card.id) }}" class="dossier-row">
+      <div>
+        <div style="font-weight: 700; color: var(--text-strong); font-size: 13.5px;">{{ card.short_name }}</div>
+        <div style="font-size: 11.5px; color: var(--text-muted);">{{ card.shift_type }} &bull; Test N = {% if card.test_records %}{{ "{:,}".format(card.test_records) }}{% else %}-{% endif %}</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="mono-num" style="font-size: 17px; color: var(--primary);">{% if card.macro_f1 is not none %}{{ "%.4f"|format(card.macro_f1) }}{% else %}-{% endif %}</div>
+        <div style="font-size: 11px; color: var(--text-muted);">Acc: {% if card.accuracy is not none %}{{ "%.4f"|format(card.accuracy) }}{% else %}-{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="card card-accent-red">
+    <div class="card-header">
+      <span class="card-title">Domain Dossier B: PHEME (Twitter Crises)</span>
+      <span class="exp-badge badge-danger">Temporal Drift (R2 &rarr; R3)</span>
+    </div>
+    {% for card in data.experiment_cards if card.id in ['r2', 'r3'] %}
+    <a href="{{ url_for('experiment_detail', exp_id=card.id) }}" class="dossier-row">
+      <div>
+        <div style="font-weight: 700; color: var(--text-strong); font-size: 13.5px;">{{ card.short_name }}</div>
+        <div style="font-size: 11.5px; color: var(--text-muted);">{{ card.shift_type }} &bull; Test N = {% if card.test_records %}{{ "{:,}".format(card.test_records) }}{% else %}-{% endif %}</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="mono-num" style="font-size: 17px; color: {% if card.id == 'r3' %}var(--accent-red){% else %}var(--accent-amber){% endif %};">{% if card.macro_f1 is not none %}{{ "%.4f"|format(card.macro_f1) }}{% else %}-{% endif %}</div>
+        <div style="font-size: 11px; color: var(--text-muted);">Acc: {% if card.accuracy is not none %}{{ "%.4f"|format(card.accuracy) }}{% else %}-{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

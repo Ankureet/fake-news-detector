@@ -1,0 +1,7 @@
+{
+  "optimal_c": 2.0,
+  "validation_macro_f1": 0.7002,
+  "validation_accuracy": 0.7057,
+  "train_samples": 7599,
+  "val_samples": 1342
+}

@@ -4,37 +4,40 @@
 \widowctrl\ftnbj
 
 \pard\plain\qc\f0\fs30\b A Framework for Evaluating Temporal and Cross-Domain Robustness in Fake News Detection\par
-\pard\plain\qc\fs20\i Final-Year Research Evaluation & Interactive Verification System (http://127.0.0.1:5000/test-article)\par
-\pard\plain\qc\fs18 Fake News Robustness Framework \u8226? Protocols R0\u8211?R3 \u8226? LIAR & PHEME Benchmarks \u8226? November 2026\par
+\pard\plain\qc\fs21\b Ankureet Cheema\par
+\pard\plain\qc\fs18\i School of Computer Science and Engineering\par
+\pard\plain\qc\fs18\i Lovely Professional University\par
+\pard\plain\qc\fs18\i Phagwara, Punjab, India\par
+\pard\plain\qc\fs18 Email: ankureetkaur@gmail.com\par
 \pard\plain\fs10\par
 
-\pard\plain\qj\fs19{\b Abstract\u8212?}Machine learning classifiers for fake news detection routinely achieve high accuracy under standard independent and identically distributed (IID) random splits, yet fail silently when deployed on emerging events, unseen speakers, or future timelines. We present an end-to-end deterministic evaluation framework and interactive Flask verification system implementing a four-stage Shift Ladder (R0\u8211?R3) across two heterogeneous benchmarks: LIAR (12,836 political statements) and PHEME (1,705 verified crisis rumour tweets spanning 9 events from August 2014 to March 2015). Before model training, our pipeline enforces Unicode NFKC normalization, placeholder sanitization, Disjoint Set Union (DSU) duplicate clustering, and statistical bias audits, revealing severe speaker-label dependence in LIAR (\u967?\u178? = 649.73, p = 4.16 \u215? 10^-83, Cram\u233?r's V = 0.3724) and 9 verbatim cross-split leaks. Evaluating class-balanced TF-IDF (1\u8211?2 word n-grams) with Logistic Regression under strict zero-overlap verification yields minimal degradation under LIAR speaker shift (R0 Macro-F1 = 0.6167 to R1 = 0.6124, -0.70%), but severe collapse on PHEME under unseen-event shift (R0 = 0.8749 to R2 = 0.5051, -42.27%) and chronological forward-chaining (R3 = 0.4219, -51.78%), where Fake recall falls to 0.1097. Finally, all serialized pipelines are deployed inside a Flask dashboard featuring http://127.0.0.1:5000/test-article with real-time probability meters, top-8 n-gram attributions, and experimental disclaimers.\par
-\pard\plain\qj\fs18\i{\b Index Terms\u8212?}Fake news detection, distribution shift, temporal drift, event-disjoint evaluation, lexical shortcuts, TF-IDF, Logistic Regression.\par
+\pard\plain\qj\fs19{\b Abstract:} Standard random splits often give an optimistic picture of fake news classifiers because training and test sets end up sharing speakers, near-identical wording, or coverage of the same breaking event. To measure what happens when those assumptions break, we built a reproducible evaluation framework and a Flask web application covering four split regimes (R0\u8211?R3) across two benchmarks: LIAR (12,836 political statements from PolitiFact) and PHEME (1,705 verified rumour source tweets from nine crisis events between August 2014 and March 2015). Before running any classifier, the preprocessing stage applies Unicode NFKC normalization, masks links and user handles, groups duplicates with a Disjoint Set Union (DSU) structure, and audits dataset bias. That audit finds strong speaker-label dependence in LIAR (\u967?\u178? = 649.73, p = 4.16 \u215? 10^-83, Cram\u233?r's V = 0.3724) along with nine verbatim statements leaking across official splits. Using a balanced TF-IDF (unigrams and bigrams) and Logistic Regression baseline, speaker-disjoint splitting on LIAR (R1) lowers Macro-F1 only slightly from 0.6167 (R0) to 0.6124 (delta -0.0043). On PHEME, however, Macro-F1 falls from 0.8749 under random splitting (R0) to 0.5051 on unseen events (R2, delta -0.3698) and 0.4219 under chronological forward-chaining (R3, delta -0.4530), where Fake recall drops to 0.1097. All trained pipelines are served through a live testing page at http://127.0.0.1:5000/test-article that displays a binary TRUE or FALSE classification alongside the eight most influential n-grams behind each prediction.\par
+\pard\plain\qj\fs18\i{\b Index Terms:} Fake news detection, distribution shift, temporal drift, event-disjoint splitting, lexical shortcuts, TF-IDF, Logistic Regression.\par
 \pard\plain\fs10\par
 
 \pard\plain\ql\fs22\b I. INTRODUCTION\par
-\pard\plain\qj\fs19 Automated misinformation detection is a critical research priority as unverified claims propagate across political discourse and breaking-news social streams. Under standard IID random splitting (R0), surface n-gram models frequently report optimistic metrics by exploiting spurious lexical shortcuts\u8212?such as recurring speaker phrases, event entities, or near-duplicate statements shared across training and test folds. Real-world deployment violates IID assumptions across three axes: source shift, event shift, and temporal drift.\par
-\pard\plain\qj\fs19 To diagnose this generalization gap without methodological leakage, we design a deterministic evaluation framework coupled with the interactive Flask verification console at /test-article. Our key contributions are:\par
-\pard\plain\qj\li360\fi-180\fs19 1) Canonical Schema & Preprocessing: Unifies LIAR and PHEME under fixed seed 42 using Unicode NFKC, [URL]/[USER] masking, and DSU duplicate clustering.\par
-\pard\plain\qj\li360\fi-180\fs19 2) Quantitative Bias Audits: Measures verbatim leakage, speaker concentration (entropy, HHI, Gini), speaker-label dependence (\u967?\u178?, Cram\u233?r's V), topic JSD, and PMI lexical shortcuts.\par
-\pard\plain\qj\li360\fi-180\fs19 3) Verified Shift Ladder (R0\u8211?R3): Evaluates identical TF-IDF + Logistic Regression pipelines across random (R0), source-disjoint (R1), event-disjoint (R2), and temporal forward-chaining (R3) splits.\par
-\pard\plain\qj\li360\fi-180\fs19 4) Live Inference Console (/test-article): Serves all four trained pipelines via web UI and REST API (/api/predict) with token-level attributions and integrity disclaimers.\par
+\pard\plain\qj\fs19 Most fake news detection studies evaluate classifiers by shuffling a dataset and holding out a random 0.20 test set. That setup assumes future articles look statistically similar to the examples seen during training. In practice, misinformation detection rarely works under such tidy conditions. New speakers enter public debate, unexpected breaking events introduce unfamiliar names and hashtags, and news phrasing drifts from month to month.\par
+\pard\plain\qj\fs19 When training and test folds share recurring politicians, repeated tweets, or coverage of the same crisis, text classifiers can score well simply by picking up topic or speaker clues instead of general signs of deception. We built this project to separate in-distribution accuracy from out-of-distribution generalization using verified, non-overlapping data partitions, and wrapped the saved models inside a Flask dashboard whose /test-article console lets users test claims and inspect token weights:\par
+\pard\plain\qj\li360\fi-180\fs19 1) Unified preprocessing across LIAR and PHEME under a 14-column schema with fixed seed 42, Unicode NFKC normalization, [URL]/[USER] masking, and DSU duplicate grouping.\par
+\pard\plain\qj\li360\fi-180\fs19 2) Dataset quality audits checking verbatim cross-split leaks, speaker concentration (entropy, HHI, Gini), speaker-label correlation (\u967?\u178?, Cram\u233?r's V), topic divergence, and high-PMI shortcut words.\par
+\pard\plain\qj\li360\fi-180\fs19 3) Four progressively stricter split protocols (R0 random, R1 speaker-disjoint, R2 event-disjoint, and R3 chronological forward-chaining) with automated zero-overlap checks.\par
+\pard\plain\qj\li360\fi-180\fs19 4) A live Flask interface (/test-article and /api/predict) that applies the exact training preprocessor and prints token-level weight contributions.\par
 \pard\plain\fs10\par
 
 \pard\plain\ql\fs22\b II. PROBLEM FORMULATION & SHIFT LADDER\par
-\pard\plain\qj\fs19 We formulate veracity assessment as binary classification mapping normalized text x to y \u8712? \{0, 1\}, where 0 denotes Real and 1 denotes Fake. Because LIAR (PolitiFact political claims) and PHEME (Twitter crisis rumours) represent fundamentally distinct discourse domains, cross-dataset comparisons (e.g., LIAR R0 vs. PHEME R2) are methodologically invalid and strictly avoided. Degradation is computed strictly intra-dataset via relative Macro-F1 drop:\par
-\pard\plain\qc\fs19\i RelDrop(R0 \u8594? Rk) = [ MacroF1(R0) - MacroF1(Rk) ] / MacroF1(R0) \u215? 100%\par
-\pard\plain\qj\fs19 The four Shift-Ladder protocols progressively tighten generalization requirements: R0 (IID Random Split with duplicate clustering), R1 (Source-Disjoint with zero speaker overlap), R2 (Event-Disjoint with zero breaking-event overlap), and R3 (Chronological Forward-Chaining enforcing max(T_train) \u8804? min(T_val) and max(T_val) \u8804? min(T_test)).\par
+\pard\plain\qj\fs19 We treat veracity prediction as binary classification over normalized text x predicting y \u8712? \{0, 1\}, where 0 means Real and 1 means Fake. Because LIAR contains curated political fact-checks while PHEME contains short crisis tweets, comparing a score on LIAR directly against PHEME mixes two completely different text styles. Every performance drop is therefore measured strictly within the same dataset:\par
+\pard\plain\qc\fs19\i RelDrop(R0 \u8594? Rk) = [ MacroF1(R0) - MacroF1(Rk) ] / MacroF1(R0)\par
+\pard\plain\qj\fs19 The shift ladder tests four conditions: R0 (Random Split with duplicate clustering into 70/10/20 folds), R1 (Source-Disjoint with zero shared speakers), R2 (Event-Disjoint with unseen crisis events), and R3 (Chronological Forward-Chaining enforcing max(T_train) \u8804? min(T_val) and max(T_val) \u8804? min(T_test)).\par
 \pard\plain\qr\fs16\i Page 1 of 6\par
 \page
 
 \pard\plain\ql\fs22\b III. DATASETS, PREPROCESSING & BIAS AUDIT\par
 \pard\plain\ql\fs20\b\i A. Benchmark Corpora and Label Mapping\par
-\pard\plain\qj\fs19 LIAR (PolitiFact) contains 12,836 statements across official train (10,269), valid (1,284), and test (1,283) splits. Following Wang (2017), pants-fire, false, and barely-true map to Fake (1), while half-true, mostly-true, and true map to Real (0) (Train Fake share: 43.79%). PHEME (Twitter) is extracted from PHEME_veracity.tar.bz2, mapping true rumours to Real (0) and false rumours to Fake (1) while excluding unverified and non-rumour threads. This yields 1,705 verified source tweets across 9 events spanning 229.85 days (2014-08-09 to 2015-03-27 UTC) with 100.0% valid timestamps.\par
+\pard\plain\qj\fs19 LIAR (PolitiFact) holds 12,836 statements across official splits (10,269 train, 1,284 valid, 1,283 test). Using the Wang (2017) binary mapping, pants-fire, false, and barely-true become Fake (1), while half-true, mostly-true, and true become Real (0) (Train Fake ratio: 0.4379). PHEME is extracted from PHEME_veracity.tar.bz2, mapping true rumours to Real (0) and false rumours to Fake (1) while excluding non-rumours and unverified threads. That leaves 1,705 source tweets across 9 breaking events covering 229.85 days (2014-08-09 to 2015-03-27 UTC), all with valid UTC timestamps.\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i B. Normalization and Duplicate Clustering\par
-\pard\plain\qj\fs19 In src/preprocessing.py, clean_text_statement applies Unicode NFKC normalization, replaces URLs with [URL] and handles with [USER], and collapses whitespace without aggressive word deletion. Prior to splitting, Disjoint Set Union (DSU) clustering merges 11 MinHash near-duplicate pairs (Jaccard \u8805? 0.80) and 26 exact-duplicate records in LIAR into 12,808 unique clusters, and groups 69 duplicate rows (32 unique statements) in PHEME into 1,641 clusters.\par
+\pard\plain\qj\fs19 In src/preprocessing.py, clean_text_statement converts text to Unicode NFKC form, swaps URLs for [URL] and @-mentions for [USER], and collapses extra whitespace while keeping normal punctuation intact. Before splitting, Disjoint Set Union (DSU) clustering merges 11 MinHash pairs (Jaccard \u8805? 0.80) and 26 exact duplicate rows in LIAR into 12,808 clusters, and groups 69 exact duplicate rows (32 distinct texts) in PHEME into 1,641 clusters.\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i C. LIAR Quality & Bias Audit Summary (Table I)\par
@@ -42,41 +45,41 @@
 Corpus Volume         : 10,269 train / 1,284 valid / 1,283 test (12,836 total)\par
 Duplicate Leakage     : 17 within-train / 9 cross-split leaks (5 valid, 4 test)\par
 Near-Duplicates       : 11 pairs in 5,000 evaluated (12,808 DSU clusters)\par
-Metadata Missingness  : speaker_job 28.26% unknown; state_info 21.55% unknown (train)\par
+Metadata Missingness  : speaker_job 0.2826 unknown; state_info 0.2155 unknown ratio (train)\par
 Source Concentration  : 2,916 speakers | Entropy 9.6502 bits (0.8384 norm) | HHI 61.87 | Gini 0.6407\par
-Top-3 Speakers        : barack-obama (493, 4.8%), donald-trump (274, 2.67%), hillary-clinton (239, 2.33%)\par
+Top-3 Speakers        : barack-obama (493, 0.0480), donald-trump (274, 0.0267), hillary-clinton (239, 0.0233)\par
 Source Dependence     : 97 speakers (4,686 claims) | Chi2 = 649.73, p = 4.16e-83, Cramer V = 0.3724\par
 Topic JSD & PMI Words : 142 topics JSD = 0.0125 | Top Fake PMI: ken (1.098), radical (0.985), benghazi (0.883)\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i D. Chronological Audit of PHEME Events (Table II, N = 1,705)\par
 \pard\plain\qj\fs18\f1
-Event               UTC Window                Total   Real(0)   Fake(1)   Fake %\par
----------------------------------------------------------------------------------\par
-ferguson            2014-08-09 to 08-15          18        10         8   44.44%\par
-ebola-essien        2014-10-12 to 10-15          14         0        14  100.00%\par
-ottawashooting      2014-10-22                  401       329        72   17.96%\par
-prince-toronto      2014-11-03 to 11-05         222         0       222  100.00%\par
-gurlitt             2014-11-20 to 11-24          59        59         0    0.00%\par
-sydneysiege         2014-12-14 to 12-15         468       382        86   18.38%\par
-charliehebdo        2015-01-07 to 01-09         309       193       116   37.54%\par
-putinmissing        2015-03-13 to 03-14           9         0         9  100.00%\par
-germanwings-crash   2015-03-24 to 03-27         205        94       111   54.15%\par
-\pard\plain\f0\qj\fs19 Four of nine PHEME events are single-class (100% Fake or 0% Fake), coupling crisis identity directly with veracity prevalence.\par
+Event               UTC Window                Total   Real(0)   Fake(1)   Fake Ratio\par
+-------------------------------------------------------------------------------------\par
+ferguson            2014-08-09 to 08-15          18        10         8     0.4444\par
+ebola-essien        2014-10-12 to 10-15          14         0        14     1.0000\par
+ottawashooting      2014-10-22                  401       329        72     0.1796\par
+prince-toronto      2014-11-03 to 11-05         222         0       222     1.0000\par
+gurlitt             2014-11-20 to 11-24          59        59         0     0.0000\par
+sydneysiege         2014-12-14 to 12-15         468       382        86     0.1838\par
+charliehebdo        2015-01-07 to 01-09         309       193       116     0.3754\par
+putinmissing        2015-03-13 to 03-14           9         0         9     1.0000\par
+germanwings-crash   2015-03-24 to 03-27         205        94       111     0.5415\par
+\pard\plain\f0\qj\fs19 Unlike LIAR, four of nine PHEME events contain only Fake or only Real examples, so crisis identity, timestamp, and class ratio are tightly tangled together.\par
 \pard\plain\qr\fs16\i Page 2 of 6\par
 \page
 
 \pard\plain\ql\fs22\b IV. EXPERIMENTAL METHODOLOGY (R0\u8211?R3)\par
 \pard\plain\ql\fs20\b\i A. Shared Classifier Architecture and Tuning Protocol\par
-\pard\plain\qj\fs19 To isolate distribution shift effects from model architecture variance, all four regimes train an identical scikit-learn Pipeline (seed = 42): TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, norm="l2") paired with LogisticRegression(class_weight="balanced", solver="lbfgs", max_iter=1000, random_state=42).\par
-\pard\plain\qj\fs19 For every protocol, inverse regularization C \u8712? \{0.01, 0.1, 1.0, 10.0, 100.0\} is selected strictly on the Validation fold maximizing Macro-F1, and the winning pipeline is evaluated once on the held-out Test fold, recording Accuracy, Macro Precision, Macro Recall, Macro-F1, False Positive Rate (FPR), and confusion matrices.\par
+\pard\plain\qj\fs19 To keep comparisons fair across split protocols, all four experiments use the same scikit-learn Pipeline (seed = 42): TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, norm="l2") paired with LogisticRegression(class_weight="balanced", solver="lbfgs", max_iter=1000, random_state=42).\par
+\pard\plain\qj\fs19 In each experiment, we sweep inverse regularization strength C \u8712? \{0.01, 0.1, 1.0, 10.0, 100.0\} on the Validation fold only, picking the value that maximizes Validation Macro-F1. Once C is chosen, we score the model a single time on the held-out Test fold and log Accuracy, Macro Precision, Macro Recall, Macro-F1, False Positive Rate (FPR), and confusion matrices.\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i B. Verified Shift-Ladder Split Implementations\par
-\pard\plain\qj\li360\fi-180\fs19 \u8226? R0 (LIAR Random Split): Re-partitions all 12,836 statements into 8,985 Train (70.0%), 1,283 Val (10.0%), and 2,568 Test (20.0%) grouped by DSU duplicate clusters.\par
-\pard\plain\qj\li360\fi-180\fs19 \u8226? R1 (LIAR Source-Disjoint): Partitions by speaker into 8,086 Train (2,293 speakers), 1,155 Val (193 speakers), and 2,311 Test (626 speakers) with verified 0 speaker overlap across all folds.\par
-\pard\plain\qj\li360\fi-180\fs19 \u8226? R2 (PHEME Event-Disjoint): Partitions 9 events into 6 Train events (1,173 records, 68.80%: sydneysiege, ottawashooting, prince-toronto, gurlitt, ebola-essien, putinmissing), 1 Val event (205 records, 12.02%: germanwings-crash), and 2 Test events (327 records, 19.18%: charliehebdo, ferguson) with 0 event overlap.\par
-\pard\plain\qj\li360\fi-180\fs19 \u8226? R3 (PHEME Temporal Forward-Chaining): Chronological split into Train (1,194 records, 70.03%, 2014-08-09 to 2015-01-07 11:20 UTC), Val (170 records, 9.97%, 2015-01-07 11:23 to 2015-01-09 09:12 UTC, charliehebdo), and Test (341 records, 20.00%, 2015-01-09 09:15 to 2015-03-27 20:17 UTC across charliehebdo [127], germanwings-crash [205], and putinmissing [9]) with 0 temporal or cluster leakage.\par
+\pard\plain\qj\li360\fi-180\fs19 \u8226? R0 (LIAR Random Baseline): Re-partitions all 12,836 records by DSU duplicate cluster into 8,985 Train (0.700), 1,283 Val (0.100), and 2,568 Test (0.200) rows.\par
+\pard\plain\qj\li360\fi-180\fs19 \u8226? R1 (LIAR Source-Disjoint): Groups claims by speaker into 8,086 Train (2,293 speakers), 1,155 Val (193 speakers), and 2,311 Test (626 speakers) with verified 0 shared speakers across any pair of folds.\par
+\pard\plain\qj\li360\fi-180\fs19 \u8226? R2 (PHEME Event-Disjoint): Places 6 events in Train (1,173 rows, 0.6880: sydneysiege, ottawashooting, prince-toronto, gurlitt, ebola-essien, putinmissing), 1 event in Val (205 rows, 0.1202: germanwings-crash), and 2 events in Test (327 rows, 0.1918: charliehebdo, ferguson) with 0 event overlap.\par
+\pard\plain\qj\li360\fi-180\fs19 \u8226? R3 (PHEME Temporal Forward-Chaining): Orders all 1,705 tweets by UTC timestamp into Train (1,194 rows, 0.7003, 2014-08-09 to 2015-01-07 11:20 UTC), Val (170 rows, 0.0997, 2015-01-07 11:23 to 2015-01-09 09:12 UTC, charliehebdo), and Test (341 rows, 0.2000, 2015-01-09 09:15 to 2015-03-27 20:17 UTC across charliehebdo [127], germanwings-crash [205], and putinmissing [9]) with 0 temporal or cluster leakage.\par
 \pard\plain\fs10\par
 
 \pard\plain\ql\fs20\b\i C. Validation Macro-F1 Grid Search (Table III)\par
@@ -88,21 +91,21 @@ C Value     R0 (LIAR)     R1 (LIAR)     R2 (PHEME)    R3 (PHEME)\par
 1.00        0.6013        0.5790 *      0.3742        0.3618\par
 10.00       0.5925        0.5503        0.3937 *      0.3646\par
 100.00      0.5787        0.5391        0.3758        0.3801 *\par
-\pard\plain\f0\qj\fs18\i * Selected C maximizing Validation Macro-F1. Out-of-distribution PHEME folds require weaker regularization (C = 10, 100) yet remain constrained (< 0.40) by unseen crisis vocabulary.\par
+\pard\plain\f0\qj\fs18\i * Selected C maximizing Validation Macro-F1. On PHEME OOD validation folds (R2 and R3), weaker regularization (C = 10, 100) wins the grid search, yet validation Macro-F1 stays below 0.40 because crisis vocabulary shifts between events.\par
 \pard\plain\qr\fs16\i Page 3 of 6\par
 \page
 
 \pard\plain\ql\fs22\b V. EMPIRICAL RESULTS & DEGRADATION ANALYSIS\par
 \pard\plain\ql\fs20\b\i A. Held-Out Test Performance Across R0\u8211?R3 (Table IV)\par
 \pard\plain\qj\fs18\f1
-Protocol (Dataset)             C     Macro-F1   Accuracy   FPR     Rel. Drop vs R0\par
------------------------------------------------------------------------------------\par
+Protocol (Dataset)             C     Macro-F1   Accuracy   FPR     Rel. Ratio / Delta vs R0\par
+--------------------------------------------------------------------------------------------\par
 R0: Random Split (LIAR)      0.01    0.6167     0.6188     0.3865  Baseline\par
-R1: Source-Disjoint (LIAR)   1.00    0.6124     0.6170     0.3341  -0.70% (-0.0043)\par
+R1: Source-Disjoint (LIAR)   1.00    0.6124     0.6170     0.3341  -0.0070 (-0.0043)\par
 R0: Random Split (PHEME)*   10.00    0.8749     0.8856     0.0980  Baseline\par
-R2: Event-Disjoint (PHEME)  10.00    0.5051     0.5933     0.1823  -42.27% (-0.3698)\par
-R3: Temporal (PHEME)       100.00    0.4219     0.5279     0.1237  -51.78% (-0.4530)\par
-\pard\plain\f0\qj\fs17\i * PHEME R0 stratified IID baseline computed inside src/models_r2.py and src/models_r3.py (seed = 42).\par
+R2: Event-Disjoint (PHEME)  10.00    0.5051     0.5933     0.1823  -0.4227 (-0.3698)\par
+R3: Temporal (PHEME)       100.00    0.4219     0.5279     0.1237  -0.5178 (-0.4530)\par
+\pard\plain\f0\qj\fs17\i * PHEME R0 stratified IID reference saved in src/models_r2.py and src/models_r3.py (seed = 42).\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i B. Class-Wise Breakdown and Confusion Matrix Counts (Table V)\par
@@ -115,15 +118,15 @@ R2     Real (203)   / Fake (124)    .63/.43  .82/.23  .71/.30  166/37  |  96/28\
 R3     Real (186)   / Fake (155)    .54/.43  .88/.11  .67/.17  163/23  | 138/17\par
 \pard\plain\fs10\par
 
-\pard\plain\ql\fs20\b\i C. Source Stability vs. Event and Temporal Collapse\par
-\pard\plain\qj\fs19 On LIAR, enforcing strict speaker disjointness (R1) lowers Macro-F1 by only 0.0043 (-0.70%) and reduces FPR from 0.3865 to 0.3341. Because the linear model operates purely on statement text without speaker identifiers, its features generalize moderately well across unseen politicians (consistent with low topic divergence, JSD = 0.0125).\par
-\pard\plain\qj\fs19 On PHEME, by contrast, IID performance (0.8749 Macro-F1) masks severe overfitting to crisis-specific entities. Under unseen-event testing (R2), Macro-F1 drops by 42.27% to 0.5051, with Fake recall falling to 0.2258 (96 false negatives vs. 28 true positives). Under chronological forward-chaining (R3), Macro-F1 collapses further to 0.4219 (-51.78% vs. R0; -16.47% beyond R2), and Fake recall plunges to 0.1097 (138 of 155 future fake rumours misclassified as Real). Because Twitter rumours track discrete real-world crises (e.g., March 2015 Germanwings crash absent from 2014 training data), temporal drift is tightly coupled with unseen-event vocabulary.\par
+\pard\plain\ql\fs20\b\i C. Source Stability vs. Event and Temporal Drop\par
+\pard\plain\qj\fs19 Removing speaker overlap in R1 reduces LIAR Macro-F1 by only 0.0043 (-0.0070 relative ratio) while dropping FPR from 0.3865 to 0.3341. Because the pipeline sees only cleaned statement text and not speaker metadata fields, its n-gram weights carry over reasonably well to unseen politicians.\par
+\pard\plain\qj\fs19 PHEME tells a very different story. Under random splitting (R0), TF-IDF + Logistic Regression reaches 0.8749 Macro-F1 because tweets from the same breaking story share entities, places, and wording across train and test. When tested on unseen events (R2), Macro-F1 falls by 0.3698 (0.4227 relative ratio) to 0.5051, and Fake recall drops to 0.2258 (96 false negatives against 28 true positives). Moving to chronological forward-chaining (R3) pushes Macro-F1 down further to 0.4219 (-0.4530 below R0 and -0.0832 below R2), with Fake recall hitting 0.1097 (138 of 155 future false rumours missed). In crisis feeds, time drift is tied directly to new events like the March 2015 Germanwings crash, whose terms never appeared in 2014 training tweets.\par
 \pard\plain\qr\fs16\i Page 4 of 6\par
 \page
 
 \pard\plain\ql\fs22\b VI. INTERACTIVE SYSTEM & /TEST-ARTICLE CONSOLE\par
-\pard\plain\ql\fs20\b\i A. Flask Web Architecture and Safe Execution\par
-\pard\plain\qj\fs19 The framework is operationalized through a Flask web application (app.py) exposing 11 pages and JSON REST endpoints backed by dynamic artifact loading (gui/data_loader.py), mutex-locked subprocess execution (gui/runner.py), consolidated ReportLab PDF synthesis (/download/pdf-report), and live inference at http://127.0.0.1:5000/test-article (gui/predictor.py).\par
+\pard\plain\ql\fs20\b\i A. Dashboard Routes and Background Execution\par
+\pard\plain\qj\fs19 To make the audit metrics and saved models easy to inspect without editing code, we built a Flask web interface (app.py) backed by live file loaders (gui/data_loader.py), a background job manager (gui/runner.py), ReportLab PDF exports (gui/report_gen.py), and an interactive testing page at http://127.0.0.1:5000/test-article (gui/predictor.py).\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs20\b\i B. Core Routes & System Pipeline (Table VI)\par
@@ -134,23 +137,23 @@ Route / Endpoint              Module          Primary Functionality\par
 /audit, /experiment/<exp_id>  data_loader     Bias audits, C-grid tuning & R3 timeline\par
 /api/experiments/run/<id>     runner          threading.Lock()-guarded background runs\par
 /download/pdf-report          report_gen      ReportLab research PDF export\par
-/test-article, /api/predict   predictor       Live inference, probs & top-8 n-grams\par
+/test-article, /api/predict   predictor       Live TRUE/FALSE decision & top-8 n-grams\par
 \pard\plain\fs8\par
 
-\pard\plain\ql\fs20\b\i C. Training\u8211?Inference Parity and Explainability on /test-article\par
-\pard\plain\qj\fs19 To eliminate training\u8211?serving skew, every article, statement, or uploaded .txt file (UTF-8 / Latin-1 fallback; minimum 10 characters) submitted to /test-article is preprocessed through the exact clean_text_statement function used during training. Users select any cached .joblib pipeline: R2 Event-Disjoint (default recommended, C = 10.0), R3 Temporal (C = 100.0), R0 Random (C = 0.01), or R1 Source-Disjoint (C = 1.0).\par
-\pard\plain\qj\fs19 For each query, predict_news_article executes predict and predict_proba, rendering a Real-vs-Fake probability bar and extracting up to 8 most influential n-gram features ranked by |w_i| = |\u946?_i \u215? TF-IDF(t_i, x)|, where positive weights support Fake (1) and negative weights support Real (0). Three one-click sample buttons (Sydney Siege, Political Deficit, Germanwings Crash), an expandable normalized text preview, a 10-item session prediction log, and a prominent experimental disclaimer ensure full transparency.\par
+\pard\plain\ql\fs20\b\i C. Matching Training Preprocessing and Token Weights on /test-article\par
+\pard\plain\qj\fs19 Inference bugs often happen when serving code cleans text differently from training scripts. On /test-article, every pasted article or uploaded .txt file (UTF-8 with Latin-1 fallback; at least 10 characters and 3 alphabetic words) runs through the same clean_text_statement function used on LIAR and PHEME. Users can run the Combined Robust Veracity Model (default, C = 2.0) or any cached .joblib model: R0 Random (C = 0.01), R1 Source-Disjoint (C = 1.0), R2 Event-Disjoint (C = 10.0), or R3 Temporal (C = 100.0).\par
+\pard\plain\qj\fs19 Once transformed, predict_news_article classifies the input as TRUE or FALSE and ranks the 8 highest-magnitude n-grams in the input by |w_i| = |\u946?_i \u215? TF-IDF(t_i, x)|, where positive weights support FALSE (1) and negative weights support TRUE (0). Four verified sample buttons (Real/Fake Claim on LIAR and Real/Fake Breaking Tweet on PHEME), an expandable cleaned-text preview, a 10-entry session log, and a disclaimer keep users aware that the tool reports statistical word patterns rather than factual truth.\par
 \pard\plain\qr\fs16\i Page 5 of 6\par
 \page
 
 \pard\plain\ql\fs22\b VII. DISCUSSION, LIMITATIONS & FUTURE WORK\par
-\pard\plain\qj\fs19 1) Asymmetric Failure Under Temporal Drift: In R3, Real recall remains high (0.8763) while Fake recall collapses (0.1097). Without historical crisis nouns carrying positive Fake weights, the linear classifier defaults toward Real, creating significant false-negative risk on novel misinformation.\par
-\pard\plain\qj\fs19 2) Threats to Validity: Temporal drift in PHEME is confounded with event novelty because crises occur in discrete bursts. Additionally, four of nine PHEME events are single-class, causing validation variance.\par
-\pard\plain\qj\fs19 3) Future Directions: Planned extensions beyond the completed R0\u8211?R3 boundary include R4 cross-dataset transfer (LIAR \u8594? PHEME/FakeNewsNet), fine-tuned transformer encoders (BERT/RoBERTa) under identical zero-overlap splits, entity-masked domain-adversarial training, and retrieval-augmented verification in /test-article.\par
+\pard\plain\qj\fs19 1) What the Degradation Numbers Mean: In R3, Real recall stays at 0.8763 while Fake recall drops to 0.1097. Because words from a new breaking event lack positive Fake coefficients from the past, the linear boundary defaults to Real and lets 138 of 155 future false rumours slip through. On LIAR, R0 (0.6167) and R1 (0.6124) stay close because speaker columns were withheld, yet the Chi-squared audit (V = 0.3724) warns that metadata-aware models would exploit speaker shortcuts.\par
+\pard\plain\qj\fs19 2) Limitations: Because PHEME tweets cluster around discrete breaking incidents, R3 chronological splitting captures both time drift and unseen-event shift together. Four of nine events are single-class, which makes single-event validation folds noisy when tuning C. Also, R0\u8211?R3 test linear TF-IDF baselines rather than deep contextual models.\par
+\pard\plain\qj\fs19 3) Next Steps: Future work covers R4 cross-dataset transfer (LIAR \u8594? PHEME and FakeNewsNet), fine-tuned transformer encoders (BERT/RoBERTa) under the same zero-overlap splits, entity-masking to curb event memorization, and pairing statistical predictions in /test-article with retrieval-based evidence checks.\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs22\b VIII. CONCLUSION\par
-\pard\plain\qj\fs19 Across 12,836 LIAR claims and 1,705 timestamped PHEME rumours, our Shift Ladder (R0\u8211?R3) demonstrates that high IID performance (0.8856 accuracy on PHEME) conceals dramatic collapse on unseen events (-42.27% Macro-F1) and future timelines (-51.78% Macro-F1, 10.97% Fake recall). Pairing zero-leakage split verification and statistical shortcut audits with the interactive /test-article console provides a reproducible, transparent testbed for robustness-aware misinformation research.\par
+\pard\plain\qj\fs19 We built an audit-first robustness framework and interactive Flask verification tool across 12,836 LIAR claims and 1,705 timestamped PHEME rumours. Running the same TF-IDF + Logistic Regression pipeline across the R0\u8211?R3 shift ladder shows that high IID accuracy (0.8856 on PHEME) drops sharply on unseen events (Macro-F1 delta -0.3698) and future timelines (Macro-F1 delta -0.4530, 0.1097 Fake recall). Combining overlap-verified splits, bias audits, and live token inspection at http://127.0.0.1:5000/test-article gives researchers a practical way to see both what a model scores and why it fails under shift.\par
 \pard\plain\fs8\par
 
 \pard\plain\ql\fs22\b REFERENCES\par
@@ -161,6 +164,6 @@ Route / Endpoint              Module          Primary Functionality\par
 \pard\plain\qj\li360\fi-360\fs17 [5] P. W. Koh et al., "WILDS: A benchmark of in-the-wild distribution shifts," in Proc. ICML, PMLR 139, pp. 5637\u8211?5664, 2021.\par
 \pard\plain\qj\li360\fi-360\fs17 [6] T. Schuster et al., "Towards debiasing fact verification models," in Proc. EMNLP, pp. 3419\u8211?3425, 2019.\par
 \pard\plain\qj\li360\fi-360\fs17 [7] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," J. Mach. Learn. Res., vol. 12, pp. 2825\u8211?2830, 2011.\par
-\pard\plain\qj\li360\fi-360\fs17 [8] Fake News Robustness Framework Repository (app.py, gui/predictor.py, results/metrics/), 2026.\par
+\pard\plain\qj\li360\fi-360\fs17 [8] A. Cheema, "Fake News Robustness Framework & Interactive Flask Inference Console (app.py, gui/predictor.py, results/metrics/)," Lovely Professional University, 2026.\par
 \pard\plain\qr\fs16\i Page 6 of 6\par
 }

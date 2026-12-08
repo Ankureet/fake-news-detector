@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open 6-Page Research Paper (Download PDF & Word)",
+            "file": "${workspaceFolder}/paper/research_paper_6pages.html"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open Flask Reports & Download Center (localhost:5000)",
+            "url": "http://127.0.0.1:5000/reports",
+            "webRoot": "${workspaceFolder}"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Open Test Article Console (localhost:5000)",
+            "url": "http://127.0.0.1:5000/test-article",
+            "webRoot": "${workspaceFolder}"
+        }
+    ]
+}

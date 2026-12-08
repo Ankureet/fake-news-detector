@@ -214,7 +214,7 @@ def generate_pdf_report(output_path: Optional[Path] = None) -> bytes:
             Paragraph("<b>In-Distribution (IID)</b>", table_header),
             Paragraph("<b>Out-of-Distribution (OOD)</b>", table_header),
             Paragraph("<b>Absolute Drop</b>", table_header),
-            Paragraph("<b>Relative Drop</b>", table_header),
+            Paragraph("<b>Relative Drop Ratio</b>", table_header),
             Paragraph("<b>Key Finding</b>", table_header),
         ]
     ]
@@ -227,7 +227,7 @@ def generate_pdf_report(output_path: Optional[Path] = None) -> bytes:
             Paragraph(f"R0 Random: <b>{ld['r0_macro_f1']:.4f}</b>", table_cell),
             Paragraph(f"R1 Disjoint: <b>{ld['r1_macro_f1']:.4f}</b>", table_cell),
             Paragraph(f"-{ld['absolute_f1_drop']:.4f}", table_cell),
-            Paragraph(f"-{ld['relative_f1_drop_pct']:.2f}%", table_cell),
+            Paragraph(f"-{ld['relative_f1_drop_pct'] / 100.0:.4f}", table_cell),
             Paragraph("Moderate source stability; model relies on linguistic markers beyond speaker identity.", table_cell),
         ])
 
@@ -239,7 +239,7 @@ def generate_pdf_report(output_path: Optional[Path] = None) -> bytes:
             Paragraph(f"R0 Random: <b>{pd_data['r0_iid_f1']:.4f}</b>", table_cell),
             Paragraph(f"R2 Event: <b>{pd_data['r2_event_f1']:.4f}</b>", table_cell),
             Paragraph(f"-{pd_data['r0_iid_f1'] - pd_data['r2_event_f1']:.4f}", table_cell),
-            Paragraph(f"-{pd_data['r0_to_r2_drop_pct']:.2f}%", table_cell),
+            Paragraph(f"-{pd_data['r0_to_r2_drop_pct'] / 100.0:.4f}", table_cell),
             Paragraph("Severe event overfitting; model memorizes crisis entities rather than truthfulness cues.", table_cell),
         ])
 
@@ -249,8 +249,8 @@ def generate_pdf_report(output_path: Optional[Path] = None) -> bytes:
             Paragraph(f"R0 Random: <b>{pd_data['r0_iid_f1']:.4f}</b>", table_cell),
             Paragraph(f"R3 Temporal: <b>{pd_data['r3_temporal_f1']:.4f}</b>", table_cell),
             Paragraph(f"-{pd_data['r0_iid_f1'] - pd_data['r3_temporal_f1']:.4f}", table_cell),
-            Paragraph(f"-{pd_data['total_r0_to_r3_drop_pct']:.2f}%", table_cell),
-            Paragraph("Drastic collapse (-51.8% F1); fake recall drops to 11% on future unseen crisis narratives.", table_cell),
+            Paragraph(f"-{pd_data['total_r0_to_r3_drop_pct'] / 100.0:.4f}", table_cell),
+            Paragraph(f"Drastic F1 collapse (-{pd_data['r0_iid_f1'] - pd_data['r3_temporal_f1']:.4f}); fake recall drops sharply on future unseen crisis narratives.", table_cell),
         ])
 
     t_deg = Table(deg_data, colWidths=[80, 85, 85, 65, 65, 160])
@@ -335,9 +335,9 @@ def generate_pdf_report(output_path: Optional[Path] = None) -> bytes:
     elements.append(Paragraph("4. Research Conclusions & Boundary Conditions", h1_style))
     elements.append(Paragraph(
         "<b>1. Lexical Shortcut Vulnerability:</b> Standard n-gram TF-IDF representations excel under IID evaluation (PHEME R0 F1=0.8749), "
-        "but degrade sharply when confronted with unseen events (R2 F1=0.5051, -42.3%) and future time windows (R3 F1=0.4219, -51.8%).<br/>"
+        "but degrade sharply when confronted with unseen events (R2 F1=0.5051) and future time windows (R3 F1=0.4219).<br/>"
         "<b>2. Temporal Confounding:</b> In crisis rumour monitoring, temporal drift is inextricably linked to event novelty. "
-        "The model's failure in R3 (Fake Recall = 11.0%) was driven primarily by novel crisis entities (e.g. Germanwings co-pilot crash) "
+        "The model's failure in R3 (Fake Recall = 0.110) was driven primarily by novel crisis entities (e.g. Germanwings co-pilot crash) "
         "absent during the 2014 training window.<br/>"
         "<b>3. Scope Boundary:</b> The research scope rigorously terminates at R3. Extensions to R4 cross-dataset transfer and transformer "
         "fine-tuning (BERT) remain future directions.",

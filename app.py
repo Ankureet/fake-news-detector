@@ -12,8 +12,10 @@ import io
 import json
 import os
 import sys
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Optional, Tuple
 from flask import (
     Flask,
     Response,
@@ -25,6 +27,7 @@ from flask import (
     send_from_directory,
     session,
 )
+from werkzeug.exceptions import HTTPException
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -46,9 +49,17 @@ from gui.data_loader import (
     get_visualisations_list,
     load_json_file,
 )
-from gui.predictor import get_available_models_info, predict_news_article
+from gui.predictor import (
+    evaluate_article_pipeline,
+    get_available_models_info,
+    predict_news_article,
+    retrain_combined_model,
+)
 from gui.report_gen import generate_pdf_report
+from gui.research_paper_gen import generate_6page_research_paper_pdf
 from gui.runner import ALLOWED_EXPERIMENTS, runner_manager
+from src.fact_verifier import combine_ml_and_fact_verification, verify_article_facts
+from src.live_news_updater import get_live_news_status, sync_live_verified_news_dataset
 
 app = Flask(
     __name__,
@@ -56,6 +67,7 @@ app = Flask(
     static_folder=str(PROJECT_ROOT / "gui" / "static"),
 )
 app.config["SECRET_KEY"] = "anti-fake-robustness-research-2026-key"
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 
 # -----------------------------------------------------------------------------
@@ -134,68 +146,165 @@ def logs():
     return render_template("logs.html", active_page="logs", history=history, statuses=statuses)
 
 
+def _extract_uploaded_txt(file_storage) -> Tuple[Optional[str], Optional[str]]:
+    """Validates and decodes an uploaded .txt file, returning (text, error_message)."""
+    filename = (file_storage.filename or "").strip()
+    ext = Path(filename).suffix.lower()
+    if ext != ".txt":
+        return None, f"Unsupported file format '{ext or 'none'}'. Please upload a plain text (.txt) file."
+    try:
+        content_bytes = file_storage.read()
+    except Exception as e:
+        return None, f"Failed to read uploaded file: {str(e)}"
+    if not content_bytes or not content_bytes.strip():
+        return None, "Invalid uploaded file: the selected .txt file is empty."
+    if b"\x00" in content_bytes:
+        return None, "Unsupported or invalid file content: binary bytes detected in uploaded file."
+    try:
+        return content_bytes.decode("utf-8"), None
+    except UnicodeDecodeError:
+        try:
+            return content_bytes.decode("latin-1"), None
+        except Exception as e:
+            return None, f"Invalid text encoding in uploaded file: {str(e)}"
+
+
+def _normalize_verdict_label(label: Any) -> str:
+    """Normalizes legacy labels cleanly across the 4 verdicts: TRUE, FAKE, MANIPULATED, UNVERIFIED."""
+    upper = str(label or "").strip().upper()
+    if upper in ("MANIPULATED",):
+        return "MANIPULATED"
+    if upper in ("UNVERIFIED",):
+        return "UNVERIFIED"
+    if upper in ("TRUE", "REAL", "REAL NEWS", "0"):
+        return "TRUE"
+    if upper in ("FAKE", "FALSE", "FAKE NEWS", "1"):
+        return "FAKE"
+    if "MANIPULAT" in upper:
+        return "MANIPULATED"
+    if "UNVERIF" in upper:
+        return "UNVERIFIED"
+    if "REAL" in upper or "TRUE" in upper:
+        return "TRUE"
+    if "FAKE" in upper or "FALSE" in upper:
+        return "FAKE"
+    return upper or "UNVERIFIED"
+
+
+def _sanitize_prediction_history(hist: list) -> list:
+    """Normalizes session prediction history entries cleanly across all 4 verdicts."""
+    sanitized = []
+    for entry in hist or []:
+        if not isinstance(entry, dict):
+            continue
+        sanitized.append({
+            "text_preview": entry.get("text_preview", ""),
+            "model_id": entry.get("model_id", ""),
+            "model_short": entry.get("model_short", ""),
+            "predicted_label": _normalize_verdict_label(entry.get("predicted_label")),
+            "confidence_pct": entry.get("confidence_pct"),
+            "fact_status": entry.get("fact_status", "ML-ONLY"),
+            "manipulation_status": entry.get("manipulation_status", "N/A"),
+            "timestamp": entry.get("timestamp", ""),
+        })
+    return sanitized[:10]
+
+
+def _append_prediction_history(text: str, model_id: str, result: dict) -> None:
+    """Appends the latest prediction summary (ML + 6-layer verification) to session history."""
+    ca = result.get("combined_assessment") or {}
+    history_entry = {
+        "text_preview": text[:90] + "..." if len(text) > 90 else text,
+        "model_id": model_id,
+        "model_short": result.get("model_name"),
+        "predicted_label": _normalize_verdict_label(ca.get("final_verdict", result.get("predicted_label"))),
+        "confidence_pct": ca.get("final_confidence_pct", result.get("confidence_pct")),
+        "fact_status": ca.get("fact_verification_result", "ML-ONLY"),
+        "manipulation_status": ca.get("manipulation_status", "UNVERIFIED"),
+        "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
+    }
+    hist = _sanitize_prediction_history(session.get("prediction_history", []))
+    hist.insert(0, history_entry)
+    session["prediction_history"] = hist[:10]
+    session.modified = True
+
+
 @app.route("/test-article", methods=["GET", "POST"])
 def test_article():
-    """11. Test a News Article Interactive Veracity Prediction Page."""
-    models_info = get_available_models_info()
-    result = None
-    input_text = ""
-    selected_model = "r2"
+    """11. Test a News Article Interactive Veracity & Fact-Verification Page."""
+    try:
+        models_info = get_available_models_info()
+        live_status = get_live_news_status()
+        result = None
+        input_text = ""
+        reference_text = ""
+        selected_model = "combined_robust"
+        enable_fact_check = True
 
-    if "prediction_history" not in session:
-        session["prediction_history"] = []
+        if "prediction_history" not in session:
+            session["prediction_history"] = []
+        else:
+            session["prediction_history"] = _sanitize_prediction_history(session.get("prediction_history", []))
 
-    if request.method == "POST":
-        selected_model = request.form.get("model_id", "r2")
-        input_text = request.form.get("article_text", "")
+        if request.method == "POST":
+            selected_model = request.form.get("model_id", "combined_robust")
+            input_text = request.form.get("article_text", "")
+            reference_text = (request.form.get("reference_text") or "").strip()
+            enable_fact_check = request.form.get("enable_fact_check") == "on"
 
-        # Check for uploaded .txt file
-        if "article_file" in request.files:
-            file = request.files["article_file"]
-            if file and file.filename != "":
-                if not file.filename.lower().endswith(".txt"):
+            if "article_file" in request.files:
+                file = request.files["article_file"]
+                if file and file.filename and file.filename.strip() != "":
+                    extracted, file_err = _extract_uploaded_txt(file)
+                    if file_err:
+                        result = {"success": False, "error": file_err}
+                    else:
+                        input_text = extracted
+
+            if result is None:
+                try:
+                    result = evaluate_article_pipeline(
+                        input_text,
+                        model_id=selected_model,
+                        reference_text=reference_text or None,
+                        enable_fact_check=enable_fact_check,
+                        print_debug=True,
+                    )
+                    if result.get("success"):
+                        _append_prediction_history(input_text, selected_model, result)
+                except Exception as exc:
+                    traceback.print_exc()
                     result = {
                         "success": False,
-                        "error": "Unsupported file format. Please upload a plain text (.txt) file.",
+                        "error": f"Internal analysis error: {type(exc).__name__}: {exc}",
                     }
-                else:
-                    try:
-                        content_bytes = file.read()
-                        try:
-                            input_text = content_bytes.decode("utf-8")
-                        except UnicodeDecodeError:
-                            input_text = content_bytes.decode("latin-1")
-                    except Exception as e:
-                        result = {
-                            "success": False,
-                            "error": f"Failed to read uploaded file: {str(e)}",
-                        }
 
-        if result is None:
-            result = predict_news_article(input_text, model_id=selected_model)
-            if result.get("success"):
-                history_entry = {
-                    "text_preview": input_text[:90] + "..." if len(input_text) > 90 else input_text,
-                    "model_id": selected_model,
-                    "model_short": result.get("model_name"),
-                    "predicted_label": result.get("predicted_label"),
-                    "confidence_pct": result.get("confidence_pct"),
-                    "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
-                }
-                hist = session.get("prediction_history", [])
-                hist.insert(0, history_entry)
-                session["prediction_history"] = hist[:10]
-                session.modified = True
-
-    return render_template(
-        "test_article.html",
-        active_page="test_article",
-        models=models_info,
-        result=result,
-        input_text=input_text,
-        selected_model=selected_model,
-        history=session.get("prediction_history", []),
-    )
+        return render_template(
+            "test_article.html",
+            active_page="test_article",
+            models=models_info,
+            result=result,
+            input_text=input_text,
+            reference_text=reference_text,
+            selected_model=selected_model,
+            enable_fact_check=enable_fact_check,
+            live_status=live_status,
+            history=session.get("prediction_history", []),
+        )
+    except Exception as exc:
+        traceback.print_exc()
+        return render_template(
+            "test_article.html",
+            active_page="test_article",
+            models=[],
+            result={"success": False, "error": f"Page rendering error: {type(exc).__name__}: {exc}"},
+            input_text="",
+            reference_text="",
+            selected_model="combined_robust",
+            enable_fact_check=True,
+            live_status={"total_live_records": 0, "last_synced_utc": "Unavailable"},
+            history=[],
+        ), 200
 
 
 # -----------------------------------------------------------------------------
@@ -203,49 +312,90 @@ def test_article():
 # -----------------------------------------------------------------------------
 @app.route("/api/predict", methods=["POST"])
 def api_predict():
-    """API for model-based article veracity prediction."""
-    data = {}
+    """API for ML veracity prediction plus optional real-time external fact verification."""
     if request.is_json:
-        data = request.get_json() or {}
+        data = request.get_json(silent=True)
+        if data is None:
+            return jsonify({"success": False, "error": "Invalid JSON input: request body could not be parsed."}), 400
+        if not isinstance(data, dict):
+            return jsonify({"success": False, "error": "Invalid input: JSON body must be an object containing 'text'."}), 400
     else:
         data = request.form.to_dict()
 
-    text = data.get("text") or data.get("article_text") or ""
-    model_id = data.get("model_id") or "r2"
+    if "text" in data:
+        text = data.get("text")
+    elif "article_text" in data:
+        text = data.get("article_text")
+    else:
+        text = ""
+
+    model_id = data.get("model_id") if data.get("model_id") is not None else "combined_robust"
+    reference_text = (data.get("reference_text") or "").strip()
+    raw_fc = data.get("enable_fact_check", True)
+    enable_fact_check = raw_fc if isinstance(raw_fc, bool) else str(raw_fc).lower() not in ("false", "0", "no", "off")
 
     if "article_file" in request.files:
         file = request.files["article_file"]
-        if file and file.filename != "":
-            if not file.filename.lower().endswith(".txt"):
-                return jsonify({"success": False, "error": "Only plain text (.txt) files are supported."}), 400
-            try:
-                content_bytes = file.read()
-                try:
-                    text = content_bytes.decode("utf-8")
-                except UnicodeDecodeError:
-                    text = content_bytes.decode("latin-1")
-            except Exception as e:
-                return jsonify({"success": False, "error": f"File read error: {str(e)}"}), 400
+        if file and file.filename and file.filename.strip() != "":
+            extracted, file_err = _extract_uploaded_txt(file)
+            if file_err:
+                return jsonify({"success": False, "error": file_err}), 400
+            text = extracted
 
-    result = predict_news_article(text, model_id=model_id)
+    try:
+        result = evaluate_article_pipeline(
+            text,
+            model_id=model_id,
+            reference_text=reference_text or None,
+            enable_fact_check=enable_fact_check,
+            print_debug=True,
+        )
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"success": False, "error": f"Internal prediction error: {type(exc).__name__}: {exc}"}), 500
 
     if result.get("success"):
         if "prediction_history" not in session:
             session["prediction_history"] = []
-        hist = session.get("prediction_history", [])
-        hist.insert(0, {
-            "text_preview": text[:90] + "..." if len(text) > 90 else text,
-            "model_id": model_id,
-            "model_short": result.get("model_name"),
-            "predicted_label": result.get("predicted_label"),
-            "confidence_pct": result.get("confidence_pct"),
-            "timestamp": datetime.now(timezone.utc).strftime("%H:%M:%S UTC"),
-        })
-        session["prediction_history"] = hist[:10]
-        session.modified = True
+        _append_prediction_history(text, model_id, result)
         return jsonify(result), 200
     else:
         return jsonify(result), 400
+
+
+@app.route("/api/fact-check", methods=["POST"])
+def api_fact_check():
+    """Standalone external real-time fact verification endpoint."""
+    data = request.get_json(silent=True) if request.is_json else request.form.to_dict()
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Invalid JSON body: expected {'text': ...}."}), 400
+    text = (data.get("text") or data.get("article_text") or "").strip()
+    if len(text) < 10:
+        return jsonify({"success": False, "error": "Please provide at least 10 characters to extract verifiable claims."}), 400
+    try:
+        fv = verify_article_facts(text)
+        return jsonify({"success": True, **fv}), 200
+    except Exception as exc:
+        traceback.print_exc()
+        return jsonify({"success": False, "error": f"Fact verification error: {type(exc).__name__}: {exc}"}), 500
+
+
+@app.route("/api/sync-live-news", methods=["POST"])
+def api_sync_live_news():
+    """Fetches today's credible Tier 1-4 news + debunks into live_verified_news.csv and refreshes combined v3 ML model."""
+    sync_res = sync_live_verified_news_dataset()
+    retrained_meta = None
+    if sync_res.get("total_live_records", 0) > 0:
+        try:
+            retrained_meta = retrain_combined_model()
+        except Exception as e:
+            sync_res["retrain_error"] = str(e)
+    return jsonify({
+        "sync": sync_res,
+        "model_retrained": retrained_meta is not None,
+        "validation_macro_f1": retrained_meta.get("validation_macro_f1") if retrained_meta else None,
+        "validation_accuracy": retrained_meta.get("validation_accuracy") if retrained_meta else None,
+    }), (200 if sync_res.get("success") else 503)
 
 
 @app.route("/api/clear-prediction-history", methods=["POST"])
@@ -362,6 +512,50 @@ def download_pdf_report():
         )
     except Exception as e:
         return jsonify({"error": f"Failed to generate PDF: {str(e)}"}), 500
+
+
+@app.route("/download/research-paper")
+def download_research_paper_pdf():
+    """Generates and serves the strictly 6-page IEEE-style research paper PDF."""
+    try:
+        pdf_bytes = generate_6page_research_paper_pdf()
+        return Response(
+            pdf_bytes,
+            mimetype="application/pdf",
+            headers={"Content-Disposition": "attachment; filename=Ankureet_Cheema_Research_Paper_6Pages.pdf"},
+        )
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate 6-page research paper PDF: {str(e)}"}), 500
+
+
+@app.route("/download/research-paper-word")
+def download_research_paper_rtf():
+    """Serves the 6-page Word/WordPad-openable RTF research paper."""
+    rtf_path = PROJECT_ROOT / "paper" / "research_paper_6pages.rtf"
+    if not rtf_path.exists():
+        abort(404)
+    return send_file(
+        rtf_path,
+        as_attachment=True,
+        download_name="Ankureet_Cheema_Research_Paper_6Pages.rtf",
+        mimetype="application/rtf",
+    )
+
+
+@app.errorhandler(500)
+@app.errorhandler(Exception)
+def handle_internal_server_error(err):
+    """Prevents raw HTML 500 crashes on API endpoints while preserving HTTP 4xx errors."""
+    if isinstance(err, HTTPException):
+        return err
+    traceback.print_exc()
+    if request.path.startswith("/api/"):
+        return jsonify({"success": False, "error": f"Internal server error: {err}"}), 500
+    return (
+        f"<h2>Internal Server Error (500)</h2><p>{err}</p>"
+        "<p><a href='/test-article'>Return to Test a News Article</a></p>",
+        500,
+    )
 
 
 # -----------------------------------------------------------------------------

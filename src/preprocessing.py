@@ -17,7 +17,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
 # Ensure project root is in sys.path
@@ -32,25 +32,36 @@ from src.config import (
 )
 from src.utils.seed import fix_seed
 
-# Regular expressions for URL and social media handle matching
+# Regular expressions for URL, social media handle, and negation-contraction normalization
 URL_PATTERN = re.compile(r"https?://\S+|www\.\S+|bit\.ly/\S+", re.IGNORECASE)
 USER_MENTION_PATTERN = re.compile(r"(?<=^|(?<=\s))@[A-Za-z0-9_]+(?=\s|$|[.,!?;:])")
+_NEGATION_CONTRACTIONS: List[Tuple[re.Pattern, str]] = [
+    (re.compile(r"\bcan't\b", re.IGNORECASE), "cannot"),
+    (re.compile(r"\bwon't\b", re.IGNORECASE), "will not"),
+    (re.compile(r"\bdidn't\b", re.IGNORECASE), "did not"),
+    (re.compile(r"\bdoesn't\b", re.IGNORECASE), "does not"),
+    (re.compile(r"\bdon't\b", re.IGNORECASE), "do not"),
+    (re.compile(r"\bisn't\b", re.IGNORECASE), "is not"),
+    (re.compile(r"\baren't\b", re.IGNORECASE), "are not"),
+    (re.compile(r"\bwasn't\b", re.IGNORECASE), "was not"),
+    (re.compile(r"\bweren't\b", re.IGNORECASE), "were not"),
+    (re.compile(r"\bhasn't\b", re.IGNORECASE), "has not"),
+    (re.compile(r"\bhaven't\b", re.IGNORECASE), "have not"),
+    (re.compile(r"\bhadn't\b", re.IGNORECASE), "had not"),
+    (re.compile(r"\bcouldn't\b", re.IGNORECASE), "could not"),
+    (re.compile(r"\bwouldn't\b", re.IGNORECASE), "would not"),
+    (re.compile(r"\bshouldn't\b", re.IGNORECASE), "should not"),
+]
 
 
 def clean_text_statement(text: str) -> str:
     """
-    Cleans a statement text according to research framework specifications:
+    Cleans a statement text while strictly preserving contextual information
+    (negations like NOT/NEVER/DID NOT/REJECTED, dates, numbers, names, and locations):
     - Normalizes Unicode using NFKC.
-    - Replaces URLs with '[URL]'.
-    - Replaces user mentions with '[USER]'.
-    - Removes unnecessary extra whitespace.
-    - Preserves all meaningful words and punctuation.
-
-    Args:
-        text: Raw statement string.
-
-    Returns:
-        Cleaned, normalized string.
+    - Expands standard negation contractions (e.g., didn't -> did not) so TF-IDF preserves 'not'.
+    - Replaces URLs with '[URL]' and user mentions with '[USER]'.
+    - Collapses redundant whitespace while preserving sentence punctuation and entities.
     """
     if text is None or pd.isna(text):
         return ""
@@ -60,13 +71,17 @@ def clean_text_statement(text: str) -> str:
     # 1. Unicode NFKC normalization (canonical decomposition + canonical composition)
     text = unicodedata.normalize("NFKC", text)
 
-    # 2. Replace URLs with consistent [URL] placeholder
+    # 2. Preserve negated polarity explicitly across contractions
+    for pat, repl in _NEGATION_CONTRACTIONS:
+        text = pat.sub(repl, text)
+
+    # 3. Replace URLs with consistent [URL] placeholder
     text = URL_PATTERN.sub("[URL]", text)
 
-    # 3. Replace user mentions with consistent [USER] placeholder
+    # 4. Replace user mentions with consistent [USER] placeholder
     text = USER_MENTION_PATTERN.sub("[USER]", text)
 
-    # 4. Collapse unnecessary whitespace, tabs, and newlines into a single space
+    # 5. Collapse unnecessary whitespace, tabs, and newlines into a single space
     text = re.sub(r"\s+", " ", text).strip()
 
     return text

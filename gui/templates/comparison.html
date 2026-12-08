@@ -1,22 +1,21 @@
 {% extends "base.html" %}
 
 {% block title %}Experiment Comparison{% endblock %}
-{% block page_title %}Shift Ladder & Robustness Comparison{% endblock %}
+{% block page_title %}Shift Ladder &amp; Robustness Comparison{% endblock %}
 {% block page_subtitle %}Systematic degradation analysis across R0 (Random), R1 (Source-Disjoint), R2 (Event-Disjoint), and R3 (Temporal).{% endblock %}
 
 {% block content %}
-<!-- Scientific Integrity Disclaimer Banner -->
-<div style="background: rgba(139, 92, 246, 0.08); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 24px;">
-  <div style="font-weight: 700; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-    <span>&#x2696;&#xFE0F; Comprehensive Performance Comparison &bull; Strict Intra-Dataset Evaluation</span>
+<div class="callout-banner">
+  <div style="font-weight: 700; color: var(--text-strong); margin-bottom: 4px;">
+    &#x2696;&#xFE0F; Comprehensive Performance Comparison &bull; Strict Intra-Dataset Evaluation
   </div>
-  <p style="font-size: 13px; color: #cbd5e1; line-height: 1.5; margin: 0;">
-    Cross-dataset comparisons (such as claiming a degradation from LIAR R0 to PHEME R2) are methodologically invalid because political fact-checking and Twitter crisis rumoring represent fundamentally distinct discourse domains. To preserve research integrity, evaluations below are grouped and analyzed <strong>strictly intra-dataset</strong>.
+  <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 0;">
+    Cross-dataset comparisons (such as claiming a degradation from LIAR R0 to PHEME R2) are methodologically invalid because political fact-checking and Twitter crisis rumoring represent distinct discourse domains. Evaluations below are analyzed <strong>strictly intra-dataset</strong>.
   </p>
 </div>
 
 <!-- Table 1: LIAR Benchmark Grouped Shift Ladder -->
-<div class="card" style="margin-bottom: 24px;">
+<div class="card card-accent-teal" style="margin-bottom: 24px;">
   <div class="card-header">
     <span class="card-title">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
@@ -38,7 +37,7 @@
           <th>Precision</th>
           <th>Recall</th>
           <th>FPR</th>
-          <th>Degradation vs R0</th>
+          <th>F1 Drop vs R0</th>
           <th>Verification</th>
         </tr>
       </thead>
@@ -48,8 +47,8 @@
           <td><b style="color: var(--primary);">{{ row.id }}</b></td>
           <td><b>{{ row.name }}</b></td>
           <td><span class="exp-badge badge-purple">{{ row.shift_type }}</span></td>
-          <td class="mono-num">{{ "{:,}".format(row.test_support) }}</td>
-          <td class="mono-num" style="font-size: 14px; font-weight: 700; color: #fff;">
+          <td class="mono-num">{% if row.test_support is not none %}{{ "{:,}".format(row.test_support) }}{% else %}N/A{% endif %}</td>
+          <td class="mono-num" style="font-size: 14px; font-weight: 700; color: var(--text-strong);">
             {% if row.macro_f1 is not none %}{{ "%.4f"|format(row.macro_f1) }}{% else %}Pending{% endif %}
           </td>
           <td class="mono-num" style="color: var(--accent-green);">
@@ -74,13 +73,13 @@
 </div>
 
 <!-- Table 2: PHEME Rumour Veracity Grouped Shift Ladder -->
-<div class="card" style="margin-bottom: 24px;">
+<div class="card card-accent-amber" style="margin-bottom: 24px;">
   <div class="card-header">
     <span class="card-title">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
       Dataset 2: PHEME Rumour Veracity Shift Ladder (Twitter Crisis Events)
     </span>
-    <span class="exp-badge badge-warning">Event & Temporal Shift Analysis</span>
+    <span class="exp-badge badge-warning">Event &amp; Temporal Shift Analysis</span>
   </div>
 
   <div class="table-responsive">
@@ -96,18 +95,18 @@
           <th>Precision</th>
           <th>Recall</th>
           <th>FPR</th>
-          <th>Degradation vs R0</th>
+          <th>F1 Drop vs R0</th>
           <th>Verification</th>
         </tr>
       </thead>
       <tbody>
         {% for row in data.pheme_table %}
         <tr>
-          <td><b style="color: var(--accent-cyan);">{{ row.id }}</b></td>
+          <td><b style="color: var(--primary);">{{ row.id }}</b></td>
           <td><b>{{ row.name }}</b></td>
-          <td><span class="exp-badge badge-purple">{{ row.shift_type }}</span></td>
-          <td class="mono-num">{{ "{:,}".format(row.test_support) }}</td>
-          <td class="mono-num" style="font-size: 14px; font-weight: 700; color: #fff;">
+          <td><span class="exp-badge badge-blue">{{ row.shift_type }}</span></td>
+          <td class="mono-num">{% if row.test_support is not none %}{{ "{:,}".format(row.test_support) }}{% else %}N/A{% endif %}</td>
+          <td class="mono-num" style="font-size: 14px; font-weight: 700; color: var(--text-strong);">
             {% if row.macro_f1 is not none %}{{ "%.4f"|format(row.macro_f1) }}{% else %}Pending{% endif %}
           </td>
           <td class="mono-num" style="color: var(--accent-green);">
@@ -146,7 +145,7 @@
   <div class="card">
     <div class="card-header">
       <span class="card-title">PHEME Shift Ladder Degradation Curve</span>
-      <span class="exp-badge badge-purple">R0 &rarr; R2 &rarr; R3</span>
+      <span class="exp-badge badge-warning">R0 &rarr; R2 &rarr; R3</span>
     </div>
     <div style="height: 280px; position: relative;">
       <canvas id="chart-degradation"></canvas>
@@ -154,75 +153,87 @@
   </div>
 </div>
 
-<!-- Scientific Degradation Panels -->
+<!-- Scientific Degradation Panels + Multi-Metric Radar -->
 <div class="grid-2">
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title">LIAR Source Shift Degradation (R0 vs R1)</span>
-      <span class="exp-badge badge-purple">Speaker Invariance</span>
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">LIAR Source Shift Degradation (R0 vs R1)</span>
+        <span class="exp-badge badge-purple">Speaker Invariance</span>
+      </div>
+      {% if data.liar_degradation %}
+      {% set ld = data.liar_degradation %}
+      <div style="display: flex; gap: 20px; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">R0 Random Split F1</div>
+          <div class="stat-value" style="font-size: 20px;">{{ "%.4f"|format(ld.r0_macro_f1) }}</div>
+        </div>
+        <div style="font-size: 20px; color: var(--text-dim);">&rarr;</div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">R1 Source-Disjoint F1</div>
+          <div class="stat-value" style="font-size: 20px; color: var(--primary);">{{ "%.4f"|format(ld.r1_macro_f1) }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">F1 Delta (R0 &minus; R1)</div>
+          <div class="stat-value" style="font-size: 20px; color: var(--accent-green);">-{{ "%.4f"|format(ld.absolute_f1_drop) }}</div>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+        {{ ld.interpretation }} Minimal degradation indicates text n-grams generalize reasonably across unseen speakers when topic distributions remain aligned.
+      </p>
+      {% endif %}
     </div>
-    {% if data.liar_degradation %}
-    {% set ld = data.liar_degradation %}
-    <div style="display: flex; gap: 20px; align-items: baseline; margin-bottom: 12px;">
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">R0 Random Split F1</div>
-        <div class="stat-value" style="font-size: 20px;">{{ "%.4f"|format(ld.r0_macro_f1) }}</div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">PHEME Shift Degradation (R0 vs R2 vs R3)</span>
+        <span class="exp-badge badge-danger">Severe Degradation</span>
       </div>
-      <div style="font-size: 20px; color: var(--text-dim);">&rarr;</div>
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">R1 Source-Disjoint F1</div>
-        <div class="stat-value" style="font-size: 20px; color: var(--primary);">{{ "%.4f"|format(ld.r1_macro_f1) }}</div>
+      {% if data.pheme_degradation %}
+      {% set pd = data.pheme_degradation %}
+      <div style="display: flex; gap: 16px; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">R0 (Random IID)</div>
+          <div class="stat-value" style="font-size: 18px; color: var(--accent-green);">{{ "%.4f"|format(pd.r0_iid_f1) }}</div>
+        </div>
+        <div style="font-size: 16px; color: var(--text-dim);">&rarr;</div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">R2 (Event-Disjoint)</div>
+          <div class="stat-value" style="font-size: 18px; color: var(--accent-amber);">{{ "%.4f"|format(pd.r2_event_f1) }}</div>
+          <div style="font-size: 10px; color: var(--accent-red);">F1 delta: -{{ "%.4f"|format(pd.r0_to_r2_abs_drop) }} vs R0</div>
+        </div>
+        <div style="font-size: 16px; color: var(--text-dim);">&rarr;</div>
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted);">R3 (Temporal Forward)</div>
+          <div class="stat-value" style="font-size: 18px; color: var(--accent-red);">{{ "%.4f"|format(pd.r3_temporal_f1) }}</div>
+          <div style="font-size: 10px; color: var(--accent-red);">F1 delta: -{{ "%.4f"|format(pd.r0_to_r3_abs_drop) }} vs R0</div>
+        </div>
       </div>
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">Relative Drop</div>
-        <div class="stat-value" style="font-size: 20px; color: var(--accent-green);">-{{ "%.2f"|format(ld.relative_f1_drop_pct) }}%</div>
-      </div>
+      <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+        Moving to unseen crisis events triggers a sharp Macro-F1 decline (<b>{{ "%.4f"|format(pd.r0_iid_f1) }} &rarr; {{ "%.4f"|format(pd.r2_event_f1) }}</b>). Projecting forward chronologically adds temporal drift, reducing Macro-F1 further to <b>{{ "%.4f"|format(pd.r3_temporal_f1) }}</b>.
+      </p>
+      {% endif %}
     </div>
-    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
-      {{ ld.interpretation }} The minimal degradation indicates that n-gram lexical features generalize relatively well across political speakers when topic distributions remain comparable.
-    </p>
-    {% endif %}
   </div>
 
   <div class="card">
     <div class="card-header">
-      <span class="card-title">PHEME Shift Degradation (R0 vs R2 vs R3)</span>
-      <span class="exp-badge badge-warning">Severe Degradation</span>
+      <span class="card-title">Multi-Metric Robustness Radar</span>
+      <span class="exp-badge badge-purple">5-Axis Fingerprint</span>
     </div>
-    {% if data.pheme_degradation %}
-    {% set pd = data.pheme_degradation %}
-    <div style="display: flex; gap: 16px; align-items: baseline; margin-bottom: 12px; flex-wrap: wrap;">
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">R0 (Random IID)</div>
-        <div class="stat-value" style="font-size: 18px; color: var(--accent-green);">{{ "%.4f"|format(pd.r0_iid_f1) }}</div>
-      </div>
-      <div style="font-size: 16px; color: var(--text-dim);">&rarr;</div>
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">R2 (Event-Disjoint)</div>
-        <div class="stat-value" style="font-size: 18px; color: var(--accent-blue);">{{ "%.4f"|format(pd.r2_event_f1) }}</div>
-        <div style="font-size: 10px; color: var(--accent-red);">-{{ pd.r0_to_r2_drop_pct }}% vs R0</div>
-      </div>
-      <div style="font-size: 16px; color: var(--text-dim);">&rarr;</div>
-      <div>
-        <div style="font-size: 11px; color: var(--text-muted);">R3 (Temporal Forward)</div>
-        <div class="stat-value" style="font-size: 18px; color: var(--accent-red);">{{ "%.4f"|format(pd.r3_temporal_f1) }}</div>
-        <div style="font-size: 10px; color: var(--accent-red);">-{{ pd.total_r0_to_r3_drop_pct }}% vs R0</div>
-      </div>
+    <div style="height: 310px; position: relative;">
+      <canvas id="chart-radar"></canvas>
     </div>
-    <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;">
-      Moving from familiar crisis events to unseen crisis events causes an immediate <b>42.3% drop</b>. Projecting forward in time introduces both new events and temporal concept drift, precipitating a <b>51.8% drop</b> in Macro-F1.
-    </p>
-    {% endif %}
   </div>
 </div>
 
 <!-- Methodological Distinctions Callout -->
 <div class="card">
   <div class="card-header">
-    <span class="card-title">Research Integrity & Methodological Validity</span>
+    <span class="card-title">Research Integrity &amp; Methodological Validity</span>
     <span class="exp-badge badge-success">Peer-Review Standard</span>
   </div>
-  <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #e2e8f0; line-height: 1.6;">
+  <ul style="list-style: none; padding-left: 0; font-size: 13px; color: var(--text-main); line-height: 1.6;">
     {% for note in data.methodology_notes %}
     <li style="display: flex; gap: 8px; margin-bottom: 6px;">
       <span style="color: var(--primary);">&#x25C6;</span>

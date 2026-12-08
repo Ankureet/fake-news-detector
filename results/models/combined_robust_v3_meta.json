@@ -1,0 +1,100 @@
+{
+  "model_version": "combined_robust_v3",
+  "selected_classifier": "SoftVotingEnsemble(LR+CalSVC+ComplementNB)",
+  "optimal_c": 1.0,
+  "decision_threshold": 0.5,
+  "validation_macro_f1": 0.7027,
+  "validation_accuracy": 0.7077,
+  "validation_macro_precision": 0.7021,
+  "validation_macro_recall": 0.7037,
+  "validation_fake_recall": 0.676,
+  "validation_real_recall": 0.7314,
+  "validation_fnr": 0.324,
+  "validation_fpr": 0.2686,
+  "validation_confusion_matrix": {
+    "tn": 561,
+    "fp": 206,
+    "fn": 186,
+    "tp": 388
+  },
+  "train_samples": 7597,
+  "val_samples": 1341,
+  "candidate_comparison": {
+    "LogisticRegression(C=1.0)": {
+      "accuracy": 0.7025,
+      "macro_precision": 0.697,
+      "macro_recall": 0.6989,
+      "macro_f1": 0.6977,
+      "fake_precision": 0.6461,
+      "fake_recall": 0.6742,
+      "fake_f1": 0.6598,
+      "real_precision": 0.748,
+      "real_recall": 0.7236,
+      "false_positive_rate": 0.2764,
+      "false_negative_rate": 0.3258,
+      "confusion_matrix": {
+        "tn": 555,
+        "fp": 212,
+        "fn": 187,
+        "tp": 387
+      }
+    },
+    "CalibratedLinearSVC(C=0.25)": {
+      "accuracy": 0.698,
+      "macro_precision": 0.6957,
+      "macro_recall": 0.6996,
+      "macro_f1": 0.6955,
+      "fake_precision": 0.6306,
+      "fake_recall": 0.7108,
+      "fake_f1": 0.6683,
+      "real_precision": 0.7608,
+      "real_recall": 0.6884,
+      "false_positive_rate": 0.3116,
+      "false_negative_rate": 0.2892,
+      "confusion_matrix": {
+        "tn": 528,
+        "fp": 239,
+        "fn": 166,
+        "tp": 408
+      }
+    },
+    "ComplementNB(alpha=0.1)": {
+      "accuracy": 0.6957,
+      "macro_precision": 0.6889,
+      "macro_recall": 0.6869,
+      "macro_f1": 0.6877,
+      "fake_precision": 0.6504,
+      "fake_recall": 0.6254,
+      "fake_f1": 0.6377,
+      "real_precision": 0.7275,
+      "real_recall": 0.7484,
+      "false_positive_rate": 0.2516,
+      "false_negative_rate": 0.3746,
+      "confusion_matrix": {
+        "tn": 574,
+        "fp": 193,
+        "fn": 215,
+        "tp": 359
+      }
+    },
+    "SoftVotingEnsemble(LR+CalSVC+ComplementNB)": {
+      "accuracy": 0.7077,
+      "macro_precision": 0.7021,
+      "macro_recall": 0.7037,
+      "macro_f1": 0.7027,
+      "fake_precision": 0.6532,
+      "fake_recall": 0.676,
+      "fake_f1": 0.6644,
+      "real_precision": 0.751,
+      "real_recall": 0.7314,
+      "false_positive_rate": 0.2686,
+      "false_negative_rate": 0.324,
+      "confusion_matrix": {
+        "tn": 561,
+        "fp": 206,
+        "fn": 186,
+        "tp": 388
+      }
+    }
+  }
+}

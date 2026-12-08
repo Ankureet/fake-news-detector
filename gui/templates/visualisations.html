@@ -7,12 +7,12 @@
 {% block content %}
 <!-- Filter Pills -->
 <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
-  <button class="btn btn-primary btn-sm filter-btn active" onclick="filterGraphs('all')">All Graphs ({{ graphs|length }})</button>
-  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('Audit')">Dataset Audit</button>
-  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R0')">R0 Random Split</button>
-  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R1')">R1 Source-Disjoint</button>
-  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R2')">R2 Event-Disjoint</button>
-  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R3')">R3 Temporal Forward</button>
+  <button class="btn btn-primary btn-sm filter-btn active" onclick="filterGraphs('all', this)">All Graphs ({{ graphs|length }})</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('Audit', this)">Dataset Audit</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R0', this)">R0 Random Split</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R1', this)">R1 Source-Disjoint</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R2', this)">R2 Event-Disjoint</button>
+  <button class="btn btn-outline btn-sm filter-btn" onclick="filterGraphs('R3', this)">R3 Temporal Forward</button>
 </div>
 
 <!-- Graph Grid -->
@@ -37,7 +37,7 @@
 </div>
 
 <script>
-function filterGraphs(category) {
+function filterGraphs(category, btnEl) {
   const cards = document.querySelectorAll('.graph-card');
   const buttons = document.querySelectorAll('.filter-btn');
 
@@ -45,8 +45,10 @@ function filterGraphs(category) {
     b.classList.remove('btn-primary');
     b.classList.add('btn-outline');
   });
-  event.target.classList.remove('btn-outline');
-  event.target.classList.add('btn-primary');
+  if (btnEl) {
+    btnEl.classList.remove('btn-outline');
+    btnEl.classList.add('btn-primary');
+  }
 
   cards.forEach(card => {
     const cardCat = card.getAttribute('data-category');
