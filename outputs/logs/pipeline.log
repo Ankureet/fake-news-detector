@@ -40,3 +40,163 @@
 [2026-11-10 15:18:19] [INFO] [SeedManager]: Deterministic seed globally set to: 42
 [2026-11-10 15:18:28] [INFO] [SeedManager]: Deterministic seed globally set to: 42
 [2026-11-12 10:36:30] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:09:21] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:09:21] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: STARTING LIAR DATASET PREPROCESSING PIPELINE
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: Mapping mode: standard
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: Downloading train.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:09:21] [WARNING] [LIARLoader]: Could not automatically download train.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/train.tsv: HTTP Error 404: Not Found. You can manually place 'train.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:09:21] [INFO] [LIARLoader]: Downloading valid.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:09:22] [WARNING] [LIARLoader]: Could not automatically download valid.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/valid.tsv: HTTP Error 404: Not Found. You can manually place 'valid.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Downloading test.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:09:22] [WARNING] [LIARLoader]: Could not automatically download test.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/test.tsv: HTTP Error 404: Not Found. You can manually place 'test.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: No raw files found in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw. Generating sample LIAR benchmark TSV files for demonstration...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Created sample raw TSV for train: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\train.tsv
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Created sample raw TSV for valid: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\valid.tsv
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Created sample raw TSV for test: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\test.tsv
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loading raw LIAR split 'train' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loaded 8 raw rows for split 'train'.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loading raw LIAR split 'valid' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loaded 4 raw rows for split 'valid'.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loading raw LIAR split 'test' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Loaded 3 raw rows for split 'test'.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessing split 'train' (8 initial records)...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessed split 'train' complete: 8 valid records retained.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessing split 'valid' (4 initial records)...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessed split 'valid' complete: 4 valid records retained.
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessing split 'test' (3 initial records)...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Preprocessed split 'test' complete: 3 valid records retained.
+[2026-12-09 01:09:22] [INFO] [BaseDatasetLoader]: [liar] Saved standardized train split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\processed\train.csv (8 rows)
+[2026-12-09 01:09:22] [INFO] [BaseDatasetLoader]: [liar] Saved standardized valid split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\processed\valid.csv (4 rows)
+[2026-12-09 01:09:22] [INFO] [BaseDatasetLoader]: [liar] Saved standardized test split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-0\test_liar_loader_pipeline0\processed\test.csv (3 rows)
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Running exact and near-duplicate audit...
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: LIAR PIPELINE COMPLETED SUCCESSFULLY
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Total processed records: 15
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: Overall distribution: 9 Fake (1), 6 Real (0)
+[2026-12-09 01:09:22] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:09:22] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:09:25] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:09:35] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:11:12] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:11:12] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: STARTING LIAR DATASET PREPROCESSING PIPELINE
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: Mapping mode: standard
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: Downloading train.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:11:12] [WARNING] [LIARLoader]: Could not automatically download train.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/train.tsv: HTTP Error 404: Not Found. You can manually place 'train.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:11:12] [INFO] [LIARLoader]: Downloading valid.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:11:13] [WARNING] [LIARLoader]: Could not automatically download valid.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/valid.tsv: HTTP Error 404: Not Found. You can manually place 'valid.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Downloading test.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:11:13] [WARNING] [LIARLoader]: Could not automatically download test.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/test.tsv: HTTP Error 404: Not Found. You can manually place 'test.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: No raw files found in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw. Generating sample LIAR benchmark TSV files for demonstration...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Created sample raw TSV for train: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\train.tsv
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Created sample raw TSV for valid: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\valid.tsv
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Created sample raw TSV for test: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\test.tsv
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loading raw LIAR split 'train' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loaded 8 raw rows for split 'train'.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loading raw LIAR split 'valid' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loaded 4 raw rows for split 'valid'.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loading raw LIAR split 'test' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Loaded 3 raw rows for split 'test'.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessing split 'train' (8 initial records)...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessed split 'train' complete: 8 valid records retained.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessing split 'valid' (4 initial records)...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessed split 'valid' complete: 4 valid records retained.
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessing split 'test' (3 initial records)...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Preprocessed split 'test' complete: 3 valid records retained.
+[2026-12-09 01:11:13] [INFO] [BaseDatasetLoader]: [liar] Saved standardized train split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\processed\train.csv (8 rows)
+[2026-12-09 01:11:13] [INFO] [BaseDatasetLoader]: [liar] Saved standardized valid split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\processed\valid.csv (4 rows)
+[2026-12-09 01:11:13] [INFO] [BaseDatasetLoader]: [liar] Saved standardized test split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-1\test_liar_loader_pipeline0\processed\test.csv (3 rows)
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Running exact and near-duplicate audit...
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: LIAR PIPELINE COMPLETED SUCCESSFULLY
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Total processed records: 15
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: Overall distribution: 9 Fake (1), 6 Real (0)
+[2026-12-09 01:11:13] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:11:14] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:11:16] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:11:25] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:13:09] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:13:09] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: STARTING LIAR DATASET PREPROCESSING PIPELINE
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: Mapping mode: standard
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: Downloading train.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:13:09] [WARNING] [LIARLoader]: Could not automatically download train.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/train.tsv: HTTP Error 404: Not Found. You can manually place 'train.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:13:09] [INFO] [LIARLoader]: Downloading valid.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:13:10] [WARNING] [LIARLoader]: Could not automatically download valid.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/valid.tsv: HTTP Error 404: Not Found. You can manually place 'valid.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Downloading test.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:13:10] [WARNING] [LIARLoader]: Could not automatically download test.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/test.tsv: HTTP Error 404: Not Found. You can manually place 'test.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: No raw files found in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw. Generating sample LIAR benchmark TSV files for demonstration...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Created sample raw TSV for train: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\train.tsv
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Created sample raw TSV for valid: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\valid.tsv
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Created sample raw TSV for test: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\test.tsv
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loading raw LIAR split 'train' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loaded 8 raw rows for split 'train'.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loading raw LIAR split 'valid' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loaded 4 raw rows for split 'valid'.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loading raw LIAR split 'test' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Loaded 3 raw rows for split 'test'.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessing split 'train' (8 initial records)...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessed split 'train' complete: 8 valid records retained.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessing split 'valid' (4 initial records)...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessed split 'valid' complete: 4 valid records retained.
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessing split 'test' (3 initial records)...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Preprocessed split 'test' complete: 3 valid records retained.
+[2026-12-09 01:13:10] [INFO] [BaseDatasetLoader]: [liar] Saved standardized train split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\processed\train.csv (8 rows)
+[2026-12-09 01:13:10] [INFO] [BaseDatasetLoader]: [liar] Saved standardized valid split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\processed\valid.csv (4 rows)
+[2026-12-09 01:13:10] [INFO] [BaseDatasetLoader]: [liar] Saved standardized test split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-2\test_liar_loader_pipeline0\processed\test.csv (3 rows)
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Running exact and near-duplicate audit...
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: LIAR PIPELINE COMPLETED SUCCESSFULLY
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Total processed records: 15
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: Overall distribution: 9 Fake (1), 6 Real (0)
+[2026-12-09 01:13:10] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:13:11] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:13:13] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:13:22] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:19:43] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:19:43] [INFO] [SeedManager]: Deterministic seed globally set to: 123
+[2026-12-09 01:19:43] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:19:43] [INFO] [LIARLoader]: STARTING LIAR DATASET PREPROCESSING PIPELINE
+[2026-12-09 01:19:43] [INFO] [LIARLoader]: Mapping mode: standard
+[2026-12-09 01:19:43] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:19:43] [INFO] [LIARLoader]: Downloading train.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:19:44] [WARNING] [LIARLoader]: Could not automatically download train.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/train.tsv: HTTP Error 404: Not Found. You can manually place 'train.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:19:44] [INFO] [LIARLoader]: Downloading valid.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:19:44] [WARNING] [LIARLoader]: Could not automatically download valid.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/valid.tsv: HTTP Error 404: Not Found. You can manually place 'valid.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:19:44] [INFO] [LIARLoader]: Downloading test.tsv to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:19:45] [WARNING] [LIARLoader]: Could not automatically download test.tsv from https://raw.githubusercontent.com/thiagorainmaker92/liar-dataset/master/test.tsv: HTTP Error 404: Not Found. You can manually place 'test.tsv' in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: No raw files found in C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw. Generating sample LIAR benchmark TSV files for demonstration...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Created sample raw TSV for train: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\train.tsv
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Created sample raw TSV for valid: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\valid.tsv
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Created sample raw TSV for test: C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\test.tsv
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loading raw LIAR split 'train' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\train.tsv...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loaded 8 raw rows for split 'train'.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loading raw LIAR split 'valid' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\valid.tsv...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loaded 4 raw rows for split 'valid'.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loading raw LIAR split 'test' from C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\raw\test.tsv...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Loaded 3 raw rows for split 'test'.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessing split 'train' (8 initial records)...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessed split 'train' complete: 8 valid records retained.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessing split 'valid' (4 initial records)...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessed split 'valid' complete: 4 valid records retained.
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessing split 'test' (3 initial records)...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Preprocessed split 'test' complete: 3 valid records retained.
+[2026-12-09 01:19:45] [INFO] [BaseDatasetLoader]: [liar] Saved standardized train split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\processed\train.csv (8 rows)
+[2026-12-09 01:19:45] [INFO] [BaseDatasetLoader]: [liar] Saved standardized valid split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\processed\valid.csv (4 rows)
+[2026-12-09 01:19:45] [INFO] [BaseDatasetLoader]: [liar] Saved standardized test split to C:\Users\Hp\AppData\Local\Temp\pytest-of-Hp\pytest-3\test_liar_loader_pipeline0\processed\test.csv (3 rows)
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Running exact and near-duplicate audit...
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: LIAR PIPELINE COMPLETED SUCCESSFULLY
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Total processed records: 15
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: Overall distribution: 9 Fake (1), 6 Real (0)
+[2026-12-09 01:19:45] [INFO] [LIARLoader]: ============================================================
+[2026-12-09 01:19:45] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:19:47] [INFO] [SeedManager]: Deterministic seed globally set to: 42
+[2026-12-09 01:19:55] [INFO] [SeedManager]: Deterministic seed globally set to: 42

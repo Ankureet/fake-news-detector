@@ -170,7 +170,7 @@ def _extract_uploaded_txt(file_storage) -> Tuple[Optional[str], Optional[str]]:
 
 
 def _normalize_verdict_label(label: Any) -> str:
-    """Normalizes legacy labels cleanly across the 4 verdicts: TRUE, FAKE, MANIPULATED, UNVERIFIED."""
+    """Normalizes legacy labels cleanly across the 4 verdicts: TRUE, FALSE, MANIPULATED, UNVERIFIED."""
     upper = str(label or "").strip().upper()
     if upper in ("MANIPULATED",):
         return "MANIPULATED"
@@ -178,16 +178,16 @@ def _normalize_verdict_label(label: Any) -> str:
         return "UNVERIFIED"
     if upper in ("TRUE", "REAL", "REAL NEWS", "0"):
         return "TRUE"
-    if upper in ("FAKE", "FALSE", "FAKE NEWS", "1"):
-        return "FAKE"
+    if upper in ("FALSE", "FAKE", "FAKE NEWS", "1"):
+        return "FALSE"
     if "MANIPULAT" in upper:
         return "MANIPULATED"
     if "UNVERIF" in upper:
         return "UNVERIFIED"
     if "REAL" in upper or "TRUE" in upper:
         return "TRUE"
-    if "FAKE" in upper or "FALSE" in upper:
-        return "FAKE"
+    if "FALSE" in upper or "FAKE" in upper:
+        return "FALSE"
     return upper or "UNVERIFIED"
 
 

@@ -1,7 +1,7 @@
 {
   "dataset_name": "PHEME",
   "timestamp_source": "Source tweet 'created_at' field (original rumour initiating post)",
-  "audit_timestamp_iso": "2026-11-10T09:48:28.887615+00:00",
+  "audit_timestamp_iso": "2026-12-08T19:49:56.027032+00:00",
   "total_records_audited": 1705,
   "total_excluded_records": "N/A",
   "valid_timestamps": 1705,
