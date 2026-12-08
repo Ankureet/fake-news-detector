@@ -54,6 +54,32 @@ _DATE_TIMELINE_WORDS = {
     "earlier", "later", "next", "last", "breaking", "morning", "evening",
 }
 
+_COMMON_SENTENCE_STARTERS = {
+    "the", "a", "an", "this", "that", "these", "those", "however", "meanwhile",
+    "moreover", "furthermore", "additionally", "officials", "police", "sources",
+    "reports", "according", "after", "before", "during", "while", "when", "where",
+    "although", "despite", "in", "on", "at", "by", "for", "with", "from", "and",
+    "but", "or", "if", "as", "breaking", "update", "news",
+}
+
+_HARMLESS_SYNONYM_GROUPS: List[Set[str]] = [
+    {"said", "stated", "told", "noted", "added", "reported", "says", "states"},
+    {"us", "usa"},
+    {"uk", "britain"},
+    {"govt", "government"},
+    {"percent", "%"},
+    {"approx", "approximately", "around", "about", "nearly", "roughly"},
+    {"big", "large", "major"},
+    {"firm", "company", "corporation"},
+    {"chief", "head", "leader"},
+]
+
+_ROLE_SWAP_VERBS = {
+    "defeated", "defeat", "beat", "acquired", "bought", "sued", "arrested",
+    "fired", "dismissed", "appointed", "accused", "blamed", "attacked",
+    "invaded", "sanctioned", "fined", "banned", "overtook", "replaced",
+}
+
 _NUMBER_WORDS = {
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
     "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
@@ -109,6 +135,46 @@ SEMANTIC_OPPOSITE_GROUPS: List[Tuple[str, Set[str], Set[str]]] = [
         "end_continue",
         {"ended", "end", "ends", "ending", "over", "terminated", "ceased", "lifted", "lift", "revoked", "stopped"},
         {"still", "ongoing", "continues", "continue", "continued", "active"},
+    ),
+    (
+        "safe_toxic",
+        {"safe", "harmless", "healthy", "benign", "effective", "curative"},
+        {"toxic", "harmful", "dangerous", "lethal", "deadly", "poisonous", "ineffective", "fatal"},
+    ),
+    (
+        "legal_illegal",
+        {"legal", "lawful", "valid", "authorized", "authorised", "permitted", "constitutional"},
+        {"illegal", "unlawful", "invalid", "unauthorized", "unauthorised", "unconstitutional", "prohibited"},
+    ),
+    (
+        "true_false",
+        {"true", "real", "genuine", "authentic", "accurate", "factual"},
+        {"false", "fake", "fabricated", "hoax", "bogus", "forged", "counterfeit"},
+    ),
+    (
+        "build_destroy",
+        {"built", "build", "constructed", "opened", "restored", "repaired", "saved", "protected"},
+        {"destroyed", "destroy", "demolished", "collapsed", "damaged", "ruined", "razed"},
+    ),
+    (
+        "peace_war",
+        {"peace", "ceasefire", "truce", "treaty", "reconciliation"},
+        {"war", "invasion", "attack", "conflict", "airstrike", "bombing"},
+    ),
+    (
+        "free_detain",
+        {"free", "freed", "bailed", "pardoned"},
+        {"detained", "jailed", "imprisoned", "custody"},
+    ),
+    (
+        "mandatory_optional",
+        {"mandatory", "compulsory", "required", "forced"},
+        {"optional", "voluntary", "exempt", "waived"},
+    ),
+    (
+        "vaccinated_unvaccinated",
+        {"vaccinated", "immunized"},
+        {"unvaccinated", "unimmunized"},
     ),
 ]
 
@@ -290,10 +356,26 @@ def _join_tokens(tokens: List[str]) -> str:
 
 
 def are_semantic_opposites(w1: str, w2: str) -> bool:
-    """Checks whether two words belong to opposing semantic poles in the same group."""
+    """Checks whether two words belong to opposing semantic poles or prefix-negated pairs."""
     l1, l2 = w1.lower(), w2.lower()
+    if l1 == l2:
+        return False
     for _grp, grp_a, grp_b in SEMANTIC_OPPOSITE_GROUPS:
         if (l1 in grp_a and l2 in grp_b) or (l1 in grp_b and l2 in grp_a):
+            return True
+    if l1.isalpha() and l2.isalpha():
+        for pref in ("un", "non", "dis", "in", "im", "ir", "il"):
+            if l1.startswith(pref) and len(l1) - len(pref) >= 4 and l1[len(pref):] == l2:
+                return True
+            if l2.startswith(pref) and len(l2) - len(pref) >= 4 and l2[len(pref):] == l1:
+                return True
+    return False
+
+
+def _are_harmless_synonyms(w1: str, w2: str) -> bool:
+    l1, l2 = w1.lower(), w2.lower()
+    for grp in _HARMLESS_SYNONYM_GROUPS:
+        if l1 in grp and l2 in grp:
             return True
     return False
 
@@ -303,11 +385,12 @@ def _classify_diff_op(
     orig_slice: List[str],
     sub_slice: List[str],
     context_tokens: Optional[List[str]] = None,
+    is_full_report: bool = True,
 ) -> Tuple[str, str, str]:
     """
     Classifies a SequenceMatcher diff operation into:
     (severity: 'harmless' | 'substantive', category: str, note: str).
-    Harmless punctuation, capitalization, formatting, and minor spelling fixes
+    Harmless punctuation, capitalization, formatting, synonyms, and minor spelling fixes
     never trigger MANIPULATED.
     """
     orig_non_punct = [t for t in orig_slice if t not in _PUNCT_TOKENS]
@@ -350,13 +433,23 @@ def _classify_diff_op(
             if are_semantic_opposites(w1, w2):
                 return "substantive", "Action / Semantic Reversal", f"Meaning reversed ('{w1}' -> '{w2}')."
 
-    # 7. Minor article swap (a/an/the)
-    if len(orig_non_punct) == 1 and len(sub_non_punct) == 1 and orig_non_punct[0].lower() in _MINOR_ARTICLES and sub_non_punct[0].lower() in _MINOR_ARTICLES:
-        return "harmless", "Minor Phrasing", f"Article variation ('{orig_str}' -> '{sub_str}')."
+    # 7. Minor article swap (a/an/the) or harmless journalistic synonym
+    if len(orig_non_punct) == 1 and len(sub_non_punct) == 1:
+        w1, w2 = orig_non_punct[0].lower(), sub_non_punct[0].lower()
+        if w1 in _MINOR_ARTICLES and w2 in _MINOR_ARTICLES:
+            return "harmless", "Minor Phrasing", f"Article variation ('{orig_str}' -> '{sub_str}')."
+        if _are_harmless_synonyms(w1, w2):
+            return "harmless", "Minor Phrasing / Synonym", f"Equivalent phrasing ('{orig_str}' -> '{sub_str}')."
 
-    # 8. Proper noun / person / organization / location change
-    has_proper = any(len(t) >= 2 and t[0].isupper() for t in all_changed)
+    # 8. Proper noun / person / organization / location change (exclude common sentence starters)
+    has_proper = any(
+        len(t) >= 2 and t[0].isupper() and t.lower() not in _COMMON_SENTENCE_STARTERS
+        for t in all_changed
+    )
     if has_proper:
+        if not is_full_report and tag in ("insert", "delete") and len(all_changed) <= 2:
+            # Headline brevity often omits a location/title that full sentence includes
+            return "harmless", "Headline Context / Brevity", f"Additional context token ('{orig_str or 'none'}' -> '{sub_str or 'none'}')."
         return "substantive", "Entity / Name / Location Change", f"Named entity or location altered ('{orig_str or 'none'}' -> '{sub_str or 'none'}')."
 
     # 9. Minor spelling correction on lowercase non-opposite alphabetic word
@@ -367,7 +460,10 @@ def _classify_diff_op(
                 if difflib.SequenceMatcher(None, w1, w2).ratio() >= 0.78:
                     return "harmless", "Spelling Correction", f"Minor spelling normalization ('{orig_str}' -> '{sub_str}')."
 
-    # 10. General substantive word insertion, deletion, or replacement
+    # 10. Headline brevity insertions/deletions vs full-report wording changes
+    if not is_full_report and tag in ("insert", "delete"):
+        return "harmless", "Headline Context / Brevity", f"Headline-to-sentence context difference ('{orig_str or 'none'}' -> '{sub_str or 'none'}')."
+
     return "substantive", "Word / Factual Claim Alteration", f"Altered wording ('{orig_str or 'none'}' -> '{sub_str or 'none'}')."
 
 
@@ -443,7 +539,9 @@ def compare_against_original_source(
             + sub_tokens[max(0, j1 - 2):j1]
             + sub_tokens[j2:min(len(sub_tokens), j2 + 2)]
         )
-        severity, category, note = _classify_diff_op(tag, o_slice, s_slice, context_tokens=ctx_tokens)
+        severity, category, note = _classify_diff_op(
+            tag, o_slice, s_slice, context_tokens=ctx_tokens, is_full_report=is_full_report
+        )
         o_str = _join_tokens(o_slice)
         s_str = _join_tokens(s_slice)
 
@@ -470,24 +568,56 @@ def compare_against_original_source(
             "note": note,
         })
 
-    # Detect role reversals inside sentence (deleted and inserted entity tokens match)
-    substantive_dels = [wc for wc in word_changes if wc["severity"] == "substantive" and wc["operation"] == "delete"]
-    substantive_inss = [wc for wc in word_changes if wc["severity"] == "substantive" and wc["operation"] == "insert"]
-    if substantive_dels and substantive_inss:
-        del_words = {w.lower() for wc in substantive_dels for w in re.findall(r"[A-Za-z0-9]+", wc["original"])}
-        ins_words = {w.lower() for wc in substantive_inss for w in re.findall(r"[A-Za-z0-9]+", wc["modified"])}
+    # Detect role reversals inside sentence (swapped entity/subject-object tokens)
+    substantive_changed = [wc for wc in word_changes if wc["severity"] == "substantive"]
+    if substantive_changed:
+        del_words = {
+            w.lower() for wc in substantive_changed
+            if wc["original"] != "(omitted)"
+            for w in re.findall(r"[A-Za-z0-9]+", wc["original"])
+            if w.lower() not in _MINOR_ARTICLES
+        }
+        ins_words = {
+            w.lower() for wc in substantive_changed
+            if wc["modified"] != "(omitted)"
+            for w in re.findall(r"[A-Za-z0-9]+", wc["modified"])
+            if w.lower() not in _MINOR_ARTICLES
+        }
         if del_words and del_words == ins_words:
             categories_found.add("Statement / Role Reversal")
 
+    orig_ents_seq = [
+        t.lower() for t in orig_tokens
+        if len(t) >= 2 and t[0].isupper() and t.lower() not in _COMMON_SENTENCE_STARTERS
+    ]
+    sub_ents_seq = [
+        t.lower() for t in sub_tokens
+        if len(t) >= 2 and t[0].isupper() and t.lower() not in _COMMON_SENTENCE_STARTERS
+    ]
+    has_swap_verb = bool({t.lower() for t in orig_tokens} & _ROLE_SWAP_VERBS)
+    if has_swap_verb and len(orig_ents_seq) >= 2 and len(sub_ents_seq) >= 2:
+        if set(orig_ents_seq[:2]) == set(sub_ents_seq[:2]) and orig_ents_seq[:2] != sub_ents_seq[:2]:
+            categories_found.add("Statement / Role Reversal")
+            if substantive_count == 0:
+                substantive_count += 1
+
     changed_sentences: List[Dict[str, Any]] = []
     if is_full_report:
-        max_len = max(len(orig_sents), len(sub_sents))
-        for idx in range(max_len):
-            osent = orig_sents[idx] if idx < len(orig_sents) else "(none — inserted sentence)"
-            ssent = sub_sents[idx] if idx < len(sub_sents) else "(deleted sentence)"
-            if osent.lower() != ssent.lower():
+        sent_sm = difflib.SequenceMatcher(
+            None,
+            [s.lower() for s in orig_sents],
+            [s.lower() for s in sub_sents],
+            autojunk=False,
+        )
+        for stag, si1, si2, sj1, sj2 in sent_sm.get_opcodes():
+            if stag == "equal":
+                continue
+            span = max(si2 - si1, sj2 - sj1)
+            for k in range(span):
+                osent = orig_sents[si1 + k] if (si1 + k) < si2 else "(none — inserted sentence)"
+                ssent = sub_sents[sj1 + k] if (sj1 + k) < sj2 else "(deleted sentence)"
                 changed_sentences.append({
-                    "sentence_index": idx + 1,
+                    "sentence_index": (si1 + k + 1) if (si1 + k) < si2 else (sj1 + k + 1),
                     "original_sentence": osent,
                     "modified_sentence": ssent,
                     "severity": "substantive" if substantive_count > 0 else "harmless",
@@ -517,6 +647,7 @@ def compare_against_original_source(
 
     return {
         "original_found": True,
+        "is_full_report": is_full_report,
         "comparison_status": comp_status,
         "similarity_score": round(sm.ratio(), 4),
         "source_name": source_meta.get("source_name", "Trusted Reference Source"),

@@ -35,7 +35,12 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from src.manipulation_detector import SEMANTIC_OPPOSITE_GROUPS, detect_manipulation
+from src.manipulation_detector import (
+    SEMANTIC_OPPOSITE_GROUPS,
+    _COMMON_SENTENCE_STARTERS,
+    _ROLE_SWAP_VERBS,
+    detect_manipulation,
+)
 
 # Timeout per external HTTP request (seconds) and total verification budget per article
 DEFAULT_HTTP_TIMEOUT = 4.0
@@ -293,6 +298,33 @@ _PAST_COMPLETED_VERBS_RE = re.compile(
     r"landed|emerged|erupted|collapsed|struck|voted)\b",
     re.IGNORECASE,
 )
+_STRICT_HISTORICAL_VERBS_RE = re.compile(
+    r"\b(?:died|killed|erupted|collapsed|struck|resigned|born|occurred|happened)\b",
+    re.IGNORECASE,
+)
+_FUTURE_CONTEXT_NOUNS_RE = re.compile(
+    r"\b(?:budget|roadmap|target|targets|vision|world cup|olympics|games|tournament|"
+    r"election|elections|summit|expo|mission|project|plan|plans|deadline|contract|"
+    r"deal|agreement|policy|agenda|framework|schedule|initiative)\b",
+    re.IGNORECASE,
+)
+
+_WORD_NUMBER_VALUES: Dict[str, float] = {
+    "zero": 0.0, "one": 1.0, "two": 2.0, "three": 3.0, "four": 4.0, "five": 5.0,
+    "six": 6.0, "seven": 7.0, "eight": 8.0, "nine": 9.0, "ten": 10.0,
+    "eleven": 11.0, "twelve": 12.0, "thirteen": 13.0, "fourteen": 14.0,
+    "fifteen": 15.0, "sixteen": 16.0, "seventeen": 17.0, "eighteen": 18.0,
+    "nineteen": 19.0, "twenty": 20.0, "thirty": 30.0, "forty": 40.0,
+    "fifty": 50.0, "sixty": 60.0, "seventy": 70.0, "eighty": 80.0, "ninety": 90.0,
+}
+
+_PLACE_ALIAS_GROUPS: List[Set[str]] = [
+    {"us", "usa", "united states", "america"},
+    {"uk", "united kingdom", "britain", "england"},
+    {"india", "bharat"},
+    {"delhi", "new delhi"},
+    {"bengaluru", "bangalore"},
+]
 
 _NEGATION_CUE_RE = re.compile(
     r"\b(?:not|never|no longer|neither|nor|without|did not|didn't|does not|doesn't|"
@@ -611,8 +643,12 @@ def _check_internal_timeline_consistency(article_text: str) -> List[str]:
         years_in_sent = [int(y) for y in _YEAR_RE.findall(sent)]
         has_past_verb = bool(_PAST_COMPLETED_VERBS_RE.search(sent))
         has_future_modal = bool(_FUTURE_MODALS_RE.search(sent))
+        has_future_context = has_future_modal or (
+            bool(_FUTURE_CONTEXT_NOUNS_RE.search(sent))
+            and not bool(_STRICT_HISTORICAL_VERBS_RE.search(sent))
+        )
 
-        if has_past_verb and not has_future_modal:
+        if has_past_verb and not has_future_context:
             for yr in years_in_sent:
                 if yr > now_utc.year:
                     issues.append(
@@ -738,11 +774,57 @@ def _extract_factual_slots(text: str) -> Dict[str, Any]:
             "hedged": hedged,
         })
 
+    # Also extract standalone word-numbers paired with scale words or countable units
+    word_num_alts = "|".join(_WORD_NUMBER_VALUES.keys())
+    wq_pattern = re.compile(
+        rf"\b({word_num_alts})\s+(thousand|million|billion|trillion|lakh|lakhs|crore|crores|percent|[a-z]{{2,18}})\b",
+        re.IGNORECASE,
+    )
+    for wm in wq_pattern.finditer(raw):
+        w_word = wm.group(1).lower()
+        w_next = wm.group(2).lower()
+        if w_next in _STOPWORDS or w_next in _MONTH_MAP:
+            continue
+        if w_word == "one" and w_next not in _SCALE_FACTORS and w_next not in _UNIT_SYNONYMS:
+            continue
+        base_val = _WORD_NUMBER_VALUES[w_word]
+        scale = _SCALE_FACTORS.get(w_next, 1.0)
+        scaled_val = base_val * scale
+        if w_next in _SCALE_FACTORS:
+            tail = raw[wm.end():wm.end() + 25].lower()
+            tail_m = re.match(r"\s+([a-z]+)", tail)
+            tail_w = tail_m.group(1) if tail_m else ""
+            unit_norm = _UNIT_SYNONYMS.get(tail_w, "count")
+        else:
+            unit_norm = _UNIT_SYNONYMS.get(w_next, w_next)
+        win_left = raw[max(0, wm.start() - 25):wm.start()].lower()
+        win_right = raw[wm.end():min(len(raw), wm.end() + 25)].lower()
+        ctx_words = {
+            w for w in re.findall(r"[a-z]{3,}", f"{win_left} {win_right}")
+            if w not in _STOPWORDS
+        }
+        hedged = any(hw in win_left.split()[-3:] for hw in _APPROX_HEDGE_WORDS)
+        quantities.append({
+            "raw": wm.group(0).strip(),
+            "scaled_val": scaled_val,
+            "unit": unit_norm,
+            "context_words": ctx_words,
+            "hedged": hedged,
+        })
+
     tokens_lower = set(re.findall(r"[a-z]+(?:'[a-z]+)?", raw.lower()))
     antonyms: Dict[str, Tuple[str, str]] = {}
+    antonym_hits: Dict[str, Set[str]] = {}
     for grp_name, pos_set, neg_set in SEMANTIC_OPPOSITE_GROUPS:
         pos_hit = next((w for w in pos_set if w in tokens_lower), None)
         neg_hit = next((w for w in neg_set if w in tokens_lower), None)
+        if pos_hit or neg_hit:
+            poles: Set[str] = set()
+            if pos_hit:
+                poles.add("pos")
+            if neg_hit:
+                poles.add("neg")
+            antonym_hits[grp_name] = poles
         if pos_hit and not neg_hit:
             antonyms[grp_name] = ("pos", pos_hit)
         elif neg_hit and not pos_hit:
@@ -750,7 +832,15 @@ def _extract_factual_slots(text: str) -> Dict[str, Any]:
 
     has_no_longer = bool(re.search(r"\bno longer\b", raw, re.IGNORECASE))
     has_still = bool(re.search(r"\bstill\b", raw, re.IGNORECASE))
-    has_negation = bool(_NEGATION_CUE_RE.search(raw)) and not has_no_longer
+    neg_match = _NEGATION_CUE_RE.search(raw)
+    has_negation = bool(neg_match) and not has_no_longer
+    negation_context: Set[str] = set()
+    if has_negation and neg_match is not None:
+        neg_span = raw[max(0, neg_match.start() - 20):min(len(raw), neg_match.end() + 30)].lower()
+        negation_context = {
+            w[:5] for w in re.findall(r"[a-z]{4,}", neg_span)
+            if w not in _STOPWORDS
+        }
 
     place_org_slots: Dict[str, str] = {}
     raw_lower = raw.lower()
@@ -758,16 +848,30 @@ def _extract_factual_slots(text: str) -> Dict[str, Any]:
         if re.search(rf"\b{re.escape(term)}\b", raw_lower):
             place_org_slots[term] = cat
 
+    ordered_entities: List[str] = []
+    seen_ord: Set[str] = set()
+    for ent_tok in re.findall(r"\b[A-Z][a-zA-Z0-9'-]{1,}\b|\b[A-Z]{2,6}\b", raw):
+        el = ent_tok.lower()
+        if el in _COMMON_SENTENCE_STARTERS or el in _MONTH_MAP or el in _STOPWORDS:
+            continue
+        if el not in seen_ord:
+            seen_ord.add(el)
+            ordered_entities.append(el)
+
     return {
         "years": years,
         "month_days": month_days,
         "quantities": quantities,
         "antonyms": antonyms,
+        "antonym_hits": antonym_hits,
         "has_no_longer": has_no_longer,
         "has_still": has_still,
         "has_negation": has_negation,
+        "negation_context": negation_context,
         "has_recency": bool(_RECENCY_PATTERN.search(raw)),
         "place_org_slots": place_org_slots,
+        "ordered_entities": ordered_entities,
+        "has_swap_verb": bool(tokens_lower & _ROLE_SWAP_VERBS),
     }
 
 
@@ -1481,14 +1585,15 @@ def _detect_claim_manipulations(
 
         known_years = ev_text_years | ev_pub_years
         for cy in sorted(c_slots["years"]):
-            if cy not in known_years and ev_text_years:
+            is_primary_or_future = (len(c_slots["years"]) == 1) or (ev_text_years and cy > max(ev_text_years))
+            if cy not in known_years and ev_text_years and is_primary_or_future:
                 findings.append((
                     "Date/year manipulation",
                     f"Claim states year {cy}, whereas credible sources report {sorted(ev_text_years)}.",
                     year_idxs,
                 ))
                 break
-            if cy not in known_years and ev_pub_years and cy > max(ev_pub_years) and not _FUTURE_MODALS_RE.search(claim["claim_text"]):
+            if cy not in known_years and ev_pub_years and cy > max(ev_pub_years) and not _FUTURE_MODALS_RE.search(claim["claim_text"]) and not _FUTURE_CONTEXT_NOUNS_RE.search(claim["claim_text"]):
                 findings.append((
                     "Date/timeline manipulation",
                     f"Claim cites year {cy}, whereas credible reporting on this event was already published in {max(ev_pub_years)}.",
@@ -1496,7 +1601,7 @@ def _detect_claim_manipulations(
                 ))
                 break
 
-    # 3. Specific Month/Day contradiction (> 2 days difference, and no evidence source confirms claim's date)
+    # 3. Specific Month/Day contradiction (only compare explicit event dates found in evidence text, never publish date)
     if c_slots["month_days"]:
         ev_mds: Set[Tuple[int, int]] = set()
         md_idxs: Set[int] = set()
@@ -1506,9 +1611,6 @@ def _detect_claim_manipulations(
             mds = e.get("_ev_slots", {}).get("month_days", set())
             if mds:
                 ev_mds.update(mds)
-                md_idxs.add(idx)
-            elif e.get("_pub_md") is not None and (not c_slots["years"] or e.get("_pub_year") in c_slots["years"]):
-                ev_mds.add(e["_pub_md"])
                 md_idxs.add(idx)
 
         if ev_mds:
@@ -1612,15 +1714,21 @@ def _detect_claim_manipulations(
                     ev_still_idxs,
                 ))
 
-        # Direct predicate negation flip across strong-overlap reporting
+        # Direct predicate negation flip across strong-overlap reporting (require negated predicate overlap)
         strong_ev = [(idx, e) for idx, e in high_rel_ev if e["relevance"] >= 0.52]
         if strong_ev:
+            neg_ctx = c_slots.get("negation_context") or set()
             if c_slots["has_negation"] and all(not e.get("_ev_slots", {}).get("has_negation") for _, e in strong_ev):
-                findings.append((
-                    "Negation/polarity manipulation",
-                    "Claim asserts a negated action, whereas credible sources confirm the affirmative event.",
-                    {idx for idx, _ in strong_ev},
-                ))
+                ev_stems_all = {
+                    w[:5] for _, e in strong_ev
+                    for w in re.findall(r"[a-z]{4,}", f"{e.get('title', '')} {e.get('snippet', '')}".lower())
+                }
+                if not neg_ctx or bool(neg_ctx & ev_stems_all):
+                    findings.append((
+                        "Negation/polarity manipulation",
+                        "Claim asserts a negated action, whereas credible sources confirm the affirmative event.",
+                        {idx for idx, _ in strong_ev},
+                    ))
             elif not c_slots["has_negation"] and sum(1 for _, e in strong_ev if e.get("_ev_slots", {}).get("has_negation")) >= 2:
                 findings.append((
                     "Negation/polarity manipulation",
@@ -1628,31 +1736,90 @@ def _detect_claim_manipulations(
                     {idx for idx, e in strong_ev if e.get("_ev_slots", {}).get("has_negation")},
                 ))
 
-    # 6. Major Location / Country / Organization swap
+        # 5b. Subject-Object Role Reversal check across high-relevance sources
+        c_ents = c_slots.get("ordered_entities", [])
+        if c_slots.get("has_swap_verb") and len(c_ents) >= 2:
+            ent_a, ent_b = c_ents[0], c_ents[1]
+            rev_idxs: Set[int] = set()
+            for idx, e in strong_ev:
+                ev_slots_i = e.get("_ev_slots", {})
+                ev_ents = ev_slots_i.get("ordered_entities", [])
+                if ev_slots_i.get("has_swap_verb") and ent_a in ev_ents and ent_b in ev_ents:
+                    if ev_ents.index(ent_b) < ev_ents.index(ent_a):
+                        rev_idxs.add(idx)
+            if rev_idxs:
+                findings.append((
+                    "Statement / Role Reversal",
+                    f"Entity roles ('{ent_a.title()}' vs '{ent_b.title()}') appear inverted compared to credible reporting.",
+                    rev_idxs,
+                ))
+
+    # 6. Major Location / Country / Organization / Entity swap (alias-aware + proper-noun coverage)
+    def _place_aliases(term: str) -> Set[str]:
+        tl = term.lower()
+        for grp in _PLACE_ALIAS_GROUPS:
+            if tl in grp:
+                return grp
+        return {tl}
+
+    entity_swap_flagged = False
     if c_slots["place_org_slots"] and high_rel_ev:
         for p_claim, cat in c_slots["place_org_slots"].items():
+            aliases = _place_aliases(p_claim)
             present_in_ev = any(
-                p_claim in e.get("_ev_slots", {}).get("place_org_slots", {})
-                or re.search(rf"\b{re.escape(p_claim)}\b", f"{e.get('title', '')} {e.get('snippet', '')}", re.IGNORECASE)
+                any(
+                    al in e.get("_ev_slots", {}).get("place_org_slots", {})
+                    or re.search(rf"\b{re.escape(al)}\b", f"{e.get('title', '')} {e.get('snippet', '')}", re.IGNORECASE)
+                    for al in aliases
+                )
                 for _, e in high_rel_ev
             )
             if present_in_ev:
                 continue
             competing: List[Tuple[int, str]] = []
             for idx, e in high_rel_ev:
-                if e["relevance"] < 0.38:
+                if e["relevance"] < 0.42:
                     continue
                 for p_ev, ev_cat in e.get("_ev_slots", {}).get("place_org_slots", {}).items():
-                    if ev_cat == cat and p_ev not in c_slots["place_org_slots"]:
+                    if ev_cat == cat and p_ev not in c_slots["place_org_slots"] and p_ev not in aliases:
                         competing.append((idx, p_ev))
-            if competing:
+            if competing and (len({idx for idx, _ in competing}) >= 2 or any(high_rel_ev_item["relevance"] >= 0.58 for idx_c, _ in competing for idx_h, high_rel_ev_item in high_rel_ev if idx_h == idx_c)):
                 comp_names = sorted({nm.title() for _, nm in competing})[:3]
                 findings.append((
                     "Entity/location manipulation",
                     f"Claim names '{p_claim.title()}', whereas credible reporting on this event cites {', '.join(comp_names)}.",
                     {idx for idx, _ in competing},
                 ))
+                entity_swap_flagged = True
                 break
+
+    if not entity_swap_flagged and c_slots.get("ordered_entities") and high_rel_ev:
+        claim_ent_set = set(c_slots["ordered_entities"])
+        strong_ent_ev = [(idx, e) for idx, e in high_rel_ev if e["relevance"] >= 0.48]
+        if strong_ent_ev:
+            for c_ent in c_slots["ordered_entities"][:3]:
+                aliases = _place_aliases(c_ent)
+                if any(
+                    any(al in e.get("_ev_slots", {}).get("ordered_entities", []) for al in aliases)
+                    or re.search(rf"\b{re.escape(c_ent)}\b", f"{e.get('title', '')} {e.get('snippet', '')}", re.IGNORECASE)
+                    for _, e in high_rel_ev
+                ):
+                    continue
+                comp_counts: Dict[str, Set[int]] = {}
+                for idx, e in strong_ent_ev:
+                    for ev_ent in e.get("_ev_slots", {}).get("ordered_entities", []):
+                        if ev_ent not in claim_ent_set and ev_ent not in aliases and len(ev_ent) >= 3:
+                            comp_counts.setdefault(ev_ent, set()).add(idx)
+                strong_comp = [(nm, idxs) for nm, idxs in comp_counts.items() if len(idxs) >= 2]
+                if strong_comp:
+                    strong_comp.sort(key=lambda x: len(x[1]), reverse=True)
+                    top_nm, top_idxs = strong_comp[0]
+                    findings.append((
+                        "Entity/location manipulation",
+                        f"Claim names '{c_ent.title()}', whereas multiple credible reports cite '{top_nm.title()}'.",
+                        top_idxs,
+                    ))
+                    break
 
     return findings
 
