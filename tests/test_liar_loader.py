@@ -65,8 +65,8 @@ def test_near_duplicate_detection():
     df = pd.DataFrame({
         "id": ["s1", "s2", "s3"],
         "text": [
-            "the president announced the new federal budget today",
-            "the president announced the new federal budget yesterday",
+            "the president announced the new federal annual budget proposal for national infrastructure today",
+            "the president announced the new federal annual budget proposal for national infrastructure yesterday",
             "completely unrelated story about football game scores",
         ],
     })

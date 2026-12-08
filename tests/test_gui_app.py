@@ -36,8 +36,8 @@ def test_overview_page(client):
     """Verifies that the overview dashboard renders successfully."""
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Executive Research Dashboard" in response.data
-    assert b"Shift Ladder Experiments" in response.data
+    assert b"Executive Research Observatory" in response.data
+    assert b"Shift Ladder" in response.data
 
 
 def test_audit_page(client):
@@ -69,7 +69,7 @@ def test_comparison_page(client):
     """Verifies that the comparison page renders."""
     response = client.get("/comparison")
     assert response.status_code == 200
-    assert b"Shift Ladder & Robustness Comparison" in response.data
+    assert b"Shift Ladder &amp; Robustness Comparison" in response.data
     assert b"Comprehensive Performance Comparison" in response.data
 
 
@@ -84,8 +84,8 @@ def test_reports_page(client):
     """Verifies that the reports and download center renders."""
     response = client.get("/reports")
     assert response.status_code == 200
-    assert b"Research Reports & Download Center" in response.data
-    assert b"Consolidated Research Evaluation Report" in response.data
+    assert b"Research Reports &amp; Download Center" in response.data
+    assert b"Consolidated Report (PDF)" in response.data
 
 
 def test_logs_page(client):
@@ -158,8 +158,8 @@ def test_test_article_page_renders(client):
     response = client.get("/test-article")
     assert response.status_code == 200
     assert b"Test a News Article" in response.data
-    assert b"Important Research Disclaimer" in response.data
-    assert b"Analyse News" in response.data
+    assert b"Hybrid Veracity &amp; Data-Manipulation Verification" in response.data
+    assert b"Analyse &amp; Fact-Check" in response.data
     assert b"R2: Event-Disjoint Model" in response.data
 
 
@@ -174,10 +174,10 @@ def test_prediction_pasted_article(client):
         data={"article_text": sample_text, "model_id": "r2"},
     )
     assert response.status_code == 200
-    assert b"PREDICTED:" in response.data
-    assert b"Model Confidence" in response.data
+    assert b"Final Verification Verdict" in response.data
+    assert b"Confidence:" in response.data
     assert b"R2: Event-Disjoint Model" in response.data
-    assert b"Inference Mechanism" in response.data
+    assert b"ML Inference Mechanism" in response.data
 
 
 def test_prediction_uploaded_txt_file(client):
@@ -189,7 +189,7 @@ def test_prediction_uploaded_txt_file(client):
     }
     response = client.post("/test-article", data=data, content_type="multipart/form-data")
     assert response.status_code == 200
-    assert b"PREDICTED:" in response.data
+    assert b"Final Verification Verdict" in response.data
     assert b"R0: Random-Split Baseline Model" in response.data
 
 
@@ -200,7 +200,7 @@ def test_prediction_empty_input(client):
         data={"article_text": "   ", "model_id": "r2"},
     )
     assert response.status_code == 200
-    assert b"The submitted article text is empty" in response.data
+    assert b"Empty article submission" in response.data
 
 
 def test_prediction_invalid_file_format(client):
@@ -219,7 +219,7 @@ def test_prediction_missing_model(client):
     from gui.predictor import predict_news_article
     res = predict_news_article("Valid sample news text for testing.", model_id="r99_nonexistent")
     assert res["success"] is False
-    assert "Unknown model ID" in res["error"]
+    assert "unknown model ID" in res["error"]
 
 
 def test_matching_vectorizer_and_classifier():
@@ -248,7 +248,7 @@ def test_api_predict_json(client):
     data = response.get_json()
     assert data["success"] is True
     assert "predicted_label" in data
-    assert data["predicted_label"] in ["REAL NEWS", "FAKE NEWS"]
+    assert data["predicted_label"] in ["REAL", "FAKE"]
     assert "confidence_pct" in data
     assert 0.0 <= data["confidence_pct"] <= 100.0
     assert "salient_tokens" in data

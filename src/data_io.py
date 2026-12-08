@@ -69,10 +69,10 @@ def resolve_raw_directory(raw_dir: Optional[Path] = None) -> Path:
     Raises:
         FileNotFoundError: If the directory or required TSV files are missing.
     """
-    candidates = []
     if raw_dir is not None:
-        candidates.append(Path(raw_dir))
-    candidates.extend([DEFAULT_RAW_DIR, FALLBACK_RAW_DIR])
+        candidates = [Path(raw_dir)]
+    else:
+        candidates = [DEFAULT_RAW_DIR, FALLBACK_RAW_DIR]
 
     for candidate in candidates:
         if candidate.exists():
@@ -81,8 +81,9 @@ def resolve_raw_directory(raw_dir: Optional[Path] = None) -> Path:
                 return candidate
 
     # If missing, provide clear instructions without fabricating data
-    primary_dir = DEFAULT_RAW_DIR
-    primary_dir.mkdir(parents=True, exist_ok=True)
+    primary_dir = Path(raw_dir) if raw_dir is not None else DEFAULT_RAW_DIR
+    if raw_dir is None:
+        primary_dir.mkdir(parents=True, exist_ok=True)
     error_message = (
         "\n" + "=" * 70 + "\n"
         "[ERROR] Raw LIAR dataset files were not found!\n"
