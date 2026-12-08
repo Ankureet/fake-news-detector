@@ -38,7 +38,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import MaxAbsScaler
@@ -230,7 +230,8 @@ def load_training_dataframe(cleaned_dir: Path = CLEANED_DIR) -> pd.DataFrame:
             if test_texts:
                 sub = sub[~sub["text_clean"].isin(test_texts)]
             sub["domain"] = "liar"
-            frames.append(sub[["text_clean", "y", "domain"]])
+            sub["event_group"] = [f"liar_{i}" for i in range(len(sub))]
+            frames.append(sub[["text_clean", "y", "domain", "event_group"]])
 
     pheme_path = cleaned_dir / "pheme_cleaned.csv"
     if pheme_path.exists():
@@ -242,7 +243,11 @@ def load_training_dataframe(cleaned_dir: Path = CLEANED_DIR) -> pd.DataFrame:
         if test_texts:
             pdf = pdf[~pdf["text_clean"].isin(test_texts)]
         pdf["domain"] = "pheme"
-        frames.append(pdf[["text_clean", "y", "domain"]])
+        if "event" in pdf.columns:
+            pdf["event_group"] = "pheme_" + pdf["event"].fillna("unknown").astype(str)
+        else:
+            pdf["event_group"] = [f"pheme_{i}" for i in range(len(pdf))]
+        frames.append(pdf[["text_clean", "y", "domain", "event_group"]])
 
     # 3. Optional live verified news records (synced from credible Tier 1-4 feeds)
     live_path = cleaned_dir / "live_verified_news.csv"
@@ -250,7 +255,14 @@ def load_training_dataframe(cleaned_dir: Path = CLEANED_DIR) -> pd.DataFrame:
         try:
             ldf = pd.read_csv(live_path)
             if not ldf.empty and "cleaned_statement" in ldf.columns and "label" in ldf.columns:
-                ldf["text_clean"] = ldf["cleaned_statement"].fillna("").astype(str).apply(clean_text_statement)
+                raw_live = ldf["cleaned_statement"].fillna("").astype(str)
+                raw_live = raw_live.str.replace(
+                    r"^(?:fact[- ]?check|debunk(?:ed)?|hoax alert|viral claim|fake news alert)\s*[:-]\s*",
+                    "",
+                    regex=True,
+                    case=False,
+                )
+                ldf["text_clean"] = raw_live.apply(clean_text_statement)
                 ldf["y"] = ldf["label"].astype(int)
                 ldf = ldf[ldf["text_clean"].str.len() >= 15]
                 if test_texts:
@@ -263,7 +275,8 @@ def load_training_dataframe(cleaned_dir: Path = CLEANED_DIR) -> pd.DataFrame:
                     live_real = live_real.iloc[-cap_real:]
                     live_sub = pd.concat([live_real, live_fake], ignore_index=True)
                     live_sub["domain"] = "live_verified"
-                    frames.append(live_sub[["text_clean", "y", "domain"]])
+                    live_sub["event_group"] = [f"live_{i}" for i in range(len(live_sub))]
+                    frames.append(live_sub[["text_clean", "y", "domain", "event_group"]])
         except Exception:
             pass
 
@@ -372,14 +385,51 @@ def train_and_validate_improved_model(
     fold at consistent probability cutoff 0.50, and saves the highest-F1 pipeline.
     """
     df = load_training_dataframe(cleaned_dir)
-    strat_key = df["domain"] + "_" + df["y"].astype(str)
+    pheme_mask = df["domain"] == "pheme"
+    pheme_df = df[pheme_mask].reset_index(drop=True)
+    other_df = df[~pheme_mask].reset_index(drop=True)
 
-    train_df, val_df = train_test_split(
-        df,
-        test_size=0.15,
-        stratify=strat_key,
-        random_state=DEFAULT_RANDOM_SEED,
-    )
+    train_parts: List[pd.DataFrame] = []
+    val_parts: List[pd.DataFrame] = []
+
+    if len(other_df) >= 10:
+        other_strat = other_df["domain"] + "_" + other_df["y"].astype(str)
+        o_tr, o_va = train_test_split(
+            other_df,
+            test_size=0.15,
+            stratify=other_strat,
+            random_state=DEFAULT_RANDOM_SEED,
+        )
+        train_parts.append(o_tr)
+        val_parts.append(o_va)
+
+    if len(pheme_df) >= 10 and pheme_df["event_group"].nunique() >= 5:
+        sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=DEFAULT_RANDOM_SEED)
+        tr_idx, va_idx = next(sgkf.split(pheme_df["text_clean"], pheme_df["y"], pheme_df["event_group"]))
+        if pheme_df.iloc[va_idx]["y"].nunique() >= 2 and pheme_df.iloc[tr_idx]["y"].nunique() >= 2:
+            train_parts.append(pheme_df.iloc[tr_idx])
+            val_parts.append(pheme_df.iloc[va_idx])
+        else:
+            p_tr, p_va = train_test_split(
+                pheme_df,
+                test_size=0.15,
+                stratify=pheme_df["y"],
+                random_state=DEFAULT_RANDOM_SEED,
+            )
+            train_parts.append(p_tr)
+            val_parts.append(p_va)
+    elif len(pheme_df) >= 10:
+        p_tr, p_va = train_test_split(
+            pheme_df,
+            test_size=0.15,
+            stratify=pheme_df["y"],
+            random_state=DEFAULT_RANDOM_SEED,
+        )
+        train_parts.append(p_tr)
+        val_parts.append(p_va)
+
+    train_df = pd.concat(train_parts, ignore_index=True)
+    val_df = pd.concat(val_parts, ignore_index=True)
 
     X_tr = train_df["text_clean"].values
     y_tr = train_df["y"].values

@@ -141,6 +141,15 @@ def fetch_latest_credible_headlines(max_per_feed: int = 12) -> Tuple[List[Dict[s
                         continue
                     if not _FACT_NEGATIVE_PATTERNS.search(cleaned):
                         continue
+                    # Strip fact-check meta-prefixes from ML cleaned text to reduce keyword shortcutting
+                    cleaned = re.sub(
+                        r"^(?:fact[- ]?check|debunk(?:ed)?|hoax alert|viral claim|fake news alert)\s*[:-]\s*",
+                        "",
+                        cleaned,
+                        flags=re.IGNORECASE,
+                    ).strip()
+                    if len(cleaned) < 20:
+                        continue
                     label = 1
                     orig_label = "live-factcheck-false"
                 else:

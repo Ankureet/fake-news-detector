@@ -238,10 +238,19 @@ def load_model_pipeline(model_id: str):
 def _extract_linear_coefs(clf_step) -> Optional[np.ndarray]:
     """
     Extracts signed linear weights (positive => Fake (1), negative => Real (0))
-    from LogisticRegression, CalibratedClassifierCV, or VotingClassifier.
+    from LogisticRegression, CalibratedClassifierCV, ComplementNB, or VotingClassifier
+    using normalized weighted blending across all linear/probabilistic estimators.
     """
     if hasattr(clf_step, "coef_"):
         return np.asarray(clf_step.coef_[0], dtype=float)
+    if hasattr(clf_step, "feature_log_prob_"):
+        # ComplementNB predicts using -feature_log_prob_, so class-1 minus class-0 log-odds is [0] - [1]
+        flp = np.asarray(clf_step.feature_log_prob_, dtype=float)
+        if flp.ndim == 2 and flp.shape[0] >= 2:
+            classes = list(getattr(clf_step, "classes_", [0, 1]))
+            idx0 = classes.index(0) if 0 in classes else 0
+            idx1 = classes.index(1) if 1 in classes else 1
+            return flp[idx0] - flp[idx1]
     if hasattr(clf_step, "calibrated_classifiers_"):
         coefs = []
         for cal in clf_step.calibrated_classifiers_:
@@ -251,12 +260,28 @@ def _extract_linear_coefs(clf_step) -> Optional[np.ndarray]:
         if coefs:
             return np.mean(coefs, axis=0)
     if hasattr(clf_step, "named_estimators_"):
-        if "lr" in clf_step.named_estimators_ and hasattr(clf_step.named_estimators_["lr"], "coef_"):
-            return np.asarray(clf_step.named_estimators_["lr"].coef_[0], dtype=float)
-        for est in clf_step.named_estimators_.values():
+        weights = getattr(clf_step, "weights", None)
+        est_items = list(clf_step.named_estimators_.items())
+        blended: Optional[np.ndarray] = None
+        total_w = 0.0
+        for idx, (_name, est) in enumerate(est_items):
             sub = _extract_linear_coefs(est)
-            if sub is not None:
-                return sub
+            if sub is None:
+                continue
+            w = float(weights[idx]) if weights is not None and idx < len(weights) else 1.0
+            norm = float(np.linalg.norm(sub))
+            scaled = (sub / norm) if norm > 1e-12 else sub
+            if blended is None:
+                blended = w * scaled
+                total_w += w
+            elif sub.shape == blended.shape:
+                blended = blended + (w * scaled)
+                total_w += w
+        if blended is not None and total_w > 0.0:
+            # Preserve LR-compatible magnitude while blending direction across LR+SVC+NB
+            lr_est = clf_step.named_estimators_.get("lr")
+            lr_norm = float(np.linalg.norm(lr_est.coef_[0])) if lr_est is not None and hasattr(lr_est, "coef_") else 1.0
+            return (blended / total_w) * max(1.0, lr_norm)
     return None
 
 

@@ -1140,11 +1140,17 @@ def _fetch_google_news_edition(
 
             tier, tier_label, domain = classify_source_domain(source_home or link)
             if tier is None or tier > 5:
-                low_pub = source_name.lower()
+                pub_candidates = [source_name.lower()] if source_name else []
+                title_pub_m = re.search(r"\s+-\s+([^-]{2,50})$", title)
+                if title_pub_m:
+                    pub_candidates.append(title_pub_m.group(1).strip().lower())
                 matched_pub = None
-                for pub_kw, pub_tier, pub_dom in _PUBLISHER_NAME_MAP:
-                    if pub_kw in low_pub:
-                        matched_pub = (pub_tier, TIER_DEFINITIONS[pub_tier]["label"], pub_dom)
+                for low_pub in pub_candidates:
+                    for pub_kw, pub_tier, pub_dom in _PUBLISHER_NAME_MAP:
+                        if pub_kw in low_pub:
+                            matched_pub = (pub_tier, TIER_DEFINITIONS[pub_tier]["label"], pub_dom)
+                            break
+                    if matched_pub:
                         break
                 if matched_pub:
                     tier, tier_label, domain = matched_pub
@@ -2029,10 +2035,18 @@ def verify_article_facts(
     verified_claims: List[Dict[str, Any]] = []
     all_scored_items: List[Dict[str, Any]] = []
 
+    per_claim_budget = max(4.5, MAX_EXTERNAL_BUDGET_SECONDS / max(1, len(claims)))
+    hard_budget_cap = MAX_EXTERNAL_BUDGET_SECONDS + 2.5
+
     for claim in claims:
+        claim_started_mono = time.monotonic()
         query = claim["search_query"]
         c_slots = _extract_factual_slots(claim["claim_text"])
         raw_evidence: List[Dict[str, Any]] = []
+
+        def _within_claim_budget() -> bool:
+            now_m = time.monotonic()
+            return (now_m - claim_started_mono) < per_claim_budget and (now_m - verify_started_mono) < hard_budget_cap
 
         if factcheck_key:
             total_attempts += 1
@@ -2080,7 +2094,7 @@ def verify_article_facts(
         )
         anchor_q = _build_anchor_query(claim["claim_text"], claim, max_terms=5)
         if (
-            (time.monotonic() - verify_started_mono) < MAX_EXTERNAL_BUDGET_SECONDS
+            _within_claim_budget()
             and anchor_q
             and anchor_q.lower() != query.lower()
             and (len(raw_evidence) < 3 or has_manipulable_slots)
@@ -2093,7 +2107,7 @@ def verify_article_facts(
                 raw_evidence.extend(rss_anc)
 
         if (
-            (time.monotonic() - verify_started_mono) < MAX_EXTERNAL_BUDGET_SECONDS
+            _within_claim_budget()
             and c_slots["place_org_slots"]
             and len(raw_evidence) < 3
         ):
@@ -2106,7 +2120,7 @@ def verify_article_facts(
                     providers_ok.add("Google News RSS & Direct Tier 2-3 Feeds")
                     raw_evidence.extend(rss_pf)
 
-        if (time.monotonic() - verify_started_mono) < MAX_EXTERNAL_BUDGET_SECONDS and len(raw_evidence) < 2:
+        if _within_claim_budget() and len(raw_evidence) < 2:
             short_q = _build_search_query(claim["claim_text"], claim, max_terms=4)
             if short_q and short_q.lower() not in (query.lower(), (anchor_q or "").lower()):
                 total_attempts += 1
@@ -2116,7 +2130,7 @@ def verify_article_facts(
                     raw_evidence.extend(rss_items2)
 
         if (
-            (time.monotonic() - verify_started_mono) < MAX_EXTERNAL_BUDGET_SECONDS
+            _within_claim_budget()
             and (
                 claim.get("statistics")
                 or re.search(
@@ -2136,7 +2150,7 @@ def verify_article_facts(
                 provider_errors.append(f"CrossRef API: {cr_err}")
 
         if (
-            (time.monotonic() - verify_started_mono) < MAX_EXTERNAL_BUDGET_SECONDS
+            _within_claim_budget()
             and (not raw_evidence or (c_slots["years"] or c_slots["month_days"] or c_slots["quantities"]))
         ):
             wiki_q = anchor_q or query
