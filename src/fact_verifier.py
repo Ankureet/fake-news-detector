@@ -19,6 +19,7 @@ Supported external backends (standard library HTTPS, zero extra pip installs):
 6. Zero-key Wikipedia API (supplementary entity/date context only)
 """
 
+import difflib
 import html
 import json
 import os
@@ -176,6 +177,25 @@ _NEWS_REFUTATION_PATTERNS = re.compile(
     r"no evidence|zero evidence|no proof|did not happen|never happened|"
     r"contrary to claims|officials? den(?:y|ied)|govt clarifies|pib fact check|"
     r"fact[- ]check:\s*(?:false|fake|no)|refuted|rumou?r(?:s)? dismissed)\b",
+    re.IGNORECASE,
+)
+
+# Explicit debunk/hoax labels vs. straight reporting of denials/clarifications
+_EXPLICIT_DEBUNK_RE = re.compile(
+    r"\b(?:debunked|fabricated claim|false claim|fake news|viral hoax|hoax|myth|scam|"
+    r"fact[- ]check:\s*(?:false|fake|pants on fire|no)|pants on fire|refuted)\b",
+    re.IGNORECASE,
+)
+_DENIAL_REPORT_RE = re.compile(
+    r"\b(?:no evidence|zero evidence|no proof|did not happen|never happened|"
+    r"not true|contrary to claims|officials? den(?:y|ied)|govt clarifies|"
+    r"rumou?r(?:s)? dismissed)\b",
+    re.IGNORECASE,
+)
+_CAUTION_OR_WARNING_RE = re.compile(
+    r"\b(?:warn(?:s|ed|ing)?|caution(?:s|ed)?|alarm(?:s|ed)?|alleg(?:e|ed|es|ing)|"
+    r"unproven|unverified|without evidence|rumou?r(?:s)?|speculat(?:e|ion|ive)|"
+    r"safely pass(?:es|ed)?|miss(?:es|ed)?\s+earth|no risk|no threat)\b",
     re.IGNORECASE,
 )
 
@@ -1257,6 +1277,7 @@ def _score_evidence_relevance_and_stance(
         relevance = round(relevance * 0.4, 3)
 
     ev_slots = _extract_factual_slots(ev_text)
+    c_slots = _extract_factual_slots(claim_text)
     pub_date = (ev.get("published_date") or "").strip()
     pub_year: Optional[int] = None
     pub_md: Optional[Tuple[int, int]] = None
@@ -1290,11 +1311,26 @@ def _score_evidence_relevance_and_stance(
 
     if stance == "NEUTRAL":
         ev_tier = ev.get("tier", 6)
-        is_contradiction = (
-            bool(_FACT_NEGATIVE_PATTERNS.search(ev_text))
-            if ev_tier == 4
-            else bool(_NEWS_REFUTATION_PATTERNS.search(ev_text))
-        )
+        claim_has_explicit_debunk = bool(_EXPLICIT_DEBUNK_RE.search(claim_text))
+        claim_has_denial = bool(_DENIAL_REPORT_RE.search(claim_text) or _NEGATION_CUE_RE.search(claim_text))
+
+        ev_has_explicit_debunk = bool(_EXPLICIT_DEBUNK_RE.search(ev_text))
+        ev_has_denial = bool(_DENIAL_REPORT_RE.search(ev_text))
+        ev_has_fact_neg = bool(_FACT_NEGATIVE_PATTERNS.search(ev_text))
+
+        if ev_tier == 4:
+            is_contradiction = (
+                relevance >= 0.36
+                and ev_has_fact_neg
+                and not (not ev_has_explicit_debunk and ev_has_denial and claim_has_denial)
+                and not (ev_has_explicit_debunk and claim_has_explicit_debunk)
+            )
+        else:
+            is_contradiction = (
+                (ev_has_explicit_debunk and not claim_has_explicit_debunk)
+                or (ev_has_denial and not claim_has_denial)
+            )
+
         if is_contradiction:
             stance = "CONTRADICTS"
             reason = "Source explicitly reports falsehood, hoax, debunking, or no supporting evidence."
@@ -1310,6 +1346,25 @@ def _score_evidence_relevance_and_stance(
             ev_pct_currency = {
                 m.lower() for m in re.findall(r"(?:\$\s?\d+(?:[.,]\d+)?|\b\d+(?:[.,]\d+)?\s?(?:percent|%))", ev_text, re.IGNORECASE)
             }
+
+            # Check slot/polarity compatibility before any SUPPORTS assignment
+            antonym_conflict = any(
+                grp in ev_slots.get("antonyms", {})
+                and ev_slots["antonyms"][grp][0] != c_pol
+                for grp, (c_pol, _) in c_slots.get("antonyms", {}).items()
+            )
+            negation_conflict = (
+                (c_slots["has_negation"] != ev_slots["has_negation"] and relevance >= 0.40)
+                or (c_slots["has_no_longer"] != ev_slots["has_no_longer"] and (c_slots["has_no_longer"] or ev_slots["has_no_longer"]))
+            )
+            year_conflict = bool(
+                c_slots["years"] and ev_slots["years"] and c_slots["years"].isdisjoint(ev_slots["years"])
+            )
+            caution_conflict = bool(
+                _CAUTION_OR_WARNING_RE.search(ev_text) and not _CAUTION_OR_WARNING_RE.search(claim_text)
+            )
+            slots_compatible = not (antonym_conflict or negation_conflict or year_conflict or caution_conflict)
+
             if claim_implies_current and ((pub_year is not None and pub_year <= current_year - 1) or (pub_age_days is not None and pub_age_days > 45)):
                 stance = "PARTIAL_OR_OUTDATED"
                 reason = (
@@ -1319,9 +1374,31 @@ def _score_evidence_relevance_and_stance(
             elif claim_pct_currency and ev_pct_currency and claim_pct_currency.isdisjoint(ev_pct_currency):
                 stance = "PARTIAL_OR_OUTDATED"
                 reason = "Core topic matches credible reporting, though cited figures/percentages differ."
-            elif _FACT_POSITIVE_PATTERNS.search(ev_text) or (ev_tier in (1, 2, 3) and relevance >= 0.44 and len(shared_tokens) >= 4):
-                stance = "SUPPORTS"
-                reason = f"Credible {ev.get('tier_label', 'source')} reports matching facts and entities."
+            elif slots_compatible:
+                ev_stems = {w[:5] for w in ev_tokens if len(w) >= 4}
+                claim_event_verbs = [v.lower() for v in claim.get("event_verbs", [])]
+                verb_aligned = (
+                    not claim_event_verbs
+                    or any(v[:5] in ev_stems for v in claim_event_verbs)
+                )
+                ent_aligned = (not entity_words) or bool(shared_entities)
+                containment = len(shared_tokens) / max(1, min(len(claim_tokens), 12))
+                seq_sim = difflib.SequenceMatcher(None, claim_text.lower(), (ev.get("title") or ev_text).lower()).ratio()
+
+                explicit_pos = bool(_FACT_POSITIVE_PATTERNS.search(ev_text)) and relevance >= 0.42 and ent_aligned
+                strong_reporting_match = (
+                    ev_tier in (1, 2, 3)
+                    and relevance >= 0.48
+                    and ent_aligned
+                    and len(shared_tokens) >= 4
+                    and (
+                        (containment >= 0.50 and (verb_aligned or seq_sim >= 0.46))
+                        or len(shared_tokens) >= 6
+                    )
+                )
+                if explicit_pos or strong_reporting_match:
+                    stance = "SUPPORTS"
+                    reason = f"Credible {ev.get('tier_label', 'source')} reports matching facts and entities."
 
     return {
         **ev,
@@ -1624,15 +1701,31 @@ def _judge_claim_from_evidence(
                 primary_ev.append(deduped[i])
 
     sup_domains = {e["source_domain"] for e in primary_ev if e["stance"] == "SUPPORTS"}
-    con_domains = {e["source_domain"] for e in primary_ev if e["stance"] == "CONTRADICTS"}
+    con_items = [
+        e for e in primary_ev
+        if e["stance"] == "CONTRADICTS"
+        and (
+            e.get("relevance", 0.0) >= 0.38
+            or (bool(e.get("explicit_rating")) and e.get("relevance", 0.0) >= 0.35)
+        )
+    ]
+    con_domains = {e["source_domain"] for e in con_items}
     mix_domains = {e["source_domain"] for e in primary_ev if e["stance"] == "PARTIAL_OR_OUTDATED"}
-    tier4_contradicts = any(e["tier"] == 4 and e["stance"] == "CONTRADICTS" for e in primary_ev)
+    tier4_contradicts = any(e["tier"] == 4 for e in con_items)
+    single_strong_contradict = (
+        len(con_domains) == 1
+        and any(
+            e.get("relevance", 0.0) >= 0.52
+            or bool(_EXPLICIT_DEBUNK_RE.search(f"{e.get('title', '')} {e.get('snippet', '')}"))
+            for e in con_items
+        )
+    )
 
     if manipulations:
         status = "MANIPULATED"
         detail_msgs = " ".join(msg for _, msg, _ in manipulations[:2])
         explanation = f"Manipulation detected against credible reporting — {detail_msgs}"
-    elif (len(con_domains) >= 2 or tier4_contradicts or (len(con_domains) == 1 and len(sup_domains) == 0)) and len(sup_domains) == 0:
+    elif (len(con_domains) >= 2 or tier4_contradicts or single_strong_contradict) and len(sup_domains) == 0:
         status = "FALSE"
         explanation = (
             f"Contradicted by {len(con_domains)} independent credible source(s) "
@@ -2016,7 +2109,35 @@ def verify_article_facts(
 
     has_diff_manip = orig_comp["comparison_status"] == "MANIPULATED"
     has_claim_manip = n_manip > 0 or any(c.get("is_manipulation") for c in verified_claims)
-    manipulation_detected = has_diff_manip or has_claim_manip or (n_partial > 0)
+    manipulation_detected = has_diff_manip or has_claim_manip
+
+    strong_false_claims = [
+        vc for vc in verified_claims
+        if vc.get("status") == "FALSE"
+        and (
+            vc.get("contradicting_sources_count", 0) >= 2
+            or any(e.get("tier") == 4 and e.get("stance") == "CONTRADICTS" for e in vc.get("evidence_items", []))
+            or bool(_check_internal_timeline_consistency(vc.get("claim_text", "")))
+        )
+    ]
+
+    uncorroborated_factual_claims = [
+        vc for vc in verified_claims
+        if vc.get("status") == "UNVERIFIED"
+        and vc.get("supporting_sources_count", 0) == 0
+        and (vc.get("statistics") or vc.get("dates") or (vc.get("entities") and vc.get("event_verbs")))
+    ]
+    majority_claims_verified = (
+        n_verified == len(claims)
+        or (n_verified >= 2 and n_verified > (len(claims) / 2.0))
+        or (n_verified >= 1 and not uncorroborated_factual_claims)
+    )
+    orig_word_count = len((orig_comp.get("original_text") or "").split())
+    sub_word_count = max(1, len((article_text or "").split()))
+    substantive_intact_match = (
+        orig_comp.get("comparison_status") == "INTACT_MATCH"
+        and (orig_word_count >= sub_word_count * 0.55 or len(claims) <= 1)
+    )
 
     if has_diff_manip or has_claim_manip:
         overall_status = "MANIPULATED"
@@ -2032,20 +2153,20 @@ def verify_article_facts(
         overall_status = "FALSE"
         source_verification_status = "TIMELINE / CALENDAR IMPOSSIBILITY"
         evidence_assessment = "Timeline/date impossibility detected within article text: " + " ".join(internal_issues)
-    elif n_false > 0:
+    elif n_false > 0 and (n_verified == 0 or bool(strong_false_claims)):
         overall_status = "FALSE"
         source_verification_status = "CONTRADICTED BY CREDIBLE SOURCES"
         evidence_assessment = (
             f"External credible sources directly refuted {n_false} of {len(claims)} extracted claim(s)."
         )
-    elif n_partial > 0:
+    elif n_partial > 0 or n_false > 0:
         overall_status = "PARTIALLY TRUE"
-        source_verification_status = "PARTIAL / OUTDATED CONTEXT DETECTED"
+        source_verification_status = "PARTIAL / MIXED CONTEXT DETECTED"
         evidence_assessment = (
-            f"Retrieved sources show partial truth, altered figures, or outdated timeline framing "
-            f"({n_verified} verified, {n_partial} partial/outdated)."
+            f"Retrieved sources show mixed evidence, partial truth, or outdated timeline framing "
+            f"({n_verified} verified, {n_false} refuted, {n_partial} partial/outdated)."
         )
-    elif n_verified > 0 or orig_comp["comparison_status"] == "INTACT_MATCH":
+    elif (n_verified > 0 and majority_claims_verified) or substantive_intact_match:
         overall_status = "VERIFIED"
         source_verification_status = "VERIFIED BY CREDIBLE SOURCES"
         if orig_comp["comparison_status"] == "INTACT_MATCH" and n_verified == 0:
@@ -2055,6 +2176,13 @@ def verify_article_facts(
                 f"Multiple independent credible sources corroborated {n_verified} of {len(claims)} extracted claim(s) "
                 "with zero substantive factual alterations."
             )
+    elif n_verified > 0:
+        overall_status = "UNVERIFIED"
+        source_verification_status = "PARTIAL CORROBORATION ONLY — REMAINING CLAIMS UNVERIFIED"
+        evidence_assessment = (
+            f"Only {n_verified} of {len(claims)} extracted claim(s) could be corroborated; "
+            "other factual claims lack credible source verification."
+        )
     else:
         overall_status = "UNVERIFIED"
         source_verification_status = "INSUFFICIENT CREDIBLE EVIDENCE"
@@ -2119,7 +2247,8 @@ def combine_ml_and_fact_verification(
     disagreement_note = None
 
     # Decision across the 4 outcomes: TRUE | FAKE | MANIPULATED | UNVERIFIED
-    if fv_status == "MANIPULATED" or (fv_status == "PARTIALLY TRUE" and (ext_ok or orig_comp.get("original_found"))):
+    has_explicit_manip = bool(fv_result.get("manipulation_detected", False))
+    if fv_status == "MANIPULATED" or (has_explicit_manip and orig_comp.get("comparison_status") == "MANIPULATED"):
         final_verdict = "MANIPULATED"
         final_short = "MANIPULATED"
         final_class = 2
@@ -2213,13 +2342,40 @@ def combine_ml_and_fact_verification(
             overall_assessment = "TRUE (Verified by Independent Credible Sources)"
         else:
             overall_assessment = "TRUE (Confirmed by ML, External Sources & Manipulation Checks)"
+    elif fv_status == "PARTIALLY TRUE":
+        manipulation_label = "NO SUBSTANTIVE TAMPERING PROVEN (PARTIAL / MIXED CONTEXT)"
+        if ml_pred_short == "FAKE" and ml_fake_pct >= 88.0 and max_sup == 0 and not is_ml_uncertain:
+            final_verdict = "FAKE"
+            final_short = "FAKE"
+            final_class = 1
+            overall_badge = "badge-danger"
+            final_confidence_pct = round(ml_fake_pct, 1)
+            verdict_basis = "High-Confidence ML Deception & Uncorroborated Mixed Evidence"
+            confidence_explanation = (
+                f"ML FAKE probability is {ml_fake_pct:.1f}% with mixed/outdated external context and zero full corroboration."
+            )
+            overall_assessment = "FAKE (High-Confidence ML Deception Detection with Mixed Context)"
+        else:
+            final_verdict = "UNVERIFIED"
+            final_short = "UNVERIFIED"
+            final_class = 3
+            overall_badge = "badge-blue"
+            final_confidence_pct = round(min(ml_conf, 60.0), 1)
+            verdict_basis = "Partial / Mixed / Outdated Context (Not Proven Manipulated or Fully Verified)"
+            confidence_explanation = (
+                f"Confidence capped at {final_confidence_pct:.1f}% because credible sources showed mixed, missing-context, "
+                "or outdated framing without proving deliberate text manipulation."
+            )
+            overall_assessment = (
+                "UNVERIFIED (Partial or Outdated Context Detected — Not Proven Manipulated; Verify Full Details)"
+            )
     else:
         # UNVERIFIED or UNAVAILABLE: NEVER blindly treat unverified text as TRUE or pretend manipulation!
         manipulation_label = (
             orig_comp.get("comparison_status", "NO_ORIGINAL_FOUND").replace("_", " ")
         )
         sensational_cues = int(ml_result.get("sensational_cues", 0))
-        if ml_pred_short == "FAKE" and (ml_fake_pct >= 78.0 or (ml_fake_pct >= 62.0 and sensational_cues >= 1)) and not is_ml_uncertain:
+        if ml_pred_short == "FAKE" and (ml_fake_pct >= 88.0 or (ml_fake_pct >= 75.0 and sensational_cues >= 2)) and not is_ml_uncertain:
             final_verdict = "FAKE"
             final_short = "FAKE"
             final_class = 1
@@ -2227,7 +2383,7 @@ def combine_ml_and_fact_verification(
             final_confidence_pct = round(ml_fake_pct, 1)
             verdict_basis = "ML Deception Analysis (Zero Corroborating Credible Sources)"
             confidence_explanation = (
-                f"ML FAKE probability is {ml_fake_pct:.1f}% with sensational/deceptive linguistic cues and no credible source corroboration."
+                f"ML FAKE probability is {ml_fake_pct:.1f}% with strong sensational/deceptive linguistic cues and no credible source corroboration."
             )
             overall_assessment = "FAKE (High-Confidence ML Deception Detection; Uncorroborated Externally)"
         else:
