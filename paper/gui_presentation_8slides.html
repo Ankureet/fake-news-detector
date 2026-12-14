@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftObservatory GUI Presentation (8 Slides) - Ankureet Cheema</title>
+  <style>
+    @page {
+      size: 338.67mm 190.5mm;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #0f172a;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #020617;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .toolbar .left { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: #0f766e;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn-teal { background: #0f766e; }
+    .btn-blue { background: #1e3a8a; }
+    .btn-slate { background: #334155; }
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 0 40px 0;
+    }
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: #f8fafc;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide-top-bar { height: 10px; background: #0f766e; width: 100%; flex-shrink: 0; }
+    .slide-body { padding: 26px 44px 20px 44px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .tag {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      align-self: flex-start;
+    }
+    .slide h1 {
+      font-size: 28px;
+      margin: 0 0 18px 0;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; flex: 1; }
+    .grid-asymmetric { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-screenshot { display: grid; grid-template-columns: 2.15fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 12px 0;
+      color: #0f766e;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+    .card li { margin-bottom: 8px; }
+    .slide-footer {
+      border-top: 1px solid #cbd5e1;
+      padding: 10px 44px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #475569;
+      background: #f8fafc;
+    }
+    /* Title slide dark theme */
+    .slide-hero { background: #0f172a; color: #ffffff; }
+    .slide-hero .hero-inner { padding: 54px 64px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .hero-pill {
+      display: inline-block;
+      background: #134e4a;
+      border: 1px solid #0d9488;
+      color: #5eead4;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      align-self: flex-start;
+    }
+    .slide-hero h1 { color: #ffffff; font-size: 40px; line-height: 1.2; margin: 0 0 14px 0; max-width: 960px; }
+    .slide-hero p.sub { color: #cbd5e1; font-size: 20px; margin: 0 0 36px 0; }
+    .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 34px; }
+    .hero-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px 20px; }
+    .hero-card h3 { margin: 0 0 6px 0; font-size: 17px; color: #5eead4; }
+    .hero-card p { margin: 0; font-size: 13.5px; color: #e2e8f0; line-height: 1.45; }
+    .img-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 90%; color: #0f172a; }
+    @media print {
+      html, body { background: #fff; }
+      .toolbar { display: none !important; }
+      .deck { padding: 0; gap: 0; display: block; }
+      .slide { box-shadow: none; border-radius: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="left">
+      <span class="badge">8 SLIDES &bull; 16:9 GUI DECK</span>
+      <span>ShiftObservatory &amp; Forensic Article Veracity Console</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn btn-slate" onclick="scrollSlide(-1)">&larr; Prev</button>
+      <button class="btn btn-slate" onclick="scrollSlide(1)">Next &rarr;</button>
+      <button class="btn btn-blue" onclick="downloadPptx()">Download PowerPoint (.pptx)</button>
+      <button class="btn btn-teal" onclick="window.print()">Save / Print 8 Slides (PDF)</button>
+    </div>
+  </div>
+
+  <div class="deck">
+    <!-- SLIDE 1 -->
+    <section class="slide slide-hero" data-slide="1">
+      <div class="slide-top-bar" style="height:12px; background:#0d9488;"></div>
+      <div class="hero-inner">
+        <span class="hero-pill">SHIFTOBSERVATORY &bull; GUI ARCHITECTURE SHOWCASE</span>
+        <h1>Fake News Robustness Framework &amp; Forensic Article Veracity Console</h1>
+        <p class="sub">Distribution Shift Testing (R0–R3) + Live 4-Class Verification UI (<code>/test-article</code>)</p>
+        <div class="hero-cards">
+          <div class="hero-card">
+            <h3>11 Flask Web Views</h3>
+            <p>Overview, Dataset Audit, R0–R3 Shift Runs, Comparison, Visualisations, Reports &amp; Execution Logs</p>
+          </div>
+          <div class="hero-card">
+            <h3>Combined Robust v3</h3>
+            <p>0.7027 Val Macro-F1 voting model with Top-8 influential word and linguistic feature weights</p>
+          </div>
+          <div class="hero-card">
+            <h3>Strict 4-Class Output</h3>
+            <p>TRUE, FALSE, MANIPULATED, or UNVERIFIED backed by Tier 1–5 live news lookup &amp; source diffing</p>
+          </div>
+        </div>
+        <div style="font-size:15px; font-weight:700; color:#f8fafc;">Ankureet Cheema &bull; School of Computer Science &amp; Engineering, Lovely Professional University</div>
+        <div style="font-size:13px; color:#94a3b8; margin-top:4px;">Web GUI: <code>http://127.0.0.1:5000</code> &bull; Live Veracity Console: <code>http://127.0.0.1:5000/test-article</code></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">GUI NAVIGATION (BASE.HTML)</span>
+        <h1>ShiftObservatory GUI Architecture &amp; Sidebar Views</h1>
+        <div class="grid-3">
+          <div class="card">
+            <h2>01–03 &bull; Workspace</h2>
+            <ul>
+              <li><strong>01 Overview (<code>/</code>):</strong> Live status cards loaded directly from saved metrics JSON files.</li>
+              <li><strong>02 Dataset Audit (<code>/audit</code>):</strong> Duplicate leak count, speaker skew (HHI, Gini, &chi;<sup>2</sup>) &amp; PMI words.</li>
+              <li><strong>03 Test a News Article (<code>/test-article</code>):</strong> Updated Forensic Console with 4-class verdict engine.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">R0–R3 &bull; Shift Ladder</h2>
+            <ul>
+              <li><strong>R0 Random Split:</strong> DSU duplicate groups split 70/10/20 across 12,836 LIAR claims.</li>
+              <li><strong>R1 Source-Disjoint:</strong> Zero shared speakers across train, validation, and test sets.</li>
+              <li><strong>R2 Event-Disjoint:</strong> Tests brand-new breaking news events on PHEME (1,705 tweets).</li>
+              <li><strong>R3 Temporal Forward:</strong> Strict past-to-future split keeping future tweets unseen.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#6d28d9;">04–07 &bull; Analysis &amp; Exports</h2>
+            <ul>
+              <li><strong>04 Shift Comparison (<code>/comparison</code>):</strong> Side-by-side accuracy, Macro-F1 &amp; FPR drops.</li>
+              <li><strong>05 Visualisations (<code>/visualisations</code>):</strong> Gallery of generated matplotlib figures.</li>
+              <li><strong>06 Reports Center (<code>/reports</code>):</strong> 6-page PDF paper, consolidated PDF, CSV, JSON &amp; PPTX exports.</li>
+              <li><strong>07 Execution Logs (<code>/logs</code>):</strong> Live run history with lock-guarded background runs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 2 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-slide="3">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">DATA QUALITY &amp; BIAS (/AUDIT)</span>
+        <h1>Dataset Audit View: Uncovering Leakage &amp; Shortcuts</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>LIAR Political Claims (12,836 Rows)</h2>
+            <ul>
+              <li><strong>9 Leaked Duplicates:</strong> Official LIAR splits shared 9 exact statements across train and valid/test files (plus 17 in-train duplicates).</li>
+              <li><strong>DSU Clustering:</strong> 11 near-matching pairs (Jaccard &ge; 0.80) and exact copies merged into <strong>12,808</strong> leak-free clusters before R0 splitting.</li>
+              <li><strong>Speaker Bias Alert:</strong> Top 3 politicians (Obama, Trump, Clinton) make up ~10% of training data; 97 active speakers show &chi;<sup>2</sup> = 649.73, <em>V</em> = 0.3724.</li>
+              <li><strong>Word Skew:</strong> Topics stay balanced (JSD = 0.0125), while Fake PMI spikes on terms like <code>ken</code> (1.098) and <code>radical</code> (0.985).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">PHEME Crisis Timeline (1,705 Tweets)</h2>
+            <ul>
+              <li><strong>229.85 UTC Days:</strong> Covers 9 real incidents (Aug 2014 – Mar 2015), clustered into <strong>1,641</strong> duplicate groups.</li>
+              <li><strong>One-Sided Incidents:</strong> 4 of 9 events hold 100% single-class tweets (<code>ebola-essien</code> 14/14 Fake, <code>prince-toronto</code> 222/222 Fake, <code>putinmissing</code> 9/9 Fake, <code>gurlitt</code> 59/59 Real).</li>
+              <li><strong>Shared Cleaner (<code>clean_text_statement</code>):</strong> Unicode NFKC cleanup, expands <code>didn't</code> &rarr; <code>did not</code>, masks <code>[URL]</code> and <code>[USER]</code>.</li>
+              <li><strong>Why GUI Shows This:</strong> Prevents trusting dirty splits before running any model.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 3 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">R0–R3 RESULTS (/COMPARISON)</span>
+        <h1>Shift Comparison View: Why Standalone ML Breaks on New Events</h1>
+        <div class="grid-asymmetric">
+          <div class="card">
+            <h2>Held-Out Test Scores Across Split Rules (seed = 42)</h2>
+            <ul>
+              <li><strong>R0 Random (LIAR, C=0.01):</strong> Macro-F1 = <code>0.6167</code> | Acc = <code>0.6188</code> | FPR = <code>0.3865</code></li>
+              <li><strong style="color:#047857;">R1 Source-Disjoint (LIAR, C=1.0):</strong> Macro-F1 = <code>0.6124</code> (&minus;0.70% rel. drop; FPR drops to <code>0.3341</code>)</li>
+              <li><strong>R0 Random (PHEME, C=10.0):</strong> Macro-F1 = <code>0.8749</code> | Acc = <code>0.8856</code> | FPR = <code>0.0980</code></li>
+              <li><strong style="color:#b91c1c;">R2 Event-Disjoint (PHEME, C=10.0):</strong> Macro-F1 = <code>0.5051</code> (&minus;42.27% rel. drop; Fake Recall = <code>0.2258</code>)</li>
+              <li><strong style="color:#b91c1c;">R3 Temporal (PHEME, C=100.0):</strong> Macro-F1 = <code>0.4219</code> (&minus;51.78% rel. drop; Fake Recall = <code>0.1097</code>)</li>
+            </ul>
+          </div>
+          <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+            <h2 style="color:#1e3a8a; border-color:#bfdbfe;">Key Lesson for GUI</h2>
+            <ul>
+              <li>Random splits inflate PHEME scores (<code>0.8749</code>) when tweets about the same breaking crisis leak across folds.</li>
+              <li>In R3 chronological testing, Real recall holds at <code>0.8763</code> while Fake recall collapses to <code>0.1097</code> (<strong>138/155</strong> future fake tweets missed).</li>
+              <li><strong>Combined Robust v3</strong> reaches <code>0.7027</code> Val Macro-F1 across datasets, so we pair ML with live credible-source lookup inside <code>/test-article</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 4 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-slide="5">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">CONSOLE CONTROLS (/TEST-ARTICLE)</span>
+        <h1>Updated Forensic Article Veracity Console Layout</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Left Panel &bull; Submission &amp; Reference Controls</h2>
+            <ul>
+              <li><strong>Model Picker:</strong> Defaults to <em>Combined Robust Veracity Model v3</em> alongside R0–R3 models and <code>Compare All 4 (R0-R3)</code>.</li>
+              <li><strong>Live Cleaner &amp; Text Area:</strong> Displays character/word count while running <code>clean_text_statement</code> automatically.</li>
+              <li><strong>Sample Loaders &amp; File Upload:</strong> Instant LIAR/PHEME test presets plus <code>.txt</code> article file upload.</li>
+              <li><strong>Original Genuine Article Box:</strong> Optional side-by-side reference input (or automatic lookup against live trusted news).</li>
+              <li><strong>External Verification Toggle:</strong> Queries Tier 1–5 domains (Gov, WHO/UN, Reuters/BBC/AP/PTI, Snopes/AltNews, Wikipedia).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">Right Panel &bull; Strict 4-Class Output</h2>
+            <ul>
+              <li><strong style="color:#047857;">TRUE:</strong> Trusted publishers confirm core claims (even when reworded or paraphrased cleanly).</li>
+              <li><strong style="color:#b91c1c;">FALSE:</strong> Reliable evidence or fact-checkers prove the central claim wrong.</li>
+              <li><strong style="color:#b45309;">MANIPULATED:</strong> Real original source found with changed numbers, dates, quotes, or polarity.</li>
+              <li><strong style="color:#475569;">UNVERIFIED:</strong> Insufficient evidence available (never guessed from ML probability alone).</li>
+              <li><strong>Explainability Cards:</strong> Displays Confidence %, Original Source alignment %, Specific Diffs, ML lean &amp; Top-8 feature weights.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 5 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">LIVE GUI SCREENSHOT 1 &bull; TRUE</span>
+        <h1>Genuine News Verified as TRUE (Overriding ML False Doubt)</h1>
+        <div class="grid-screenshot">
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527232_f5b24d3b.jpg" alt="GUI Screenshot 1 - TRUE Verdict" />
+          </div>
+          <div class="card" style="background:#ecfdf5; border-color:#a7f3d0;">
+            <h2 style="color:#047857; border-color:#a7f3d0;">What the UI Shows</h2>
+            <ul>
+              <li><strong>Input Claim:</strong> Genuine diplomatic statement on India's MEA and bilateral trade talks.</li>
+              <li><strong>ML Lean:</strong> Combined Robust v3 leaned <span style="color:#b91c1c;font-weight:700;">FAKE (65.9%)</span> based on style features alone.</li>
+              <li><strong>Verification Engine:</strong> Confirmed across <strong>5 credible domains</strong> with <code>INTACT</code> manipulation check.</li>
+              <li><strong>Final Verdict:</strong> <strong style="color:#047857;">TRUE (75.6% Confidence)</strong> — verified facts always protect genuine news.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 6 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-slide="7">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">LIVE GUI SCREENSHOTS 2 &amp; 3 &bull; MANIPULATED &amp; FALSE</span>
+        <h1>Detecting Tampered Dates (MANIPULATED) vs. Fabrications (FALSE)</h1>
+        <div class="grid-2" style="grid-template-rows: 1fr auto; row-gap: 12px;">
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527248_8c8fb3d2.jpg" alt="GUI Screenshot 2 - MANIPULATED Verdict" />
+          </div>
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527253_1037947a.jpg" alt="GUI Screenshot 3 - FALSE Verdict" />
+          </div>
+          <div class="card" style="background:#fffbeb; border-color:#fde68a; padding:12px 16px;">
+            <h2 style="color:#b45309; border-color:#fde68a; font-size:15px; margin-bottom:6px; padding-bottom:4px;">MANIPULATED (96.2% Confidence)</h2>
+            <p style="margin:0; font-size:13px; line-height:1.4; color:#1e293b;">Side-by-side comparison flagged two altered election years (<code>2027</code> &rarr; <code>2025</code> &amp; <code>2023</code>; 96.4% alignment) even though statistical ML predicted REAL (68.7%).</p>
+          </div>
+          <div class="card" style="background:#fef2f2; border-color:#fecaca; padding:12px 16px;">
+            <h2 style="color:#b91c1c; border-color:#fecaca; font-size:15px; margin-bottom:6px; padding-bottom:4px;">FALSE Verdict + Top-8 Feature Weights</h2>
+            <p style="margin:0; font-size:13px; line-height:1.4; color:#1e293b;">Fabricated claim ("Martian penguins seceded") scored FALSE under Combined Robust v3 with signed TF-IDF &amp; style attribution bars.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 7 of 8</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-slide="8">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">REPORTS CENTER &amp; ROADMAP (/REPORTS)</span>
+        <h1>Export Center, Conclusions &amp; Next Improvements</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>One-Click Downloads in <code>/reports</code></h2>
+            <ul>
+              <li><strong>6-Page IEEE-Style Paper PDF (<code>/download/research-paper</code>):</strong> Includes your updated UI screenshots &amp; layman prose.</li>
+              <li><strong>Editable Word Paper (<code>/download/research-paper-word</code>):</strong> Self-contained RTF format for manual edits.</li>
+              <li><strong>8-Slide GUI Presentation (<code>/download/presentation</code>):</strong> Downloads this deck directly as PowerPoint (<code>.pptx</code>).</li>
+              <li><strong>Consolidated PDF, CSV &amp; JSON Artifacts:</strong> Direct exports of <code>r0</code>–<code>r3</code> splits, audits &amp; PNG visualizations.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">Takeaways &amp; Future Roadmap</h2>
+            <ul>
+              <li><strong>Main Takeaway:</strong> Random-split scores hide a 51.78% Macro-F1 collapse in future crisis feeds (<code>0.8749 &rarr; 0.4219</code>).</li>
+              <li><strong>GUI Contribution:</strong> Pairs leak-free benchmarks with live source verification and original-text diffing for honest 4-class verdicts.</li>
+              <li><strong>Next Steps:</strong> Add <strong>R4 cross-dataset evaluation</strong> (LIAR &rarr; PHEME/FakeNewsNet), fine-tuned BERT/RoBERTa NLI models, and entity masking.</li>
+              <li style="list-style:none; margin-top:10px; font-weight:700; color:#0f766e;">Thank You &mdash; Ready for Questions &amp; Live Demo!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>ShiftObservatory GUI &amp; /test-article Console | Ankureet Cheema</span><span>Slide 8 of 8</span></div>
+    </section>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    function scrollSlide(delta) {
+      currentSlide = Math.max(1, Math.min(8, currentSlide + delta));
+      const el = document.querySelector(`[data-slide="${currentSlide}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") scrollSlide(1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") scrollSlide(-1);
+    });
+    async function downloadPptx() {
+      const urls = [
+        "Fake_News_Robustness_GUI_8Slides.pptx",
+        "http://127.0.0.1:5000/download/presentation",
+        "http://localhost:5000/download/presentation"
+      ];
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Fake_News_Robustness_GUI_8Slides.pptx";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            return;
+          }
+        } catch (_) {}
+      }
+      alert("Start 'python app.py' first to download the .pptx file directly, or click 'Save / Print 8 Slides (PDF)' right next to it.");
+    }
+  </script>
+</body>
+</html>

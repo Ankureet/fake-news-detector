@@ -141,21 +141,20 @@
       {% if result %}
         {% if result.success %}
           {% set ca = result.combined_assessment %}
-          {% set v_code = ca.final_verdict if ca else 'UNVERIFIED' %}
+          {% set raw_v_code = ca.final_verdict if ca else result.predicted_short %}
+          {% set v_code = 'REAL' if raw_v_code in ('REAL', 'TRUE') else ('MANIPULATED' if raw_v_code == 'MANIPULATED' else 'FAKE') %}
           {% set v_conf = ca.final_confidence_pct if ca else result.confidence_pct %}
-          <div class="pred-banner {% if v_code == 'TRUE' %}pred-banner-real{% elif v_code in ('FALSE', 'FAKE') %}pred-banner-fake{% elif v_code == 'MANIPULATED' %}pred-banner-manipulated{% else %}pred-banner-unverified{% endif %}" style="flex-direction: column; align-items: center; text-align: center; padding: 22px 20px; gap: 6px;">
+          <div class="pred-banner {% if v_code == 'REAL' %}pred-banner-real{% elif v_code == 'FAKE' %}pred-banner-fake{% else %}pred-banner-manipulated{% endif %}" style="flex-direction: column; align-items: center; text-align: center; padding: 22px 20px; gap: 6px;">
             <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);">
               Final Verification Verdict
             </div>
-            <div class="pred-title {% if v_code == 'TRUE' %}real{% elif v_code in ('FALSE', 'FAKE') %}fake{% elif v_code == 'MANIPULATED' %}manipulated{% else %}unverified{% endif %}" style="font-size: 30px; font-weight: 800; letter-spacing: 0.05em; justify-content: center;">
-              {% if v_code == 'TRUE' %}
-              <span>&#x2705; TRUE</span>
-              {% elif v_code in ('FALSE', 'FAKE') %}
-              <span>&#x274C; FALSE</span>
-              {% elif v_code == 'MANIPULATED' %}
-              <span>&#x26A0;&#xFE0F; MANIPULATED</span>
+            <div class="pred-title {% if v_code == 'REAL' %}real{% elif v_code == 'FAKE' %}fake{% else %}manipulated{% endif %}" style="font-size: 30px; font-weight: 800; letter-spacing: 0.05em; justify-content: center;">
+              {% if v_code == 'REAL' %}
+              <span>&#x2705; REAL</span>
+              {% elif v_code == 'FAKE' %}
+              <span>&#x274C; FAKE</span>
               {% else %}
-              <span>&#x2753; UNVERIFIED</span>
+              <span>&#x26A0;&#xFE0F; MANIPULATED</span>
               {% endif %}
             </div>
             <div style="font-size: 13px; font-weight: 700; color: var(--text-strong);">
@@ -168,7 +167,7 @@
 
           {% if ca and ca.uncertainty_reason %}
           <div style="background: #eff6ff; border: 1px solid #93c5fd; border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px; font-size: 12px; color: #1e3a8a;">
-            <strong>Reason for Uncertainty:</strong> {{ ca.uncertainty_reason }}
+            <strong>Verification Note:</strong> {{ ca.uncertainty_reason }}
           </div>
           {% endif %}
 
@@ -446,8 +445,8 @@
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
       AI-Powered Fact Verification (Real-Time Credible Source Check)
     </span>
-    <span class="exp-badge {% if fv.overall_status == 'VERIFIED' %}badge-green{% elif fv.overall_status == 'FALSE' %}badge-danger{% elif fv.overall_status in ('MANIPULATED', 'PARTIALLY TRUE', 'UNAVAILABLE') %}badge-warning{% else %}badge-blue{% endif %}">
-      Fact Result: {{ fv.overall_status }}
+    <span class="exp-badge {% if fv.overall_status == 'VERIFIED' %}badge-green{% elif fv.overall_status in ('FALSE', 'PARTIALLY TRUE') %}badge-danger{% elif fv.overall_status == 'MANIPULATED' %}badge-warning{% else %}badge-blue{% endif %}">
+      Source Check: {% if fv.overall_status == 'VERIFIED' %}REAL (VERIFIED){% elif fv.overall_status in ('FALSE', 'PARTIALLY TRUE') %}FAKE{% elif fv.overall_status == 'MANIPULATED' %}MANIPULATED{% else %}NO SOURCE MATCH (ML FALLBACK){% endif %}
     </span>
   </div>
 
@@ -507,8 +506,8 @@
             &ldquo;{{ c.claim_text }}&rdquo;
           </div>
         </div>
-        <span class="exp-badge {% if c.status == 'VERIFIED' %}badge-green{% elif c.status == 'FALSE' %}badge-danger{% elif c.status in ('MANIPULATED', 'PARTIALLY TRUE', 'UNAVAILABLE') %}badge-warning{% else %}badge-blue{% endif %}" style="font-size: 11.5px; padding: 6px 12px;">
-          {{ c.status }}
+        <span class="exp-badge {% if c.status == 'VERIFIED' %}badge-green{% elif c.status in ('FALSE', 'PARTIALLY TRUE') %}badge-danger{% elif c.status == 'MANIPULATED' %}badge-warning{% else %}badge-blue{% endif %}" style="font-size: 11.5px; padding: 6px 12px;">
+          {% if c.status == 'VERIFIED' %}REAL{% elif c.status in ('FALSE', 'PARTIALLY TRUE') %}FAKE{% elif c.status == 'MANIPULATED' %}MANIPULATED{% else %}NO DIRECT SOURCE{% endif %}
         </span>
       </div>
 
@@ -600,14 +599,14 @@
           <td style="color: var(--text-main); font-size: 12px;">{{ h.text_preview }}</td>
           <td><span class="exp-badge badge-purple">{{ h.model_id|default('')|upper }}</span></td>
           <td>
-            {% if h.predicted_label == "TRUE" %}
-            <span class="exp-badge badge-green">TRUE</span>
-            {% elif h.predicted_label in ("FALSE", "FAKE") %}
-            <span class="exp-badge badge-danger">FALSE</span>
+            {% if h.predicted_label in ("REAL", "TRUE") %}
+            <span class="exp-badge badge-green">REAL</span>
+            {% elif h.predicted_label in ("FAKE", "FALSE", "UNVERIFIED") %}
+            <span class="exp-badge badge-danger">FAKE</span>
             {% elif h.predicted_label == "MANIPULATED" %}
             <span class="exp-badge badge-warning">MANIPULATED</span>
             {% else %}
-            <span class="exp-badge badge-blue">{{ h.predicted_label }}</span>
+            <span class="exp-badge badge-danger">{{ h.predicted_label }}</span>
             {% endif %}
           </td>
           <td class="mono-num" style="font-size: 11.5px;">{% if h.confidence_pct is not none %}{{ "%.1f"|format(h.confidence_pct|float) }}%{% else %}-{% endif %}</td>
@@ -754,7 +753,7 @@
       const data = await resp.json();
       const s = data.sync || {};
       if (s.success) {
-        statusEl.innerText = `${s.total_live_records} live records (${s.live_real_count} TRUE / ${s.live_fake_count} FALSE) synced at ${s.last_synced_utc}`;
+        statusEl.innerText = `${s.total_live_records} live records (${s.live_real_count} REAL / ${s.live_fake_count} FAKE) synced at ${s.last_synced_utc}`;
       } else {
         statusEl.innerText = s.message || "Live RSS feeds currently unreachable from host.";
       }

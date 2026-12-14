@@ -246,3 +246,30 @@ def test_extract_linear_coefs_blends_voting_ensemble():
     assert blended is not None
     assert blended.shape == (X.shape[1],)
     assert np.isfinite(blended).all()
+
+
+def test_not_change_paraphrase_not_flagged_as_negation_manipulation():
+    claim = _make_claim("RBI did not change interest rates in the policy meeting.", entities=["RBI"])
+    ev = _score_evidence_relevance_and_stance(
+        claim,
+        _make_ev("RBI kept interest rates unchanged in the policy meeting", domain="reuters.com"),
+    )
+    assert ev["stance"] == "SUPPORTS"
+    assert _detect_claim_manipulations(claim, [ev]) == []
+
+
+def test_role_reversal_handles_leading_weekday_and_passive_voice():
+    claim = _make_claim("On Monday, India defeated Australia in the final.", entities=["India", "Australia"])
+    ev = _score_evidence_relevance_and_stance(
+        claim,
+        _make_ev("Australia defeated India in the final", domain="bbc.com"),
+    )
+    findings = _detect_claim_manipulations(claim, [ev])
+    assert any("Role Reversal" in f[0] for f in findings)
+
+    passive_rev = detect_manipulation(
+        "India was defeated by Australia in the final.",
+        reference_text="India defeated Australia in the final.",
+    )
+    assert passive_rev["comparison_status"] == "MANIPULATED"
+    assert "Statement / Role Reversal" in passive_rev["change_categories"]

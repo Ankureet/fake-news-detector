@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capstone Presentation (9 Slides) - Ankureet Cheema | Parambir Singh</title>
+  <style>
+    @page {
+      size: 338.67mm 190.5mm;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #0f172a;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #020617;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+    }
+    .toolbar .left { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      background: #0f766e;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+    }
+    .btn-teal { background: #0f766e; }
+    .btn-blue { background: #1e3a8a; }
+    .btn-slate { background: #334155; }
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 0 40px 0;
+    }
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: #f8fafc;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide-top-bar { height: 10px; background: #0f766e; width: 100%; flex-shrink: 0; }
+    .slide-body { padding: 26px 44px 18px 44px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .tag {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      align-self: flex-start;
+    }
+    .slide h1 {
+      font-size: 27px;
+      margin: 0 0 16px 0;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex: 1; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; flex: 1; }
+    .grid-asymmetric { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; flex: 1; min-height: 0; }
+    .grid-screenshot { display: grid; grid-template-columns: 2.15fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 10px 0;
+      color: #0f766e;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+      line-height: 1.52;
+      color: #1e293b;
+    }
+    .card li { margin-bottom: 8px; }
+    .slide-footer {
+      border-top: 1px solid #cbd5e1;
+      margin: 0 44px;
+      padding: 8px 0 12px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #475569;
+      flex-shrink: 0;
+    }
+    .hero { background: #0f172a; color: #f8fafc; }
+    .hero-inner { padding: 34px 56px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .hero-logo-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .hero-logo-card img { max-width: 210px; max-height: 82px; width: auto; height: auto; display: block; margin: 0 auto; }
+    .hero-badge {
+      background: #134e4a;
+      color: #5eead4;
+      border: 1px solid #0d9488;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      align-self: flex-start;
+    }
+    .hero h1 { font-size: 34px; color: #ffffff; line-height: 1.2; margin: 12px 0 8px 0; max-width: 880px; }
+    .hero-sub { font-size: 18px; color: #cbd5e1; margin: 0 0 18px 0; }
+    .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .hero-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px 20px; }
+    .hero-card h3 { margin: 0 0 6px 0; color: #5eead4; font-size: 17px; }
+    .hero-card p { margin: 0; color: #e2e8f0; font-size: 13.5px; line-height: 1.45; }
+    .img-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 13px; color: #0f172a; }
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .deck { padding: 0; gap: 0; display: block; }
+      .slide { border-radius: 0; box-shadow: none; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="left">
+      <span class="badge">9-SLIDE CAPSTONE &amp; GUI DECK (16:9)</span>
+      <span>Ankureet Cheema &bull; Supervisor: Parambir Singh &bull; Use Arrow Keys (&larr; / &rarr;)</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-slate" onclick="scrollSlide(-1)">&larr; Prev</button>
+      <button class="btn btn-slate" onclick="scrollSlide(1)">Next &rarr;</button>
+      <button class="btn btn-teal" onclick="downloadPptx()">Download PowerPoint (.pptx)</button>
+      <button class="btn btn-blue" onclick="window.print()">Save / Print 9 Slides (PDF)</button>
+    </div>
+  </div>
+
+  <div class="deck">
+    <!-- SLIDE 1 -->
+    <section class="slide hero" data-slide="1">
+      <div class="slide-top-bar"></div>
+      <div class="hero-inner">
+        <div class="hero-top">
+          <div>
+            <span class="hero-badge">CAPSTONE PROJECT-1 &bull; RESEARCH &amp; GUI PRESENTATION</span>
+            <h1>A Robustness Evaluation and Evidence-Based Four-Class Verification Framework for Fake News Detection</h1>
+            <p class="hero-sub">Measuring Temporal &amp; Event Shift (R0&ndash;R3) Alongside Real-Time Credible Fact Verification</p>
+          </div>
+          <div class="hero-logo-card">
+            <img src="screenshots/lpu_logo.png" onerror="if (!this.dataset.fb) { this.dataset.fb='1'; this.src='https://upload.wikimedia.org/wikipedia/en/3/3a/Lovely_Professional_University_logo.png'; }" alt="LPU Logo" />
+          </div>
+        </div>
+        <div class="hero-cards">
+          <div class="hero-card">
+            <h3>R0&ndash;R3 Shift Ladder</h3>
+            <p>12,836 LIAR claims &amp; 1,705 PHEME tweets audited for duplicate leakage &amp; domain collapse.</p>
+          </div>
+          <div class="hero-card">
+            <h3>Combined Robust v3</h3>
+            <p>0.7027 validation Macro-F1 voting model with Top-8 signed feature attribution.</p>
+          </div>
+          <div class="hero-card">
+            <h3>4-Class Live Console</h3>
+            <p>TRUE / FALSE / MANIPULATED / UNVERIFIED outputs powered by Tier 1&ndash;5 checking.</p>
+          </div>
+        </div>
+        <div style="font-size: 14.5px; color: #f8fafc; line-height: 1.5;">
+          <strong>Submitted by:</strong> Ankureet Cheema &bull; School of CSE, Lovely Professional University<br/>
+          <strong style="color:#5eead4;">Submitted to (Supervisor):</strong> Parambir Singh &bull; <span style="color:#94a3b8;">Live Console: <code>/test-article</code></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">PROBLEM &amp; STRESS LADDER</span>
+        <h1>Why Standard Fake News Benchmarks Fail in Production</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Three Real-World Blind Spots</h2>
+            <ul>
+              <li><strong>Shortcut Learning on Random Splits:</strong> Mixing speakers and breaking stories across folds rewards memorization of politician names and incident hashtags.</li>
+              <li><strong>Zero Live World Knowledge:</strong> Static classifiers cannot check today&rsquo;s news wires to verify new events.</li>
+              <li><strong>Blindness to Subtle Tampering:</strong> Altering one election year, money figure, or quote leaves fluency intact while reversing facts.</li>
+              <li><strong>Evaluation Formula:</strong> <code>Relative Drop = (R0 Score &minus; Rk Score) &divide; R0 Score</code> isolates loss inside each dataset.</li>
+            </ul>
+          </div>
+          <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+            <h2 style="color:#1e3a8a; border-color:#bfdbfe;">Progressive Evaluation Ladder (seed = 42)</h2>
+            <ul>
+              <li><strong>R0 (Clustered Random):</strong> 70/10/20 split keeping Disjoint Set Union duplicate groups unbroken.</li>
+              <li><strong>R1 (Source-Disjoint, LIAR):</strong> Zero speaker overlap across 2,293 train, 193 valid, and 626 test speakers.</li>
+              <li><strong>R2 (Event-Disjoint, PHEME):</strong> Holds out entire breaking crises (<code>charliehebdo</code> + <code>ferguson</code>) for testing.</li>
+              <li><strong>R3 (Chronological, PHEME):</strong> Strict time ordering from Aug 2014 training to Jan&ndash;Mar 2015 future testing.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 2 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-slide="3">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">DATA QUALITY &amp; BIAS (/AUDIT)</span>
+        <h1>Dataset Audits: Hidden Leaks &amp; Shortcut Bias</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>LIAR Benchmark Audit (12,836 Claims)</h2>
+            <ul>
+              <li><strong>9 verbatim cross-split leaks</strong> (5 validation, 4 test) and 17 duplicates inside training.</li>
+              <li>11 near-duplicate pairs (Jaccard &ge; 0.80) clustered into <strong>12,808</strong> DSU groups.</li>
+              <li>2,916 speakers; Obama (493), Trump (274), and Clinton (239) represent ~10% of training rows.</li>
+              <li>Strong speaker&ndash;label link: <code>&chi;&sup2; = 649.73</code>, <code>p = 4.16e-83</code>, Cram&eacute;r&rsquo;s <code>V = 0.3724</code>; Topic JSD = <code>0.0125</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>PHEME Crisis Timeline (1,705 Tweets, 9 Events)</h2>
+            <ul>
+              <li>Spans <strong>229.85 UTC days</strong> (Aug 2014&ndash;Mar 2015), clustered into <strong>1,641</strong> groups.</li>
+              <li><strong>4 of 9 incidents are 100% one-sided:</strong> <code>ebola-essien</code> (14 Fake), <code>prince-toronto</code> (222 Fake), <code>putinmissing</code> (9 Fake), and <code>gurlitt</code> (59 Real).</li>
+              <li><strong>Shared Cleaner:</strong> NFKC normalization, expands shortened negatives (<code>didn't &rarr; did not</code>), and masks <code>[URL]</code> &amp; <code>[USER]</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 3 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">BENCHMARK FINDINGS (/COMPARISON)</span>
+        <h1>Empirical Results: Collapse Under Real Distribution Shift</h1>
+        <div class="grid-asymmetric">
+          <div class="card">
+            <h2>Held-Out Test Scores (TF-IDF + LogisticRegression, seed = 42)</h2>
+            <ul>
+              <li><strong>R0 Random (LIAR, C=0.01):</strong> Macro-F1 = <code>0.6167</code> | Acc = <code>0.6188</code> | FPR = <code>0.3865</code></li>
+              <li><strong style="color:#047857;">R1 Source-Disjoint (LIAR, C=1.0):</strong> Macro-F1 = <code>0.6124</code> (&minus;0.70% rel. drop; FPR = <code>0.3341</code>)</li>
+              <li><strong>R0 Random (PHEME, C=10.0):</strong> Macro-F1 = <code>0.8749</code> | Acc = <code>0.8856</code> | FPR = <code>0.0980</code></li>
+              <li><strong style="color:#b91c1c;">R2 Event-Disjoint (PHEME, C=10.0):</strong> Macro-F1 = <code>0.5051</code> (&minus;42.27% rel. drop; Fake Recall = <code>0.2258</code>)</li>
+              <li><strong style="color:#b91c1c;">R3 Chronological (PHEME, C=100.0):</strong> Macro-F1 = <code>0.4219</code> (&minus;51.78% rel. drop; Fake Recall = <code>0.1097</code>, 138/155 missed)</li>
+            </ul>
+          </div>
+          <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
+            <h2 style="color:#1e3a8a; border-color:#bfdbfe;">Combined Robust v3 Ensemble</h2>
+            <ul>
+              <li>Trained leak-free on <strong>7,597</strong> clear-cut LIAR + PHEME rows (<strong>1,341</strong> val).</li>
+              <li>Word (1&ndash;3) TF-IDF + Char (3&ndash;5) TF-IDF + 14 linguistic cues.</li>
+              <li>Voting trio (LR + CalibratedSVC + CNB) achieves <strong>0.7027 Val Macro-F1</strong> (0.7077 Acc).</li>
+              <li>Requires live source verification to stop temporal &amp; manipulation failures.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 4 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-slide="5">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">SYSTEM DESIGN &amp; GUI</span>
+        <h1>ShiftObservatory Architecture &amp; Web Workspace</h1>
+        <div class="grid-3">
+          <div class="card">
+            <h2>Presentation &amp; Console Pages</h2>
+            <ul>
+              <li><code>/overview</code> &amp; <code>/audit</code>: Dynamic cards rendered strictly from persisted JSON/CSV metrics.</li>
+              <li><code>/experiment/&lt;id&gt;</code> &amp; <code>/comparison</code>: Regularization <em>C</em> sweeps, confusion matrices &amp; drops.</li>
+              <li><code>/test-article</code>: Live 4-class console + Top-8 signed feature drivers.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">Verification &amp; Diff Engines</h2>
+            <ul>
+              <li><code>gui/predictor.py</code>: Preprocessing parity &amp; cached model inference.</li>
+              <li><code>src/fact_verifier.py</code>: Claim extraction &amp; Tier 1&ndash;5 live lookup.</li>
+              <li><code>src/manipulation_detector.py</code>: Entity, year, figure &amp; quote diffing vs. grammar.</li>
+              <li><code>src/live_news_updater.py</code>: Trusted wire RSS sync.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#6d28d9;">Persistence &amp; Runner</h2>
+            <ul>
+              <li><code>gui/runner.py</code>: Mutex-locked background jobs for <code>r0</code>&ndash;<code>r3</code>.</li>
+              <li>DSU Deduplication: Guarantees <code>test.csv</code> isolation.</li>
+              <li><code>/reports</code>: One-click 6-page Paper, Capstone PDF/Word &amp; 9-Slide PPTX exports.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 5 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">EVIDENCE-FIRST LOGIC (/TEST-ARTICLE)</span>
+        <h1>Six-Stage Verification Pipeline &amp; 4-Class Output Rules</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Six Sequential Checks</h2>
+            <ul>
+              <li><strong>1. Statistical Ensemble:</strong> Combined Robust v3 highlights Top-8 influential words/styles.</li>
+              <li><strong>2. Reference Diff:</strong> Compares submitted text against optional original copy or live headlines.</li>
+              <li><strong>3. Logic Validation:</strong> Scans for negated claims or impossible timeline dates.</li>
+              <li><strong>4. Entity Matching:</strong> Checks actors, years, rupee/dollar figures &amp; direct quotes.</li>
+              <li><strong>5. Five-Tier Retrieval:</strong> Gov, WHO/UN, Reuters/BBC/AP/PTI, Snopes/AltNews &amp; CrossRef/Wiki.</li>
+              <li><strong>6. Evidence Calibration:</strong> Emits strictly one verifiable verdict.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">Strict 4-Class Output Definitions</h2>
+            <ul>
+              <li><strong style="color:#047857;">TRUE:</strong> Credible publishers back up core facts (paraphrased or reworded genuine news never gets overridden by diff heuristics).</li>
+              <li><strong style="color:#b91c1c;">FALSE:</strong> Fact-checkers or reliable evidence disprove claims without a genuine original behind them.</li>
+              <li><strong style="color:#b45309;">MANIPULATED:</strong> Real base story exists with changed sums, years, quotes, entities, or polarity.</li>
+              <li><strong style="color:#475569;">UNVERIFIED:</strong> Insufficient evidence available &mdash; never guessed from ML probabilities alone.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 6 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-slide="7">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">LIVE GUI SCREENSHOT 1 &bull; TRUE</span>
+        <h1>Genuine News Verified as TRUE (Overriding ML Doubt)</h1>
+        <div class="grid-screenshot">
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527232_f5b24d3b.jpg" alt="GUI Screenshot 1 - TRUE Verdict" />
+          </div>
+          <div class="card" style="background:#ecfdf5; border-color:#a7f3d0;">
+            <h2 style="color:#047857; border-color:#a7f3d0;">What This Screen Demonstrates</h2>
+            <ul>
+              <li><strong>Input Claim:</strong> Authentic India MEA diplomatic statement &amp; trade negotiations.</li>
+              <li><strong>ML Lean Only:</strong> Combined Robust v3 leaned <strong style="color:#b91c1c;">FAKE (65.9%)</strong>.</li>
+              <li><strong>Source Check:</strong> Corroborated across <strong>5 credible domains</strong> with <code>INTACT</code> status.</li>
+              <li><strong>Final Verdict:</strong> <strong style="color:#047857;">TRUE (75.6% Confidence)</strong> &mdash; verified facts always protect genuine news.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 7 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-slide="8">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">LIVE GUI SCREENSHOTS 2 &amp; 3 &bull; MANIPULATED &amp; FALSE</span>
+        <h1>Detecting Tampered Dates (MANIPULATED) vs. Fabrications (FALSE)</h1>
+        <div class="grid-2" style="grid-template-rows: 1fr auto; row-gap: 12px;">
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527248_8c8fb3d2.jpg" alt="GUI Screenshot 2 - MANIPULATED Verdict" />
+          </div>
+          <div class="img-box">
+            <img src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527253_1037947a.jpg" alt="GUI Screenshot 3 - FALSE Verdict" />
+          </div>
+          <div class="card" style="background:#fffbeb; border-color:#fde68a; padding:12px 16px;">
+            <h2 style="color:#b45309; border-color:#fde68a; font-size:15px; margin-bottom:6px; padding-bottom:4px;">MANIPULATED (96.2% Confidence)</h2>
+            <p style="margin:0; font-size:13px; line-height:1.4; color:#1e293b;">Side-by-side comparison caught changed election years (<code>2027</code> &rarr; <code>2025</code> &amp; <code>2023</code>; 96.4% alignment) while statistical ML predicted REAL (68.7%).</p>
+          </div>
+          <div class="card" style="background:#fef2f2; border-color:#fecaca; padding:12px 16px;">
+            <h2 style="color:#b91c1c; border-color:#fecaca; font-size:15px; margin-bottom:6px; padding-bottom:4px;">FALSE Verdict + Top-8 Attribution</h2>
+            <p style="margin:0; font-size:13px; line-height:1.4; color:#1e293b;">Fabricated claim ("Martian penguins seceded") flagged FALSE under Combined Robust v3 alongside Top-8 lexical &amp; style bars.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 8 of 9</span></div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-slide="9">
+      <div class="slide-top-bar"></div>
+      <div class="slide-body">
+        <span class="tag">DELIVERABLES, CONCLUSIONS &amp; ROADMAP</span>
+        <h1>Project Deliverables (/reports) &amp; Future Extensions</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Complete Deliverables Package</h2>
+            <ul>
+              <li><strong>6-Page Research Paper:</strong> PDF (<code>/download/research-paper</code>) &amp; Word (<code>.doc</code> / <code>.rtf</code>).</li>
+              <li><strong>Capstone Project-1 Report:</strong> Full Reference-Format PDF (<code>/download/capstone-report</code>) &amp; Word (<code>.doc</code>) with LPU Crest, Index, E-R &amp; DFDs.</li>
+              <li><strong>9-Slide Presentation:</strong> PowerPoint (<code>.pptx</code> via <code>/download/presentation</code>) &amp; HTML slides.</li>
+              <li><strong>Reproducible Artifacts:</strong> R0&ndash;R3 split CSVs, JSON audits &amp; automated offline test suite.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 style="color:#1e3a8a;">Conclusions &amp; Future Roadmap</h2>
+            <ul>
+              <li><strong>Key Finding:</strong> Random splits hide a 51.78% Macro-F1 collapse in future crisis feeds (<code>0.8749 &rarr; 0.4219</code>).</li>
+              <li><strong>System Contribution:</strong> Uniting leak-free benchmarks with live 5-tier checking &amp; diffing yields dependable 4-class verdicts.</li>
+              <li><strong>Next Steps:</strong> <strong>R4 cross-corpus evaluation</strong> (LIAR &rarr; PHEME/FakeNewsNet), BERT/RoBERTa encoders &amp; proper-noun masking.</li>
+              <li style="list-style:none; margin-top:10px; font-weight:700; color:#0f766e;">Thank You &mdash; Submitted to Parambir Singh &bull; Live Demo Ready!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer"><span>Ankureet Cheema (LPU CSE) | Supervisor: Parambir Singh | /test-article Console</span><span>Slide 9 of 9</span></div>
+    </section>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    function scrollSlide(delta) {
+      currentSlide = Math.max(1, Math.min(9, currentSlide + delta));
+      const el = document.querySelector(`[data-slide="${currentSlide}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") scrollSlide(1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") scrollSlide(-1);
+    });
+    async function downloadPptx() {
+      const urls = [
+        "Fake_News_Robustness_Capstone_9Slides.pptx",
+        "http://127.0.0.1:5000/download/presentation",
+        "http://localhost:5000/download/presentation"
+      ];
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u);
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Fake_News_Robustness_Capstone_9Slides.pptx";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            return;
+          }
+        } catch (_) {}
+      }
+      alert("Start 'python app.py' first to download the .pptx file directly, or click 'Save / Print 9 Slides (PDF)' right next to it.");
+    }
+  </script>
+</body>
+</html>

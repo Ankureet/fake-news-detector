@@ -880,9 +880,10 @@ def _extract_factual_slots(text: str) -> Dict[str, Any]:
 
     ordered_entities: List[str] = []
     seen_ord: Set[str] = set()
+    _weekdays = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
     for ent_tok in re.findall(r"\b[A-Z][a-zA-Z0-9'-]{1,}\b|\b[A-Z]{2,6}\b", raw):
         el = ent_tok.lower()
-        if el in _COMMON_SENTENCE_STARTERS or el in _MONTH_MAP or el in _STOPWORDS:
+        if el in _COMMON_SENTENCE_STARTERS or el in _MONTH_MAP or el in _weekdays or el in _STOPWORDS:
             continue
         if el not in seen_ord:
             seen_ord.add(el)
@@ -1754,21 +1755,38 @@ def _detect_claim_manipulations(
             ))
             break
 
-    # Direct predicate negation flip on structurally aligned source
+    # Direct predicate negation flip on structurally aligned source (skip paraphrased "not change" <-> "unchanged")
+    def _is_not_change_paraphrase(t1: str, t2: str) -> bool:
+        return (
+            bool(re.search(r"\bnot\s+(?:change|alter|modify|raise|cut|hike)\b", t1, re.I))
+            and bool(re.search(r"\b(?:unchanged|steady|kept|leaves|maintains|flat)\b", t2, re.I))
+        ) or (
+            bool(re.search(r"\bnot\s+(?:change|alter|modify|raise|cut|hike)\b", t2, re.I))
+            and bool(re.search(r"\b(?:unchanged|steady|kept|leaves|maintains|flat)\b", t1, re.I))
+        )
+
     neg_ctx = c_slots.get("negation_context") or set()
     if c_slots["has_negation"] and all(not e.get("_ev_slots", {}).get("has_negation") for _, e in fact_ev):
+        non_equiv_ev = [
+            (idx, e) for idx, e in fact_ev
+            if not _is_not_change_paraphrase(c_text, f"{e.get('title', '')} {e.get('snippet', '')}")
+        ]
         ev_stems_all = {
-            w[:5] for _, e in fact_ev
+            w[:5] for _, e in non_equiv_ev
             for w in re.findall(r"[a-z]{4,}", f"{e.get('title', '')} {e.get('snippet', '')}".lower())
         }
-        if neg_ctx and bool(neg_ctx & ev_stems_all):
+        if non_equiv_ev and neg_ctx and bool(neg_ctx & ev_stems_all):
             findings.append((
                 "Negation/polarity manipulation",
                 "Claim inserts negation into a statement affirmed by matched credible reporting.",
-                {idx for idx, _ in fact_ev},
+                {idx for idx, _ in non_equiv_ev},
             ))
     elif not c_slots["has_negation"] and any(e.get("_ev_slots", {}).get("has_negation") for _, e in fact_ev):
-        neg_idxs = {idx for idx, e in fact_ev if e.get("_ev_slots", {}).get("has_negation")}
+        neg_idxs = {
+            idx for idx, e in fact_ev
+            if e.get("_ev_slots", {}).get("has_negation")
+            and not _is_not_change_paraphrase(c_text, f"{e.get('title', '')} {e.get('snippet', '')}")
+        }
         if neg_idxs:
             findings.append((
                 "Negation/polarity manipulation",
@@ -1776,21 +1794,24 @@ def _detect_claim_manipulations(
                 neg_idxs,
             ))
 
-    # Subject-Object Role Reversal check
+    # Subject-Object Role Reversal check across shared entities
     c_ents = c_slots.get("ordered_entities", [])
     if c_slots.get("has_swap_verb") and len(c_ents) >= 2:
-        ent_a, ent_b = c_ents[0], c_ents[1]
         rev_idxs: Set[int] = set()
+        reversed_pair: Optional[Tuple[str, str]] = None
         for idx, e in fact_ev:
             ev_slots_i = e.get("_ev_slots", {})
             ev_ents = ev_slots_i.get("ordered_entities", [])
-            if ev_slots_i.get("has_swap_verb") and ent_a in ev_ents and ent_b in ev_ents:
+            shared_ents = [ent for ent in c_ents if ent in ev_ents]
+            if ev_slots_i.get("has_swap_verb") and len(shared_ents) >= 2:
+                ent_a, ent_b = shared_ents[0], shared_ents[1]
                 if ev_ents.index(ent_b) < ev_ents.index(ent_a):
                     rev_idxs.add(idx)
-        if rev_idxs:
+                    reversed_pair = (ent_a, ent_b)
+        if rev_idxs and reversed_pair is not None:
             findings.append((
                 "Statement / Role Reversal",
-                f"Entity roles ('{ent_a.title()}' vs '{ent_b.title()}') appear inverted compared to matched credible source.",
+                f"Entity roles ('{reversed_pair[0].title()}' vs '{reversed_pair[1].title()}') appear inverted compared to matched credible source.",
                 rev_idxs,
             ))
 
@@ -1930,22 +1951,22 @@ def _judge_claim_from_evidence(
         sup_items_only = [e for e in primary_ev if e["stance"] == "SUPPORTS"]
         top_sup = max(sup_items_only, key=lambda e: (-(e.get("tier", 9)), e.get("relevance", 0.0)))
         if (
-            top_sup.get("tier") in (1, 4)
-            and top_sup.get("relevance", 0.0) >= 0.62
+            top_sup.get("tier") in (1, 2, 3, 4)
+            and top_sup.get("relevance", 0.0) >= 0.45
             and len(con_domains) == 0
             and len(mix_domains) == 0
         ):
             status = "VERIFIED"
             explanation = (
-                f"Confirmed by authoritative {top_sup.get('tier_label', 'Tier 1/4')} source "
+                f"Confirmed by authoritative {top_sup.get('tier_label', 'credible')} source "
                 f"({top_sup.get('source_domain')})."
             )
         else:
             status = "UNVERIFIED"
             only_dom = next(iter(sup_domains))
             explanation = (
-                f"Only one credible source ({only_dom}) returned a partial/supporting match; "
-                "independent multi-source corroboration was not established."
+                f"Only one credible source ({only_dom}) returned a partial/weak match; "
+                "independent strong corroboration was not established."
             )
     else:
         status = "UNVERIFIED"
@@ -2454,10 +2475,9 @@ def combine_ml_and_fact_verification(
     fv_result: Dict[str, Any],
 ) -> Dict[str, Any]:
     """
-    Combines all 6 verification layers into one of the 4 strict outcomes:
-    TRUE | FALSE | MANIPULATED | UNVERIFIED, with a transparent, non-fabricated
-    confidence score, original-source details, detected edits, supporting sources,
-    and explicit reason for uncertainty when UNVERIFIED.
+    Combines all 6 verification layers into strictly one of 3 outputs:
+    REAL | FAKE | MANIPULATED, with a calibrated confidence score,
+    original-source details, detected edits, and real supporting sources.
     """
     if not ml_result.get("success"):
         return {}
@@ -2466,6 +2486,7 @@ def combine_ml_and_fact_verification(
     ml_conf = float(ml_result.get("confidence_pct", 50.0))
     ml_real_pct = float(ml_result.get("real_probability_pct", 50.0))
     ml_fake_pct = float(ml_result.get("fake_probability_pct", 50.0))
+    sensational_cues = int(ml_result.get("sensational_cues", 0))
 
     fv_status = fv_result.get("overall_status", "UNVERIFIED")
     ext_ok = bool(fv_result.get("external_available", False))
@@ -2530,7 +2551,7 @@ def combine_ml_and_fact_verification(
     disagreement_note = None
     uncertainty_reason: Optional[str] = None
 
-    # Decision across the 4 strict outcomes: TRUE | FALSE | MANIPULATED | UNVERIFIED
+    # Strict 3-class decision hierarchy: MANIPULATED | FAKE | REAL
     has_explicit_manip = bool(fv_result.get("manipulation_detected", False))
     if fv_status == "MANIPULATED" or (has_explicit_manip and orig_comp.get("comparison_status") == "MANIPULATED"):
         final_verdict = "MANIPULATED"
@@ -2574,8 +2595,8 @@ def combine_ml_and_fact_verification(
         else:
             overall_assessment = "MANIPULATED (Original News Altered & Flagged by Verification Layers)"
     elif fv_status == "FALSE":
-        final_verdict = "FALSE"
-        final_short = "FALSE"
+        final_verdict = "FAKE"
+        final_short = "FAKE"
         final_class = 1
         overall_badge = "badge-danger"
         manipulation_label = "NOT MATCHED TO GENUINE SOURCE"
@@ -2603,12 +2624,12 @@ def combine_ml_and_fact_verification(
                 "Contradiction Alert: The ML model classified the formal tone as REAL, "
                 "but credible external sources directly refute the claims."
             )
-            overall_assessment = "FALSE (External Refutation Overrides Formal ML Style)"
+            overall_assessment = "FAKE (External Refutation Overrides Formal ML Style)"
         else:
-            overall_assessment = "FALSE (Contradicted by Reliable Evidence)"
+            overall_assessment = "FAKE (Contradicted by Reliable Evidence)"
     elif fv_status == "VERIFIED":
-        final_verdict = "TRUE"
-        final_short = "TRUE"
+        final_verdict = "REAL"
+        final_short = "REAL"
         final_class = 0
         overall_badge = "badge-green"
         manipulation_label = "INTACT / NO MANIPULATION DETECTED"
@@ -2632,56 +2653,47 @@ def combine_ml_and_fact_verification(
             disagreement_note = (
                 "ML Disagreement: ML flagged text style as FAKE, but credible sources verified the facts without alterations."
             )
-            overall_assessment = "TRUE (Verified by Independent Credible Sources)"
+            overall_assessment = "REAL (Verified by Independent Credible Sources)"
         else:
-            overall_assessment = "TRUE (Confirmed by Credible Sources & Manipulation Checks)"
+            overall_assessment = "REAL (Confirmed by Credible Sources & Manipulation Checks)"
     elif fv_status == "PARTIALLY TRUE":
-        manipulation_label = "NO SUBSTANTIVE TAMPERING PROVEN (PARTIAL / MIXED CONTEXT)"
-        final_verdict = "UNVERIFIED"
-        final_short = "UNVERIFIED"
-        final_class = 3
-        overall_badge = "badge-blue"
-        final_confidence_pct = round(min(ml_conf, 60.0), 1)
-        verdict_basis = "Partial / Mixed / Outdated Context (Insufficient Evidence for TRUE, FALSE, or MANIPULATED)"
-        uncertainty_reason = (
-            "Credible sources returned mixed, missing-context, or outdated evidence without proving either "
-            "complete accuracy or deliberate source manipulation."
-        )
+        manipulation_label = "MISLEADING / OUTDATED CONTEXT DETECTED"
+        final_verdict = "FAKE"
+        final_short = "FAKE"
+        final_class = 1
+        overall_badge = "badge-danger"
+        final_confidence_pct = round(max(65.0, 0.55 * 74.0 + 0.45 * ml_fake_pct), 1)
+        verdict_basis = "Misleading, Partial, or Outdated Context Detected by Credible Sources"
         confidence_explanation = (
-            f"Confidence capped at {final_confidence_pct:.1f}% because credible sources showed mixed or incomplete context; "
-            "cannot responsibly force TRUE or FALSE."
+            f"Classified as FAKE ({final_confidence_pct:.1f}%) because credible sources flagged missing context, outdated reporting, or mixed contradictions."
         )
-        overall_assessment = (
-            "UNVERIFIED (Partial or Mixed Context Detected — Insufficient Evidence for Definitive TRUE/FALSE/MANIPULATED)"
-        )
+        overall_assessment = "FAKE (Outdated, Partial, or Misleading Framing Detected by Credible Sources)"
     else:
-        # UNVERIFIED or UNAVAILABLE: NEVER guess TRUE or FALSE from ML score alone!
-        manipulation_label = (
-            orig_comp.get("comparison_status", "NO_ORIGINAL_FOUND").replace("_", " ")
-        )
-        final_verdict = "UNVERIFIED"
-        final_short = "UNVERIFIED"
-        final_class = 3
-        overall_badge = "badge-blue"
-        final_confidence_pct = round(min(ml_conf, 55.0), 1) if ext_ok else round(min(ml_conf, 50.0), 1)
-        verdict_basis = "Insufficient Reliable Evidence (Never Guesses TRUE or FALSE Without Verification)"
-        if not ext_ok:
-            uncertainty_reason = (
-                "External verification sources could not be reached and no matching verified original report was found; "
-                f"statistical ML style alone leans {ml_pred_short} ({ml_conf:.1f}%), which is insufficient for factual verification."
+        # No matching external or reference report found -> resolve strictly to REAL or FAKE via ML + sensational check
+        manipulation_label = orig_comp.get("comparison_status", "NO_ORIGINAL_FOUND").replace("_", " ")
+        if sensational_cues >= 2 and ml_pred_short == "REAL":
+            final_verdict = "FAKE"
+            final_short = "FAKE"
+            final_class = 1
+            final_confidence_pct = round(max(ml_fake_pct, 65.0), 1)
+            verdict_basis = "Sensational Hoax Cue Detection & Statistical ML Analysis"
+            confidence_explanation = (
+                f"Classified as FAKE ({final_confidence_pct:.1f}%) due to multiple sensational/hoax linguistic markers with no credible corroboration."
             )
         else:
-            uncertainty_reason = (
-                "Reliable external sources neither confirmed nor disproved the central claims, and no matching original report was found "
-                f"(statistical ML style leans {ml_pred_short} at {ml_conf:.1f}%)."
+            final_verdict = "FAKE" if ml_pred_short == "FAKE" else "REAL"
+            final_short = final_verdict
+            final_class = 1 if final_verdict == "FAKE" else 0
+            final_confidence_pct = round(ml_conf, 1)
+            verdict_basis = "Calibrated Statistical ML Model (No Matching External/Reference Article Found)"
+            confidence_explanation = (
+                f"Confidence ({final_confidence_pct:.1f}%) reflects the statistical ML model ({ml_result.get('model_name', 'Combined Robust v3')}) "
+                "because no conflicting/supporting external article or original reference was matched."
             )
-        confidence_explanation = (
-            f"Confidence capped at {final_confidence_pct:.1f}% because neither external credible sources nor a matched "
-            f"original report verified or refuted the claims."
-        )
+        overall_badge = "badge-danger" if final_verdict == "FAKE" else "badge-green"
         overall_assessment = (
-            f"UNVERIFIED (Insufficient Reliable Evidence — ML style leans {ml_pred_short}, "
-            "but claims cannot be confirmed or disproved)"
+            f"{final_verdict} ({final_confidence_pct:.1f}% — Statistical ML Assessment; "
+            + ("No external contradiction or matching original found)" if ext_ok else "External verification unavailable offline)")
         )
 
     # 6 explicit multi-layer verification breakdown
@@ -2764,7 +2776,7 @@ def combine_ml_and_fact_verification(
         "final_class": final_class,
         "final_confidence_pct": final_confidence_pct,
         "confidence_score": final_confidence_pct,
-        "explanation": fv_result.get("status_message") or confidence_explanation,
+        "explanation": confidence_explanation if fv_status in ("UNVERIFIED", "UNAVAILABLE") else (fv_result.get("status_message") or confidence_explanation),
         "original_source": original_source_info,
         "specific_changes_detected": specific_changes_detected,
         "supporting_verification_sources": supporting_verification_sources,

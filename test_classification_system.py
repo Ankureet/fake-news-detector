@@ -59,20 +59,20 @@ def _mock_network_unavailable(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# 1. TRUE — Completely genuine news & harmless grammatical changes
+# 1. REAL — Completely genuine news & harmless grammatical changes
 # ---------------------------------------------------------------------------
-class TestTrueClassification:
-    def test_genuine_news_verbatim_against_original_is_true(self, monkeypatch):
+class TestRealClassification:
+    def test_genuine_news_verbatim_against_original_is_real(self, monkeypatch):
         _mock_network_unavailable(monkeypatch)
         orig = "The Reserve Bank of India kept the repo rate unchanged at 6.5 percent on Friday."
         fv = verify_article_facts(orig, reference_text=orig)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 84.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
         assert combined["original_source"] is not None
         assert combined["specific_changes_detected"] == []
 
-    def test_rewritten_paraphrased_genuine_news_returns_true_even_when_ml_says_fake(self, monkeypatch):
-        """Rewritten genuine news with different wording ('decided not to change' vs 'kept steady') must be TRUE."""
+    def test_rewritten_paraphrased_genuine_news_returns_real_even_when_ml_says_fake(self, monkeypatch):
+        """Rewritten genuine news with different wording ('decided not to change' vs 'kept steady') must be REAL."""
         claim_text = (
             "On Friday, the Reserve Bank of India decided not to change its benchmark lending rate, "
             "keeping it at 6.5 percent as price pressures moderated."
@@ -106,11 +106,11 @@ class TestTrueClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("FAKE", 12.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
         assert combined["manipulation_detected"] is False
 
-    def test_verified_true_news_is_never_overridden_by_auto_diff_wording_differences(self, monkeypatch):
-        """Even if a local/external snippet has wording differences, verified TRUE claims cannot be overridden to MANIPULATED."""
+    def test_verified_real_news_is_never_overridden_by_auto_diff_wording_differences(self, monkeypatch):
+        """Even if a local/external snippet has wording differences, verified REAL claims cannot be overridden to MANIPULATED."""
         claim_text = "ISRO launched the Aditya solar observation satellite from Sriharikota in September."
         rss_items = [
             {
@@ -163,11 +163,11 @@ class TestTrueClassification:
         )
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 85.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
         assert combined["manipulation_detected"] is False
 
-    def test_genuine_news_paraphrased_against_short_rss_headlines_is_true_not_manipulated(self, monkeypatch):
-        """Regression test: real news with extra details or paraphrasing vs short RSS headlines must be TRUE, not MANIPULATED."""
+    def test_genuine_news_paraphrased_against_short_rss_headlines_is_real_not_manipulated(self, monkeypatch):
+        """Regression test: real news with extra details or paraphrasing vs short RSS headlines must be REAL, not MANIPULATED."""
         claim_text = "Reserve Bank of India holds repo rate steady at 6.5 percent after policy meeting in Mumbai on Friday."
         rss_items = [
             {
@@ -198,9 +198,9 @@ class TestTrueClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 81.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
 
-    def test_genuine_news_with_prepositions_up_down_over_and_entity_summary_is_true_not_manipulated(self, monkeypatch):
+    def test_genuine_news_with_prepositions_up_down_over_and_entity_summary_is_real_not_manipulated(self, monkeypatch):
         """Regression test: common phrases ('up', 'over') or entity/country variations must not trigger MANIPULATED."""
         claim_text = "Prime Minister Modi met President Macron in Paris over clean energy cooperation up to 2030."
         rss_items = [
@@ -232,9 +232,9 @@ class TestTrueClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 82.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
 
-    def test_genuine_news_corroborated_by_multiple_credible_sources_is_true(self, monkeypatch):
+    def test_genuine_news_corroborated_by_multiple_credible_sources_is_real(self, monkeypatch):
         claim_text = "India's space agency ISRO successfully launched the Aditya solar observation satellite in September."
         rss_items = [
             {
@@ -265,7 +265,7 @@ class TestTrueClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("FAKE", 30.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
         assert len(combined["supporting_verification_sources"]) >= 2
 
     @pytest.mark.parametrize(
@@ -293,20 +293,20 @@ class TestTrueClassification:
             ),
         ],
     )
-    def test_genuine_news_with_harmless_grammatical_changes_is_true(self, monkeypatch, orig, edited):
+    def test_genuine_news_with_harmless_grammatical_changes_is_real(self, monkeypatch, orig, edited):
         _mock_network_unavailable(monkeypatch)
         fv = verify_article_facts(edited, reference_text=orig)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 75.0), fv)
-        assert combined["final_verdict"] == "TRUE"
+        assert combined["final_verdict"] == "REAL"
         assert combined["specific_changes_detected"] == []
 
 
 # ---------------------------------------------------------------------------
-# 2. FALSE — Fabricated / demonstrably incorrect news
+# 2. FAKE — Fabricated / demonstrably incorrect news
 # ---------------------------------------------------------------------------
-class TestFalseClassification:
-    def test_fabricated_claim_with_similar_debunk_headline_is_false_not_manipulated(self, monkeypatch):
-        """Regression test: a fabricated claim matched against a debunk headline must be FALSE, not MANIPULATED."""
+class TestFakeClassification:
+    def test_fabricated_claim_with_similar_debunk_headline_is_fake_not_manipulated(self, monkeypatch):
+        """Regression test: a fabricated claim matched against a debunk headline must be FAKE, not MANIPULATED."""
         claim_text = "NASA confirmed a giant asteroid will strike London next week."
         rss_items = [
             {
@@ -325,9 +325,9 @@ class TestFalseClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 75.0), fv)
-        assert combined["final_verdict"] == "FALSE"
+        assert combined["final_verdict"] == "FAKE"
 
-    def test_fabricated_article_no_original_source_contradicted_by_factcheck_is_false(self, monkeypatch):
+    def test_fabricated_article_no_original_source_contradicted_by_factcheck_is_fake(self, monkeypatch):
         claim_text = "World Health Organization declared drinking water is toxic to humans in 2024."
         rss_items = [
             {
@@ -346,9 +346,9 @@ class TestFalseClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 70.0), fv)
-        assert combined["final_verdict"] == "FALSE"
+        assert combined["final_verdict"] == "FAKE"
 
-    def test_fabricated_claim_refuted_by_credible_news_denials_is_false(self, monkeypatch):
+    def test_fabricated_claim_refuted_by_credible_news_denials_is_fake(self, monkeypatch):
         claim_text = "NASA confirmed a giant asteroid struck London on Tuesday causing total blackout."
         rss_items = [
             {
@@ -379,7 +379,7 @@ class TestFalseClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("FAKE", 25.0), fv)
-        assert combined["final_verdict"] == "FALSE"
+        assert combined["final_verdict"] == "FAKE"
 
     @pytest.mark.parametrize(
         "impossible_text",
@@ -389,11 +389,11 @@ class TestFalseClassification:
             "The scientist died in 1998 after being born in 2004.",
         ],
     )
-    def test_fabricated_impossible_timeline_no_original_is_false(self, monkeypatch, impossible_text):
+    def test_fabricated_impossible_timeline_no_original_is_fake(self, monkeypatch, impossible_text):
         _mock_network_unavailable(monkeypatch)
         fv = verify_article_facts(impossible_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 80.0), fv)
-        assert combined["final_verdict"] == "FALSE"
+        assert combined["final_verdict"] == "FAKE"
 
 
 # ---------------------------------------------------------------------------
@@ -495,27 +495,26 @@ class TestManipulatedClassification:
 
 
 # ---------------------------------------------------------------------------
-# 4. UNVERIFIED — Insufficient evidence (never guess TRUE or FALSE)
+# 4. Calibrated Fallback (No Evidence / Partial Context -> Strict REAL or FAKE)
 # ---------------------------------------------------------------------------
-class TestUnverifiedClassification:
-    def test_unfamiliar_news_with_no_sources_is_unverified_even_if_ml_says_fake(self, monkeypatch):
+class TestFallbackRealAndFakeClassification:
+    def test_unfamiliar_news_with_no_sources_falls_back_to_ml_fake(self, monkeypatch):
         _mock_network_evidence(monkeypatch, [])
         text = "A local municipal council in Kalyani discussed upgrading street lighting on Ward 4."
         fv = verify_article_facts(text)
-        # Even with 94% ML FAKE probability, absence of evidence MUST yield UNVERIFIED
         combined = combine_ml_and_fact_verification(_fake_ml_result("FAKE", 6.0), fv)
-        assert combined["final_verdict"] == "UNVERIFIED"
-        assert combined["uncertainty_reason"]
+        assert combined["final_verdict"] == "FAKE"
+        assert combined["uncertainty_reason"] is None
 
-    def test_offline_with_no_reference_is_unverified_never_true_or_false(self, monkeypatch):
+    def test_offline_with_no_reference_falls_back_to_ml_real(self, monkeypatch):
         _mock_network_unavailable(monkeypatch)
         text = "A regional cooperative bank announced an internal software upgrade for branch tellers."
         fv = verify_article_facts(text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("REAL", 92.0), fv)
-        assert combined["final_verdict"] == "UNVERIFIED"
-        assert combined["uncertainty_reason"]
+        assert combined["final_verdict"] == "REAL"
+        assert combined["uncertainty_reason"] is None
 
-    def test_partial_or_mixed_evidence_without_manipulation_is_unverified(self, monkeypatch):
+    def test_partial_or_outdated_evidence_without_manipulation_is_fake(self, monkeypatch):
         claim_text = "Global shipping costs jumped sharply this week due to port congestion."
         rss_items = [
             {
@@ -534,8 +533,8 @@ class TestUnverifiedClassification:
         _mock_network_evidence(monkeypatch, rss_items)
         fv = verify_article_facts(claim_text)
         combined = combine_ml_and_fact_verification(_fake_ml_result("FAKE", 5.0), fv)
-        assert combined["final_verdict"] == "UNVERIFIED"
-        assert combined["uncertainty_reason"]
+        assert combined["final_verdict"] == "FAKE"
+        assert combined["uncertainty_reason"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -556,15 +555,15 @@ class TestPipelineAndApiContract:
         assert any("500" in s for s in ents["statistics"])
         assert any("Pune" in n for n in ents["named_entities"])
 
-    def test_label_normalizer_maps_to_four_strict_labels(self):
-        assert flask_app_module._normalize_verdict_label("TRUE") == "TRUE"
-        assert flask_app_module._normalize_verdict_label("REAL") == "TRUE"
-        assert flask_app_module._normalize_verdict_label("FALSE") == "FALSE"
-        assert flask_app_module._normalize_verdict_label("FAKE") == "FALSE"
+    def test_label_normalizer_maps_to_three_strict_labels(self):
+        assert flask_app_module._normalize_verdict_label("TRUE") == "REAL"
+        assert flask_app_module._normalize_verdict_label("REAL") == "REAL"
+        assert flask_app_module._normalize_verdict_label("FALSE") == "FAKE"
+        assert flask_app_module._normalize_verdict_label("FAKE") == "FAKE"
         assert flask_app_module._normalize_verdict_label("MANIPULATED") == "MANIPULATED"
-        assert flask_app_module._normalize_verdict_label("UNVERIFIED") == "UNVERIFIED"
+        assert flask_app_module._normalize_verdict_label("UNVERIFIED") == "FAKE"
 
-    def test_api_predict_returns_required_fields_for_all_four_labels(self, monkeypatch):
+    def test_api_predict_returns_required_fields_for_all_three_labels(self, monkeypatch):
         _mock_network_unavailable(monkeypatch)
         client = flask_app_module.app.test_client()
 
@@ -584,7 +583,7 @@ class TestPipelineAndApiContract:
         assert data_m["original_source"] is not None
         assert len(data_m["specific_changes_detected"]) >= 1
 
-        # 2. TRUE via API (harmless grammar edit)
+        # 2. REAL via API (harmless grammar edit)
         resp_t = client.post(
             "/api/predict",
             json={
@@ -595,9 +594,9 @@ class TestPipelineAndApiContract:
         )
         assert resp_t.status_code == 200
         data_t = resp_t.get_json()
-        assert data_t["final_classification"] == "TRUE"
+        assert data_t["final_classification"] == "REAL"
 
-        # 3. UNVERIFIED via API (fact check disabled & no reference)
+        # 3. ML fallback via API when fact check is disabled (must return REAL or FAKE, never UNVERIFIED)
         resp_u = client.post(
             "/api/predict",
             json={
@@ -607,5 +606,5 @@ class TestPipelineAndApiContract:
         )
         assert resp_u.status_code == 200
         data_u = resp_u.get_json()
-        assert data_u["final_classification"] == "UNVERIFIED"
-        assert data_u["uncertainty_reason"]
+        assert data_u["final_classification"] in ("REAL", "FAKE")
+        assert data_u["uncertainty_reason"] is None

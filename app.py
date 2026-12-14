@@ -55,8 +55,15 @@ from gui.predictor import (
     predict_news_article,
     retrain_combined_model,
 )
+from gui.capstone_report_gen import generate_capstone_report_pdf
 from gui.report_gen import generate_pdf_report
-from gui.research_paper_gen import generate_6page_research_paper_pdf
+from gui.ppt_gen import generate_gui_presentation_pptx
+from gui.research_paper_gen import (
+    generate_6page_research_paper_doc,
+    generate_6page_research_paper_pdf,
+    generate_6page_research_paper_rtf,
+    generate_capstone_report_doc,
+)
 from gui.runner import ALLOWED_EXPERIMENTS, runner_manager
 from src.fact_verifier import combine_ml_and_fact_verification, verify_article_facts
 from src.live_news_updater import get_live_news_status, sync_live_verified_news_dataset
@@ -170,29 +177,25 @@ def _extract_uploaded_txt(file_storage) -> Tuple[Optional[str], Optional[str]]:
 
 
 def _normalize_verdict_label(label: Any) -> str:
-    """Normalizes legacy labels cleanly across the 4 verdicts: TRUE, FALSE, MANIPULATED, UNVERIFIED."""
+    """Normalizes legacy labels cleanly across the 3 verdicts: REAL, FAKE, MANIPULATED."""
     upper = str(label or "").strip().upper()
     if upper in ("MANIPULATED",):
         return "MANIPULATED"
-    if upper in ("UNVERIFIED",):
-        return "UNVERIFIED"
     if upper in ("TRUE", "REAL", "REAL NEWS", "0"):
-        return "TRUE"
-    if upper in ("FALSE", "FAKE", "FAKE NEWS", "1"):
-        return "FALSE"
+        return "REAL"
+    if upper in ("FALSE", "FAKE", "FAKE NEWS", "UNVERIFIED", "1"):
+        return "FAKE"
     if "MANIPULAT" in upper:
         return "MANIPULATED"
-    if "UNVERIF" in upper:
-        return "UNVERIFIED"
     if "REAL" in upper or "TRUE" in upper:
-        return "TRUE"
-    if "FALSE" in upper or "FAKE" in upper:
-        return "FALSE"
-    return upper or "UNVERIFIED"
+        return "REAL"
+    if "FALSE" in upper or "FAKE" in upper or "UNVERIF" in upper:
+        return "FAKE"
+    return upper or "FAKE"
 
 
 def _sanitize_prediction_history(hist: list) -> list:
-    """Normalizes session prediction history entries cleanly across all 4 verdicts."""
+    """Normalizes session prediction history entries cleanly across all 3 verdicts."""
     sanitized = []
     for entry in hist or []:
         if not isinstance(entry, dict):
@@ -516,30 +519,115 @@ def download_pdf_report():
 
 @app.route("/download/research-paper")
 def download_research_paper_pdf():
-    """Generates and serves the strictly 6-page IEEE-style research paper PDF."""
+    """Generates, persists, and serves the strictly 6-page IEEE-style research paper PDF."""
     try:
-        pdf_bytes = generate_6page_research_paper_pdf()
+        pdf_out = PROJECT_ROOT / "paper" / "research_paper_6pages.pdf"
+        pdf_bytes = generate_6page_research_paper_pdf(output_path=pdf_out)
         return Response(
             pdf_bytes,
             mimetype="application/pdf",
-            headers={"Content-Disposition": "attachment; filename=Ankureet_Cheema_Research_Paper_6Pages.pdf"},
+            headers={
+                "Content-Disposition": "attachment; filename=Ankureet_Cheema_Research_Paper_6Pages.pdf",
+                "Access-Control-Allow-Origin": "*",
+            },
         )
     except Exception as e:
         return jsonify({"error": f"Failed to generate 6-page research paper PDF: {str(e)}"}), 500
 
 
 @app.route("/download/research-paper-word")
-def download_research_paper_rtf():
-    """Serves the 6-page Word/WordPad-openable RTF research paper."""
-    rtf_path = PROJECT_ROOT / "paper" / "research_paper_6pages.rtf"
-    if not rtf_path.exists():
+def download_research_paper_doc():
+    """Generates, persists, and serves the 6-page Word (.doc) research paper with embedded screenshots."""
+    try:
+        doc_out = PROJECT_ROOT / "paper" / "Ankureet_Cheema_Research_Paper_6Pages.doc"
+        doc_bytes = generate_6page_research_paper_doc(output_path=doc_out)
+        return Response(
+            doc_bytes,
+            mimetype="application/msword",
+            headers={
+                "Content-Disposition": "attachment; filename=Ankureet_Cheema_Research_Paper_6Pages.doc",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+    except FileNotFoundError:
         abort(404)
-    return send_file(
-        rtf_path,
-        as_attachment=True,
-        download_name="Ankureet_Cheema_Research_Paper_6Pages.rtf",
-        mimetype="application/rtf",
-    )
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate 6-page Word (.doc) paper: {str(e)}"}), 500
+
+
+@app.route("/download/research-paper-rtf")
+def download_research_paper_rtf():
+    """Serves the 6-page Word-editable RTF research paper with embedded GUI screenshots."""
+    try:
+        rtf_bytes = generate_6page_research_paper_rtf()
+        return Response(
+            rtf_bytes,
+            mimetype="application/rtf",
+            headers={
+                "Content-Disposition": "attachment; filename=Ankureet_Cheema_Research_Paper_6Pages.rtf",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+    except FileNotFoundError:
+        abort(404)
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate 6-page Word (.rtf) paper: {str(e)}"}), 500
+
+
+@app.route("/download/capstone-report")
+def download_capstone_report_pdf():
+    """Generates, persists, and serves Capstone_Project1_Report_Fake_News_Robustness.pdf."""
+    try:
+        pdf_out = PROJECT_ROOT / "paper" / "Capstone_Project1_Report_Fake_News_Robustness.pdf"
+        pdf_bytes = generate_capstone_report_pdf(output_path=pdf_out)
+        return Response(
+            pdf_bytes,
+            mimetype="application/pdf",
+            headers={
+                "Content-Disposition": "attachment; filename=Capstone_Project1_Report_Fake_News_Robustness.pdf",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate Capstone Report (.pdf): {str(e)}"}), 500
+
+
+@app.route("/download/capstone-report-word")
+def download_capstone_report_doc():
+    """Generates, persists, and serves the Capstone Project-1 Report (.doc) rooted in the research paper."""
+    try:
+        doc_out = PROJECT_ROOT / "paper" / "Capstone_Project1_Report_Fake_News_Robustness.doc"
+        doc_bytes = generate_capstone_report_doc(output_path=doc_out)
+        return Response(
+            doc_bytes,
+            mimetype="application/msword",
+            headers={
+                "Content-Disposition": "attachment; filename=Capstone_Project1_Report_Fake_News_Robustness.doc",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+    except FileNotFoundError:
+        abort(404)
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate Capstone Word (.doc) report: {str(e)}"}), 500
+
+
+@app.route("/download/presentation")
+def download_presentation_pptx():
+    """Generates, persists, and serves the 9-slide Capstone & GUI PowerPoint (.pptx) presentation."""
+    try:
+        pptx_out = PROJECT_ROOT / "paper" / "Fake_News_Robustness_Capstone_9Slides.pptx"
+        pptx_bytes = generate_gui_presentation_pptx(output_path=pptx_out)
+        return Response(
+            pptx_bytes,
+            mimetype="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            headers={
+                "Content-Disposition": "attachment; filename=Fake_News_Robustness_Capstone_9Slides.pptx",
+                "Access-Control-Allow-Origin": "*",
+            },
+        )
+    except Exception as e:
+        return jsonify({"error": f"Failed to generate 9-slide PowerPoint (.pptx): {str(e)}"}), 500
 
 
 @app.errorhandler(500)
@@ -562,6 +650,34 @@ def handle_internal_server_error(err):
 # Main Runner
 # -----------------------------------------------------------------------------
 if __name__ == "__main__":
+    try:
+        generate_6page_research_paper_pdf(output_path=PROJECT_ROOT / "paper" / "research_paper_6pages.pdf")
+    except Exception as _pdf_err:
+        print(f"[Startup] Warning: Could not pre-generate research_paper_6pages.pdf: {_pdf_err}")
+    try:
+        generate_6page_research_paper_doc(
+            output_path=PROJECT_ROOT / "paper" / "Ankureet_Cheema_Research_Paper_6Pages.doc"
+        )
+    except Exception as _doc_err:
+        print(f"[Startup] Warning: Could not pre-generate Ankureet_Cheema_Research_Paper_6Pages.doc: {_doc_err}")
+    try:
+        generate_capstone_report_pdf(
+            output_path=PROJECT_ROOT / "paper" / "Capstone_Project1_Report_Fake_News_Robustness.pdf"
+        )
+    except Exception as _cap_pdf_err:
+        print(f"[Startup] Warning: Could not pre-generate Capstone_Project1_Report_Fake_News_Robustness.pdf: {_cap_pdf_err}")
+    try:
+        generate_capstone_report_doc(
+            output_path=PROJECT_ROOT / "paper" / "Capstone_Project1_Report_Fake_News_Robustness.doc"
+        )
+    except Exception as _cap_err:
+        print(f"[Startup] Warning: Could not pre-generate Capstone_Project1_Report_Fake_News_Robustness.doc: {_cap_err}")
+    try:
+        generate_gui_presentation_pptx(
+            output_path=PROJECT_ROOT / "paper" / "Fake_News_Robustness_Capstone_9Slides.pptx"
+        )
+    except Exception as _ppt_err:
+        print(f"[Startup] Warning: Could not pre-generate Fake_News_Robustness_Capstone_9Slides.pptx: {_ppt_err}")
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 5000))
     print(f"\n================================================================================")

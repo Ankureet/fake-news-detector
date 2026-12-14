@@ -643,8 +643,8 @@ def _classify_diff_op(
                 cat = "Quotation Alteration" if in_quote else "Action / Semantic Reversal"
                 return "substantive", cat, f"Meaning reversed ('{w1}' -> '{w2}')."
 
-    # 7. Substantive change inside a direct quotation (other than minor article/typo/contraction)
-    if in_quote:
+    # 7. Substantive change inside a direct quotation (strict on full reports; headline brevity allowed on insert/delete)
+    if in_quote and (is_full_report or tag == "replace"):
         if len(orig_non_punct) == 1 and len(sub_non_punct) == 1:
             w1, w2 = orig_non_punct[0].lower(), sub_non_punct[0].lower()
             if w1 in _MINOR_ARTICLES and w2 in _MINOR_ARTICLES:
@@ -941,22 +941,28 @@ def compare_against_original_source(
 
     orig_ents_seq = [
         t.lower() for t in orig_tokens
-        if len(t) >= 2 and t[0].isupper() and t.lower() not in _COMMON_SENTENCE_STARTERS
+        if len(t) >= 2 and t[0].isupper()
+        and t.lower() not in _COMMON_SENTENCE_STARTERS
+        and t.lower() not in _DATE_TIMELINE_WORDS
     ]
     sub_ents_seq = [
         t.lower() for t in sub_tokens
-        if len(t) >= 2 and t[0].isupper() and t.lower() not in _COMMON_SENTENCE_STARTERS
+        if len(t) >= 2 and t[0].isupper()
+        and t.lower() not in _COMMON_SENTENCE_STARTERS
+        and t.lower() not in _DATE_TIMELINE_WORDS
     ]
+    shared_orig_ents = [e for e in orig_ents_seq if e in sub_ents_seq][:2]
+    shared_sub_ents = [e for e in sub_ents_seq if e in orig_ents_seq][:2]
     has_swap_verb = bool({t.lower() for t in orig_tokens} & _ROLE_SWAP_VERBS)
-    if has_swap_verb and len(orig_ents_seq) >= 2 and len(sub_ents_seq) >= 2:
+    if has_swap_verb and len(shared_orig_ents) >= 2 and len(shared_sub_ents) >= 2:
         o_low_set = {t.lower() for t in orig_tokens}
         s_low_set = {t.lower() for t in sub_tokens}
         o_passive = ("by" in o_low_set) and bool(o_low_set & {"was", "were", "is", "are", "been"})
         s_passive = ("by" in s_low_set) and bool(s_low_set & {"was", "were", "is", "are", "been"})
-        if set(orig_ents_seq[:2]) == set(sub_ents_seq[:2]):
+        if set(shared_orig_ents) == set(shared_sub_ents):
             # Either active-to-active with swapped entities OR active-to-passive keeping the same entity order
-            if (orig_ents_seq[:2] != sub_ents_seq[:2] and o_passive == s_passive) or (
-                orig_ents_seq[:2] == sub_ents_seq[:2] and o_passive != s_passive
+            if (shared_orig_ents != shared_sub_ents and o_passive == s_passive) or (
+                shared_orig_ents == shared_sub_ents and o_passive != s_passive
             ):
                 categories_found.add("Statement / Role Reversal")
                 if substantive_count == 0:

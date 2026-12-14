@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification Framework for
+    Fake News Detection</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm 16mm 16mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #cbd5e1;
+      color: #1e293b;
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.48;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1b365d;
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 13px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .toolbar button {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .report-wrap {
+      max-width: 210mm;
+      margin: 20px auto 40px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-sheet {
+      background: #ffffff;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 16mm 17mm 16mm 17mm;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+      position: relative;
+    }
+
+    .page-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .hdr-run {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.4pt;
+      color: #64748b;
+      margin-bottom: 12pt;
+      border-bottom: 0.5pt solid #e2e8f0;
+      padding-bottom: 3pt;
+    }
+
+    .ftr-run {
+      margin-top: auto;
+      padding-top: 8pt;
+      border-top: 0.5pt solid #e2e8f0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.4pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cover-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      padding: 18mm 0 10mm 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .cover-title {
+      font-size: 19pt;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      line-height: 1.32;
+      max-width: 170mm;
+    }
+
+    .cover-dept {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.75;
+    }
+
+    .cover-meta {
+      font-size: 11.2pt;
+      line-height: 1.75;
+      color: #1e293b;
+    }
+
+    .lpu-badge {
+      border-top: 2px solid #94a3b8;
+      border-bottom: 2px solid #94a3b8;
+      padding: 12px 28px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      letter-spacing: 0.8px;
+      color: #475569;
+    }
+
+    h1.sec-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15.5pt;
+      font-weight: 700;
+      color: #1b365d;
+      border-bottom: 1.5pt solid #1b365d;
+      padding-bottom: 4pt;
+      margin: 10pt 0 9pt 0;
+    }
+
+    h2.sub-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 12.2pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 10pt 0 5pt 0;
+    }
+
+    h3.green-sub {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 10.4pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 9pt 0 4pt 0;
+    }
+
+    p {
+      font-size: 10.1pt;
+      text-align: justify;
+      margin: 0 0 7pt 0;
+    }
+
+    ul,
+    ol {
+      font-size: 9.8pt;
+      margin: 3pt 0 8pt 0;
+      padding-left: 17pt;
+      text-align: justify;
+    }
+
+    li {
+      margin-bottom: 3.5pt;
+    }
+
+    .top-navy-bar {
+      border-top: 3pt solid #1b365d;
+      padding-top: 9pt;
+      margin-bottom: 9pt;
+    }
+
+    .kicker {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #0f766e;
+      letter-spacing: 0.8pt;
+      text-transform: uppercase;
+      margin-bottom: 4pt;
+    }
+
+    .report-main-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 17.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.24;
+      margin: 0 0 4pt 0;
+    }
+
+    .report-subtitle {
+      font-size: 10.5pt;
+      color: #475569;
+      margin: 0 0 10pt 0;
+    }
+
+    .abstract-box {
+      background: #f1f5f9;
+      border-left: 3pt solid #0f766e;
+      padding: 9pt 11pt;
+      margin: 9pt 0 12pt 0;
+      font-size: 9.8pt;
+      line-height: 1.44;
+      text-align: justify;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 0.75pt solid #cbd5e1;
+      padding: 5.5pt 10pt;
+      margin: 5pt 0 7pt 0;
+      text-align: center;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-style: italic;
+      font-size: 9.8pt;
+    }
+
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5pt 0 10pt 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.6pt;
+      line-height: 1.32;
+    }
+
+    table.ref-table th {
+      background: #1b365d;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 5.5pt 6.5pt;
+      border: 0.5pt solid #cbd5e1;
+    }
+
+    table.ref-table td {
+      padding: 5pt 6.5pt;
+      border: 0.5pt solid #cbd5e1;
+      vertical-align: top;
+      color: #1e293b;
+    }
+
+    table.ref-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .meta-table td {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.2pt;
+    }
+
+    .meta-lbl {
+      font-weight: 700;
+      color: #1b365d;
+      background: #f8fafc;
+      width: 22%;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .toc-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.8pt;
+      padding: 3.6pt 0;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+
+    .toc-main {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 3pt;
+    }
+
+    .toc-sub1 {
+      padding-left: 18pt;
+    }
+
+    .toc-sub2 {
+      padding-left: 36pt;
+      font-size: 9.3pt;
+    }
+
+    .diagram-frame {
+      border: 0.75pt solid #cbd5e1;
+      padding: 8pt;
+      margin: 6pt 0 10pt 0;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .diagram-cap {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9pt;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 5pt;
+    }
+
+    .shot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7pt;
+      margin: 4pt 0;
+    }
+
+    .shot-card {
+      border: 0.75pt solid #cbd5e1;
+      background: #f8fafc;
+      padding: 5pt;
+      text-align: center;
+    }
+
+    .shot-card-wide {
+      grid-column: span 2;
+    }
+
+    .shot-card img {
+      max-width: 100%;
+      max-height: 48mm;
+      width: auto;
+      height: auto;
+      border: 0.5pt solid #94a3b8;
+      display: block;
+      margin: 0 auto 4pt auto;
+    }
+
+    .shot-card-wide img {
+      max-height: 68mm;
+    }
+
+    .shot-cap {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.3pt;
+      color: #334155;
+      text-align: left;
+      line-height: 1.3;
+    }
+
+    .tbl-label {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 6pt 0 2.5pt 0;
+    }
+
+    code {
+      font-family: "Consolas", monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1pt 3pt;
+      border-radius: 2pt;
+    }
+
+    @media print {
+
+      html,
+      body {
+        background: #ffffff;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .report-wrap {
+        margin: 0;
+        gap: 0;
+      }
+
+      .page-sheet {
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="toolbar">
+    <span><strong>Capstone Project-1 Technical Report</strong> &bull; Base: Research Paper (Ankureet Cheema)</span>
+    <div class="toolbar-actions">
+      <button onclick="downloadReportPdf()" style="background:#0f766e;">Download Report (.pdf)</button>
+      <button onclick="downloadReportWord()" style="background:#334155;">Download Word (.doc)</button>
+      <button onclick="window.print()" style="background:#2563eb;">Print / Save as PDF</button>
+    </div>
+  </div>
+  <script>
+    async function downloadReportPdf() {
+      const urls = [
+        "Capstone_Project1_Report_Fake_News_Robustness.pdf",
+        "http://127.0.0.1:5000/download/capstone-report",
+        "http://localhost:5000/download/capstone-report"
+      ];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u);
+          if (r.ok && (r.headers.get("content-type") || "").includes("pdf")) {
+            const b = await r.blob();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(b);
+            a.download = "Capstone_Project1_Report_Fake_News_Robustness.pdf";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            return;
+          }
+        } catch (_) { }
+      }
+      window.print();
+    }
+
+    async function downloadReportWord() {
+      const urls = [
+        "Capstone_Project1_Report_Fake_News_Robustness.doc",
+        "http://127.0.0.1:5000/download/capstone-report-word",
+        "http://localhost:5000/download/capstone-report-word"
+      ];
+      for (const u of urls) {
+        try {
+          const r = await fetch(u);
+          if (r.ok) {
+            const b = await r.blob();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(b);
+            a.download = "Capstone_Project1_Report_Fake_News_Robustness.doc";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(a.href);
+            return;
+          }
+        } catch (_) { }
+      }
+      alert("Start the Flask server (python app.py) to export the embedded Word (.doc) Capstone report.");
+    }
+  </script>
+
+  <div class="report-wrap">
+
+    <!-- =================================================================== -->
+    <!-- COVER PAGE                                                          -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="cover-center">
+        <div>
+          <div class="cover-title">A ROBUSTNESS EVALUATION AND EVIDENCE-BASED FOUR-CLASS VERIFICATION FRAMEWORK FOR FAKE
+            NEWS DETECTION</div>
+          <div class="cover-dept" style="margin-top: 28pt;">
+            School of Computer Science and Engineering<br />
+            Lovely Professional University
+          </div>
+        </div>
+
+        <div class="cover-meta">
+          <p style="text-align:center;"><em>Submitted by</em></p>
+          <p style="text-align:center;">
+            <strong>Ankureet Cheema</strong><br />
+            <em>Registration Number: 12327118</em>
+          </p>
+          <p style="text-align:center; margin-top: 22pt;">
+            <em>Submitted to</em><br />
+            <strong>Parambir Singh</strong>
+          </p>
+        </div>
+
+        <div style="margin-top: 12pt; text-align: center;">
+          <img src="screenshots/lpu_logo.png"
+            onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='https://upload.wikimedia.org/wikipedia/en/3/3a/Lovely_Professional_University_logo.png'; }"
+            alt="Lovely Professional University Logo"
+            style="max-width: 280px; max-height: 115px; width: auto; height: auto; display: block; margin: 0 auto;" />
+          <div
+            style="margin-top: 4pt; font-family: Georgia, serif; font-size: 9.5pt; font-style: italic; color: #3a3024;">
+            Transforming Education Transforming India
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- INDEX PAGE (i)                                                      -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title"
+        style="font-size: 19pt; border-bottom: 2pt solid #1b365d; width: fit-content; padding-right: 16pt;">Index</h1>
+
+      <div class="toc-row"
+        style="font-weight:700; color:#1b365d; border-bottom: 1pt solid #94a3b8; margin-bottom: 5pt;">
+        <span>Section</span><span>Page No.</span>
+      </div>
+      <div class="toc-row toc-main"><span>Acknowledgement</span><span>ii</span></div>
+      <div class="toc-row toc-main"><span>1 &nbsp;&nbsp; Introduction</span><span>2</span></div>
+      <div class="toc-row toc-sub1"><span>1.1 &nbsp;&nbsp; Objective of the Project</span><span>2</span></div>
+      <div class="toc-row toc-sub1"><span>1.2 &nbsp;&nbsp; Description of the Project</span><span>3</span></div>
+      <div class="toc-row toc-sub1"><span>1.3 &nbsp;&nbsp; Scope of the Project</span><span>4</span></div>
+      <div class="toc-row toc-sub2"><span>1.3.1 &nbsp;&nbsp; Use Case Model</span><span>4</span></div>
+      <div class="toc-row toc-main"><span>2 &nbsp;&nbsp; System Description</span><span>6</span></div>
+      <div class="toc-row toc-sub1"><span>2.1 &nbsp;&nbsp; Customer/User Profiles</span><span>6</span></div>
+      <div class="toc-row toc-sub1"><span>2.2 &nbsp;&nbsp; Assumptions and Dependencies</span><span>6</span></div>
+      <div class="toc-row toc-sub1"><span>2.3 &nbsp;&nbsp; Functional Requirements</span><span>7</span></div>
+      <div class="toc-row toc-sub1"><span>2.4 &nbsp;&nbsp; Non-Functional Requirements</span><span>8</span></div>
+      <div class="toc-row toc-main"><span>3 &nbsp;&nbsp; Design</span><span>9</span></div>
+      <div class="toc-row toc-sub1"><span>3.1 &nbsp;&nbsp; System Design &amp; Mathematical
+          Formulation</span><span>9</span></div>
+      <div class="toc-row toc-sub2"><span>3.1.1 &nbsp;&nbsp; Empirical Validation &amp; Live Console
+          Views</span><span>10</span></div>
+      <div class="toc-row toc-sub2"><span>3.1.2 &nbsp;&nbsp; E-R Diagram</span><span>11</span></div>
+      <div class="toc-row toc-sub2"><span>3.1.3 &nbsp;&nbsp; Data Flow Diagrams (DFDs)</span><span>12</span></div>
+      <div class="toc-row toc-sub1"><span>3.2 &nbsp;&nbsp; Database &amp; Artifact Schema Design</span><span>13</span>
+      </div>
+      <div class="toc-row toc-main"><span>4 &nbsp;&nbsp; Scheduling and Estimates</span><span>14</span></div>
+      <div class="toc-row toc-sub1"><span>4.1 &nbsp;&nbsp; Development Methodology &amp; WBS
+          Schedule</span><span>14</span></div>
+      <div class="toc-row toc-sub1"><span>4.2 &nbsp;&nbsp; Effort and Resource Estimation</span><span>15</span></div>
+      <div class="toc-row toc-sub1"><span>4.3 &nbsp;&nbsp; Risk Management and Conclusion</span><span>16</span></div>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>i</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ACKNOWLEDGEMENT PAGE (ii)                                           -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title"
+        style="font-size: 19pt; border-bottom: 2pt solid #1b365d; width: fit-content; padding-right: 16pt;">
+        Acknowledgement</h1>
+
+      <p>I would like to express my sincere gratitude to my project supervisor, <strong>Parambir Singh</strong>, for
+        valuable guidance, constant encouragement, and constructive feedback throughout the preparation of this Capstone
+        Project-1 report on <strong>A Robustness Evaluation and Evidence-Based Four-Class Verification Framework for
+          Fake News Detection</strong>. Their insights helped refine both the shift-ladder experimental design and the
+        evidence-first architecture.</p>
+
+      <p>I am thankful to the <strong>School of Computer Science and Engineering, Lovely Professional
+          University</strong>, for providing the academic environment, computing infrastructure, and research resources
+        that made this project possible. I also extend gratitude to all faculty members whose instruction established
+        the engineering foundation behind this work.</p>
+
+      <p>I am deeply grateful to my family and peers for their steady motivation, discussions, and patience during
+        dataset preparation, audit tooling, verification logic development, and documentation.</p>
+
+      <p>Finally, I thank everyone who directly or indirectly contributed toward completing this technical report.</p>
+
+      <div style="margin-top: auto; padding-top: 36pt; font-family: 'Segoe UI', Arial, sans-serif;">
+        <div style="font-weight: 700; color: #1b365d; margin-bottom: 8pt;">Submitted By</div>
+        <div><strong>Ankureet Cheema</strong></div>
+        <div style="color: #475569; font-size: 9.5pt;">Registration Number: [Registration Number]</div>
+        <div style="color: #475569; font-size: 9.5pt;">Email: ankureetkaur@gmail.com</div>
+      </div>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>ii</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: TECHNICAL REPORT HEADER & OVERVIEW                          -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="top-navy-bar">
+        <div class="kicker">CAPSTONE PROJECT-1 TECHNICAL REPORT</div>
+        <div class="report-main-title">A Robustness Evaluation and Evidence-Based Four-Class Verification Framework for
+          Fake News Detection</div>
+        <div class="report-subtitle">Progressive Shift Protocols (R0&ndash;R3), Bias Diagnostics, Live Four-Class
+          Verification, and System Design</div>
+      </div>
+
+      <table class="ref-table meta-table">
+        <tbody>
+          <tr>
+            <td class="meta-lbl">Student Name</td>
+            <td>Ankureet Cheema</td>
+            <td class="meta-lbl">Registration / Roll No.</td>
+            <td>[Registration Number]</td>
+          </tr>
+          <tr>
+            <td class="meta-lbl">Program / Branch</td>
+            <td>CSE / B.Tech</td>
+            <td class="meta-lbl">Academic Term</td>
+            <td>[Academic Term]</td>
+          </tr>
+          <tr>
+            <td class="meta-lbl">Project Supervisor</td>
+            <td>Parambir Singh</td>
+            <td class="meta-lbl">Department / Institution</td>
+            <td>CSE / Lovely Professional University</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="abstract-box">
+        <strong>Abstract:</strong> Fake news classifiers often appear strong when examples from one combined pool are
+        split at random for testing, yet their reliability collapses once deployed on unfamiliar stories. Sharing
+        speakers or breaking-news threads across training and evaluation lets text models lean on familiar names and
+        topic clues instead of spotting false claims. This Capstone Project-1 report builds directly on our research
+        paper&rsquo;s structured evaluation suite and companion Flask web application designed to measure how sharply
+        accuracy falls once those easy shortcuts are blocked across four data splits (<strong>R0&ndash;R3</strong>) on
+        <strong>LIAR</strong> (12,836 short PolitiFact claims) and <strong>PHEME</strong> (1,705 annotated tweets
+        spanning nine breaking incidents between August 2014 and March 2015). Before model fitting, a unified
+        preprocessing routine normalizes Unicode, expands shortened negatives, masks URLs and mentions, groups duplicate
+        phrasing via Disjoint Set Union, and audits source skew&mdash;uncovering nine identical LIAR statements crossing
+        split lines and strong speaker concentration. Isolating speakers in LIAR (<strong>R1</strong>) leaves Macro-F1
+        nearly unchanged (0.6167 down to 0.6124), whereas PHEME event holdout (<strong>R2</strong>) and forward time
+        ordering (<strong>R3</strong>) drop random-split performance from 0.8749 to 0.5051 and 0.4219, with fake recall
+        falling to 0.1097. Because static word scores alone cannot verify current events or spot tampered facts, the
+        live console at <code>/test-article</code> pairs the <code>Combined Robust v3</code> multi-domain ensemble
+        (0.7027 validation Macro-F1) with live publisher checks and side-by-side comparison to emit strictly one of four
+        decisions: <strong>TRUE</strong>, <strong>FALSE</strong>, <strong>MANIPULATED</strong>, or
+        <strong>UNVERIFIED</strong>.
+      </div>
+
+      <h2 class="sub-title">Report Contents Overview</h2>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width: 14%;">Section</th>
+            <th>Title &amp; Coverage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><strong>Introduction</strong> &mdash; Research Motivation, Project Objectives (OBJ-01&ndash;OBJ-05),
+              Operational Scope, Use Case Model</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><strong>System Description</strong> &mdash; User Profiles, Assumptions &amp; Dependencies, Functional
+              (FR-01&ndash;FR-18) &amp; Non-Functional Requirements</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><strong>Design</strong> &mdash; Four-Tier Architecture, Research Paper Empirical Validation &amp; Live
+              GUI Screenshots, E-R Diagram, Level 0/1/2 DFDs, Schema Specs</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><strong>Scheduling &amp; Estimates</strong> &mdash; Agile-Hybrid Methodology, 16-Week WBS, 480-Hour
+              Effort Plan, Cost Template, Risk Matrix &amp; Conclusion</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>1</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 2: 1. INTRODUCTION & 1.1 OBJECTIVES                            -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title">1. Introduction</h1>
+      <h2 class="sub-title">1.1 Objective of the Project</h2>
+      <p>Standard practice in automated fact checking gathers labeled posts into a single table, draws a random
+        twenty-percent holdout, and treats the resulting accuracy as proof of deployment readiness. That shortcut relies
+        on an unrealistic premise: that next month&rsquo;s newsroom copy and crisis rumors will reuse yesterday&rsquo;s
+        phrasing. When both training and test sets share recurring speakers or posts from the same breaking story,
+        linear models score high mainly by memorizing names and incident words [4], [5].</p>
+      <p>Static archival classifiers also exhibit two practical blind spots during real news verification: they cannot
+        inspect live news wires to check whether an event occurred today, and they cannot distinguish an intact
+        authentic story from a tampered clone where a rupee figure, year, quote, entity, or outcome was altered. This
+        capstone system addresses both the measurement gap and the verification gap.</p>
+
+      <h3 class="green-sub">Primary Objectives</h3>
+      <ul>
+        <li><strong>Unified Ingestion &amp; Cleanup:</strong> Map LIAR (12,836 statements) and PHEME (1,705 tweets) into
+          one 14-column schema (seed 42), repair Unicode text, expand shortened negations so negative words stay
+          countable, mask links/handles to <code>[URL]</code> and <code>[USER]</code>, and cluster duplicates via
+          Disjoint Set Union.</li>
+        <li><strong>Automated Bias &amp; Leakage Diagnostics:</strong> Quantify duplicate crossover across splits,
+          speaker concentration (entropy, HHI, Gini, &chi;<sup>2</sup>, Cram&eacute;r&rsquo;s <em>V</em>), topic
+          divergence (JSD), and skewed PMI tokens.</li>
+        <li><strong>Progressive Shift-Ladder Protocols (R0&ndash;R3):</strong> Enforce clustered random (R0), unseen
+          speakers (R1), unseen crises (R2), and chronological past-to-future evaluation (R3) with zero-overlap guards.
+        </li>
+        <li><strong>Multi-Domain Ensemble &amp; Attribution:</strong> Combine word (1&ndash;3) TF-IDF, character
+          (3&ndash;5) TF-IDF, and 14 stylistic cues inside <code>Combined Robust v3</code> (0.7027 validation Macro-F1)
+          with top-8 feature drivers.</li>
+        <li><strong>Four-Class Live Forensic Console (<code>/test-article</code>):</strong> Pair trained predictions
+          with live five-tier source checking and original-article diffing to return <strong>TRUE</strong>,
+          <strong>FALSE</strong>, <strong>MANIPULATED</strong>, or <strong>UNVERIFIED</strong>.</li>
+      </ul>
+
+      <h3 class="green-sub">Secondary and Engineering Objectives</h3>
+      <ul>
+        <li><strong>Protect Verified Genuine News:</strong> Ensure paraphrased or reworded stories corroborated by
+          credible wires resolve to <strong>TRUE</strong> and are never overwritten by text-diff heuristics.</li>
+        <li><strong>Zero Guessing Under Uncertainty:</strong> Return <strong>UNVERIFIED</strong> whenever credible proof
+          is absent or offline feeds are unreachable rather than forcing labels from word probabilities alone.</li>
+        <li><strong>Reproducible Flask Dashboard:</strong> Serve 11 research views powered strictly by persisted
+          JSON/CSV artifacts and lock-guarded background experiment runs.</li>
+      </ul>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Objective ID</th>
+            <th>Focus Area</th>
+            <th>Target Capability</th>
+            <th>Verification Metric</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OBJ-01</strong></td>
+            <td>Leakage Isolation</td>
+            <td>DSU clustering &amp; zero-overlap enforcement across R1&ndash;R3.</td>
+            <td>0 shared speakers (R1), 0 shared events (R2), strict UTC chronology (R3).</td>
+          </tr>
+          <tr>
+            <td><strong>OBJ-02</strong></td>
+            <td>Bias Auditing</td>
+            <td>Automated audit of leaks, speaker skew, JSD &amp; PMI words.</td>
+            <td>Persisted diagnostics across 12,836 LIAR &amp; 1,705 PHEME rows.</td>
+          </tr>
+          <tr>
+            <td><strong>OBJ-03</strong></td>
+            <td>Multi-Domain Model</td>
+            <td>Word+Char TF-IDF + 14 cues soft-voting ensemble (v3).</td>
+            <td>Validation Macro-F1 &ge; 0.70 (0.7027 achieved; 0.7077 accuracy).</td>
+          </tr>
+          <tr>
+            <td><strong>OBJ-04</strong></td>
+            <td>Manipulation Diff</td>
+            <td>Detect factual/numeric/date/quote edits vs. harmless rewrites.</td>
+            <td>Verified edits &rarr; MANIPULATED; grammar/order edits &rarr; TRUE.</td>
+          </tr>
+          <tr>
+            <td><strong>OBJ-05</strong></td>
+            <td>Evidence Verdicts</td>
+            <td>Five-tier live lookup mapping strictly to 4 clear labels.</td>
+            <td>Corroborated &rarr; TRUE; refuted &rarr; FALSE; altered &rarr; MANIPULATED; sparse &rarr; UNVERIFIED.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>2</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 3: 1.2 DESCRIPTION OF THE PROJECT                              -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">1.2 Description of the Project</h2>
+      <p>The proposed system&mdash;rooted directly in our research paper&mdash;pairs a systematic benchmark stress
+        ladder with an interactive Python/Flask web platform (<code>app.py</code>). Rather than reporting a single
+        inflated accuracy metric, it documents how linear text models behave as familiarity cues are peeled away layer
+        by layer, and then bridges those weaknesses online with external evidence verification.</p>
+
+      <p>Across experiments, both datasets are mapped into identical 14-column structures under fixed random seed
+        <code>42</code>: <strong>LIAR</strong> provides 12,836 political claims binarized per Wang&rsquo;s rule [1],
+        while <strong>PHEME</strong> contributes 1,705 timestamped crisis source tweets across nine incidents spanning
+        229.85 days [2], [3]. Every baseline uses an identical TF-IDF (unigrams + bigrams, <code>min_df = 2</code>, L2
+        norm) and balanced Logistic Regression pipeline (<code>src/models_lr.py</code>), tuning regularization
+        <em>C</em> strictly on Validation Macro-F1 before touching Test once. Crucially, LIAR scores are never compared
+        raw against PHEME; each protocol measures relative Macro-F1 drop against its own R0 baseline.</p>
+
+      <p>On the live console (<code>/test-article</code> and <code>/api/predict</code>), incoming text or uploaded
+        <code>.txt</code> files flow through six coordinated checks: (1) <code>Combined Robust v3</code> extracts its
+        top eight influential tokens; (2) semantic alignment compares submitted text against any pasted original, cached
+        story, or fetched wire headline; (3) logic validators scan for negated contradictions or impossible timelines;
+        (4) structured entity extraction matches actors, years, rupee/dollar amounts, and direct quotes; (5) five-tier
+        live lookup queries government portals, WHO/UN agencies, wire desks (Reuters, BBC, AP, PTI), fact-checkers
+        (Snopes, AltNews), and Wikipedia/CrossRef; and (6) evidence calibration resolves one clean verdict:
+        <strong>TRUE</strong>, <strong>FALSE</strong>, <strong>MANIPULATED</strong>, or <strong>UNVERIFIED</strong>.</p>
+
+      <h3 class="green-sub">Core Functional Pillars</h3>
+      <ol>
+        <li><strong>Canonical Ingestion &amp; DSU Deduplication (<code>src/preprocessing.py</code>):</strong> Normalizes
+          Unicode, expands shortened negatives (e.g., <code>didn't &rarr; did not</code>), replaces URLs/mentions, and
+          links duplicates across 12,808 LIAR clusters and 1,641 PHEME clusters.</li>
+        <li><strong>Dataset Audit &amp; Bias Suite:</strong> Computes cross-split exact leaks (17 within-train, 9
+          cross-split in LIAR), speaker concentration, &chi;<sup>2</sup> dependence (649.73, <em>V</em> = 0.3724), topic
+          JSD (0.0125), and PMI lexicons.</li>
+        <li><strong>Progressive Evaluation Ladder (R0&ndash;R3):</strong> Runs clustered random, unseen speaker, unseen
+          event, and forward chronological evaluations verifying zero overlap.</li>
+        <li><strong>Combined Robust Ensemble (<code>combined_robust_v3</code>):</strong> Soft-voting combination of
+          Logistic Regression, Calibrated Linear SVC, and Complement Naive Bayes trained leak-free on 7,597 rows (0.7027
+          Val Macro-F1).</li>
+        <li><strong>Original-Source Diff &amp; Manipulation Detector
+            (<code>src/manipulation_detector.py</code>):</strong> Flags tampered numbers, dates, polarity reversals,
+          entities, and quotes while ignoring harmless grammar, contraction, spelling, or voice edits.</li>
+        <li><strong>Five-Tier Evidence Verifier &amp; Dashboard (<code>src/fact_verifier.py</code>,
+            <code>app.py</code>):</strong> Queries credible live feeds, persists synced news, and exposes summary cards,
+          confusion tables, and PDF/Word (<code>.doc</code>, <code>.rtf</code>) exports.</li>
+      </ol>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>3</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 4: 1.3 SCOPE & 1.3.1 USE CASE ACTORS                           -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">1.3 Scope of the Project</h2>
+      <p>Clear project boundaries ensure deterministic benchmark reproducibility alongside reliable real-time article
+        verification within the Capstone engineering lifecycle.</p>
+
+      <h3 class="green-sub">In-Scope Capabilities</h3>
+      <ul>
+        <li><strong>Reproducible R0&ndash;R3 &amp; v3 Pipelines:</strong> Deterministic training, regularization sweeps,
+          confusion matrix logging, and overlap checks for LIAR and PHEME.</li>
+        <li><strong>Interactive 4-Class Verification Console (<code>/test-article</code>):</strong> Accepts pasted text
+          or <code>.txt</code> files, optional reference articles, displays top-8 token attributions, side-by-side
+          diffs, Tier 1&ndash;5 URLs, and 10-entry session history.</li>
+        <li><strong>Cross-Protocol Stress Comparison:</strong> Concurrent testing of an input across saved R0, R1, R2,
+          and R3 pipelines directly from the UI.</li>
+        <li><strong>Live RSS Sync &amp; Academic Report Exports:</strong> Automated live news synchronization
+          (<code>/api/sync-live-news</code>), 6-page IEEE-style PDF/Word (<code>.doc</code>, <code>.rtf</code>) paper
+          export, and this Capstone report.</li>
+      </ul>
+
+      <h3 class="green-sub">Out-of-Scope Boundaries</h3>
+      <ul>
+        <li><strong>Multimedia Manipulation Forensics:</strong> Image/video deepfakes and audio spoofing are outside
+          current text-first scope.</li>
+        <li><strong>Mandatory Paid Search APIs:</strong> Commercial search keys are optional; core retrieval runs
+          zero-key via RSS, CrossRef, and Wikipedia APIs.</li>
+        <li><strong>Dense Transformer Fine-Tuning (Phase R4):</strong> BERT/RoBERTa benchmarking and cross-corpus
+          LIAR&harr;PHEME transfer are scheduled as future extensions.</li>
+      </ul>
+
+      <h2 class="sub-title">1.3.1 Use Case Model</h2>
+      <p>The Use Case Model defines formal interactions between human operators, research analysts, administrators, and
+        automated verification engines.</p>
+
+      <h3 class="green-sub">Primary System Actors</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Actor</th>
+            <th>Actor Type</th>
+            <th>Role and Primary Responsibilities</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>News Analyst / Reader</strong></td>
+            <td>Primary Human</td>
+            <td>Submits news text or <code>.txt</code> uploads, optionally supplies reference reports, reviews 4-class
+              verdicts, diffs, sources, and R0&ndash;R3 checks.</td>
+          </tr>
+          <tr>
+            <td><strong>ML Researcher</strong></td>
+            <td>Primary Human</td>
+            <td>Inspects dataset bias/leakage audits, executes R0&ndash;R3 evaluations, analyzes Macro-F1 drops, and
+              exports papers/metrics.</td>
+          </tr>
+          <tr>
+            <td><strong>System Administrator</strong></td>
+            <td>Primary Human</td>
+            <td>Triggers live RSS synchronization, retrains Combined Robust v3 safely, and monitors background run logs.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>ML &amp; Five-Tier Engine</strong></td>
+            <td>Secondary System</td>
+            <td>Runs <code>clean_text_statement</code>, v3 ensemble inference, manipulation diffing, timeline checks,
+              and Tier 1&ndash;5 live retrieval.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>4</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 5: FIGURE 1.1 USE CASE DIAGRAM & SPECIFICATIONS                -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 700 315" width="100%" style="max-height: 82mm;" xmlns="http://www.w3.org/2000/svg"
+          font-family="Segoe UI, Arial, sans-serif">
+          <rect x="135" y="10" width="380" height="292" rx="6" fill="#f8fafc" stroke="#1b365d" stroke-width="1.8" />
+          <text x="325" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#1b365d">Fake News Robustness
+            &amp; Four-Class Verification System</text>
+
+          <circle cx="55" cy="70" r="12" fill="none" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="82" x2="55" y2="112" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="38" y1="92" x2="72" y2="92" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="112" x2="42" y2="132" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="112" x2="68" y2="132" stroke="#1e293b" stroke-width="1.5" />
+          <text x="55" y="147" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">News Analyst</text>
+
+          <circle cx="55" cy="198" r="12" fill="none" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="210" x2="55" y2="240" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="38" y1="220" x2="72" y2="220" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="240" x2="42" y2="260" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="55" y1="240" x2="68" y2="260" stroke="#1e293b" stroke-width="1.5" />
+          <text x="55" y="275" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">ML
+            Researcher</text>
+
+          <rect x="552" y="54" width="134" height="44" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5" />
+          <text x="619" y="72" text-anchor="middle" font-size="8.5" fill="#0f766e">&lt;&lt;system&gt;&gt;</text>
+          <text x="619" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">Tier 1&ndash;5
+            &amp; ML Engine</text>
+
+          <circle cx="619" cy="198" r="12" fill="none" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="619" y1="210" x2="619" y2="240" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="602" y1="220" x2="636" y2="220" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="619" y1="240" x2="606" y2="260" stroke="#1e293b" stroke-width="1.5" />
+          <line x1="619" y1="240" x2="632" y2="260" stroke="#1e293b" stroke-width="1.5" />
+          <text x="619" y="275" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">System
+            Admin</text>
+
+          <g fill="#ffffff" stroke="#1b365d" stroke-width="1.2">
+            <ellipse cx="325" cy="54" rx="134" ry="14" />
+            <ellipse cx="325" cy="88" rx="134" ry="14" />
+            <ellipse cx="325" cy="122" rx="134" ry="14" />
+            <ellipse cx="325" cy="156" rx="134" ry="14" />
+            <ellipse cx="325" cy="190" rx="134" ry="14" />
+            <ellipse cx="325" cy="224" rx="134" ry="14" />
+            <ellipse cx="325" cy="258" rx="134" ry="14" />
+            <ellipse cx="325" cy="288" rx="134" ry="13" />
+          </g>
+          <g text-anchor="middle" font-size="8.6" fill="#0f172a">
+            <text x="325" y="57">UC-01: Submit News / .txt for 4-Class Verdict</text>
+            <text x="325" y="91">UC-02: Compare Original Source vs. Edited Text</text>
+            <text x="325" y="125">UC-03: Compare All 4 Splits (R0&ndash;R3) on Input</text>
+            <text x="325" y="159">UC-04: Query Tier 1&ndash;5 Publishers &amp; Fact-Checks</text>
+            <text x="325" y="193">UC-05: Inspect LIAR / PHEME Bias &amp; Leakage Audits</text>
+            <text x="325" y="227">UC-06: Run &amp; Monitor R0&ndash;R3 Evaluation Jobs</text>
+            <text x="325" y="261">UC-07: Export 6-Page PDF / Word (.doc) Paper</text>
+            <text x="325" y="291">UC-08: Sync Live Feeds &amp; Retrain Combined v3</text>
+          </g>
+          <g stroke="#475569" stroke-width="1">
+            <line x1="75" y1="82" x2="191" y2="54" />
+            <line x1="75" y1="90" x2="191" y2="88" />
+            <line x1="75" y1="98" x2="191" y2="122" />
+            <line x1="75" y1="214" x2="191" y2="190" />
+            <line x1="75" y1="224" x2="191" y2="224" />
+            <line x1="75" y1="234" x2="191" y2="258" />
+            <line x1="459" y1="258" x2="598" y2="215" />
+            <line x1="459" y1="288" x2="598" y2="228" />
+          </g>
+          <g stroke="#0f766e" stroke-width="1" stroke-dasharray="4,3">
+            <line x1="459" y1="54" x2="552" y2="70" />
+            <line x1="459" y1="88" x2="552" y2="75" />
+            <line x1="459" y1="122" x2="552" y2="80" />
+            <line x1="459" y1="156" x2="552" y2="86" />
+          </g>
+        </svg>
+        <div class="diagram-cap">Figure 1.1: High-Level Use Case Diagram for the Fake News Robustness &amp; Verification
+          Framework</div>
+      </div>
+
+      <h3 class="green-sub">Detailed Use Case Specifications</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:10%;">Use Case</th>
+            <th style="width:22%;">Name &amp; Actor</th>
+            <th style="width:40%;">Main Success Scenario</th>
+            <th style="width:28%;">Preconditions &amp; Alternate Flows</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>UC-01</strong></td>
+            <td>Submit News for 4-Class Verdict (<em>Analyst, Engine</em>)</td>
+            <td>1. Analyst pastes claim or uploads <code>.txt</code>.<br />2. Text passes
+              <code>clean_text_statement</code>.<br />3. Six-stage ML + verification runs.<br />4. Returns
+              <code>TRUE|FALSE|MANIPULATED|UNVERIFIED</code> + evidence.</td>
+            <td><strong>Pre:</strong> &ge; 10 chars &amp; 3 alpha words.<br /><strong>Alt:</strong> Missing evidence
+              returns <code>UNVERIFIED</code> safely.</td>
+          </tr>
+          <tr>
+            <td><strong>UC-02</strong></td>
+            <td>Original-Source Diffing (<em>Analyst, Engine</em>)</td>
+            <td>1. Analyst pastes optional original or leaves blank for auto-search.<br />2. Aligns sentences and
+              entity/date/number/quote slots.<br />3. Distinguishes tampering from grammar rewrites.</td>
+            <td><strong>Pre:</strong> Valid article input.<br /><strong>Alt:</strong> Corroborated paraphrased news
+              stays <code>TRUE</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>UC-03</strong></td>
+            <td>Cross-Protocol Check (<em>Analyst, Engine</em>)</td>
+            <td>1. User clicks <em>Compare All 4 (R0&ndash;R3)</em>.<br />2. Evaluates input across saved R0&ndash;R3
+              pipelines.<br />3. Shows regime stability vs. event/time drift.</td>
+            <td><strong>Pre:</strong> Saved <code>.joblib</code> models present.<br /><strong>Alt:</strong> Missing
+              model displays actionable notice.</td>
+          </tr>
+          <tr>
+            <td><strong>UC-04</strong></td>
+            <td>Tier 1&ndash;5 Verification (<em>Engine</em>)</td>
+            <td>1. Extracts headline, claims, entities, dates, numbers, quotes.<br />2. Queries Gov, WHO/UN,
+              Reuters/BBC/AP/PTI, Snopes/AltNews, CrossRef/Wiki.<br />3. Computes stance &amp; verification URLs.</td>
+            <td><strong>Pre:</strong> Live fact-check enabled.<br /><strong>Alt:</strong> Offline fallback returns
+              <code>UNVERIFIED</code> cleanly.</td>
+          </tr>
+          <tr>
+            <td><strong>UC-05&ndash;08</strong></td>
+            <td>Audits, Jobs, Exports &amp; Live Sync (<em>Researcher, Admin</em>)</td>
+            <td>Researcher views bias tables, launches locked R0&ndash;R3 runs, exports 6-page PDF/Word paper; Admin
+              syncs RSS feeds and updates v3.</td>
+            <td><strong>Pre:</strong> Whitelisted <code>r0</code>&ndash;<code>r3</code> IDs.<br /><strong>Alt:</strong>
+              Concurrent run returns HTTP 409 lock guard.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>5</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 6: 2. SYSTEM DESCRIPTION (2.1 & 2.2 ASSUMPTIONS)               -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title">2. System Description</h1>
+      <h2 class="sub-title">2.1 Customer/User Profiles</h2>
+      <p>The platform serves four user groups interacting through dedicated dashboard views, REST APIs, and academic
+        export endpoints:</p>
+
+      <h3 class="green-sub">1. General Readers &amp; Fact-Check Analysts</h3>
+      <p>Users verifying forwarded WhatsApp messages, social headlines, or edited news articles who require readable
+        confidence scores, exact changed spans (when manipulated), and clickable credible source links rather than raw
+        machine-learning logits.</p>
+
+      <h3 class="green-sub">2. Machine Learning &amp; NLP Researchers</h3>
+      <p>Researchers evaluating generalization across speaker, event, and temporal splits who require leak-free dataset
+        preparation, transparent validation regularization sweeps, and confusion-matrix exports.</p>
+
+      <h3 class="green-sub">3. Editorial Reviewers &amp; Supervisors</h3>
+      <p>Reviewers auditing model explanations (Top-8 signed lexical/style features) and downloadable 6-page PDF / Word
+        reports generated straight from persisted benchmark outputs.</p>
+
+      <h3 class="green-sub">4. System Administrators</h3>
+      <p>Technical maintainers managing live Tier 1&ndash;4 RSS synchronization, Combined Robust v3 retraining,
+        background subprocess concurrency locks, and runtime logs.</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>User Profile</th>
+            <th>Proficiency</th>
+            <th>Frequency</th>
+            <th>Primary Goals</th>
+            <th>Key Pain Points Addressed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>News Analyst / Reader</strong></td>
+            <td>Low&ndash;Moderate</td>
+            <td>Daily / Ad-hoc</td>
+            <td>Verify suspect headlines and altered copies accurately.</td>
+            <td>Opaque ML probabilities; false flags on paraphrased news; unnoticed numeric/date edits.</td>
+          </tr>
+          <tr>
+            <td><strong>ML Researcher</strong></td>
+            <td>High</td>
+            <td>Weekly</td>
+            <td>Quantify OOD Macro-F1 drops &amp; shortcut biases.</td>
+            <td>Duplicate split leaks; unverified generalization claims.</td>
+          </tr>
+          <tr>
+            <td><strong>Editorial Reviewer</strong></td>
+            <td>Moderate</td>
+            <td>Per review</td>
+            <td>Inspect claimed URLs, diffs, and formatted reports.</td>
+            <td>Hardcoded static charts; ungrounded source citations.</td>
+          </tr>
+          <tr>
+            <td><strong>System Admin</strong></td>
+            <td>High</td>
+            <td>As needed</td>
+            <td>Keep live store synced and subprocess runs safe.</td>
+            <td>Vocabulary staleness on new events; concurrent run clashes.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="sub-title">2.2 Assumptions and Dependencies</h2>
+      <h3 class="green-sub">Key Assumptions</h3>
+      <ul>
+        <li><strong>Dataset Schema Consistency:</strong> LIAR [1] follows binary conversion (<code>pants-fire</code>,
+          <code>false</code>, <code>barely-true</code> &rarr; 1; <code>half-true</code>, <code>mostly-true</code>,
+          <code>true</code> &rarr; 0) for R0/R1, while Combined Robust v3 uses clear-cut claims plus verified PHEME
+          rumours.</li>
+        <li><strong>Minimum Linguistic Signal:</strong> Submissions provide English plain text containing &ge; 10
+          characters and &ge; 3 alphabetic words.</li>
+        <li><strong>Strict Evidence Grounding:</strong> Unreachable networks without reference articles conservatively
+          return <code>UNVERIFIED</code> rather than guessing from style features.</li>
+        <li><strong>Test Set Isolation:</strong> Held-out <code>test.csv</code> rows never enter Combined Robust v3
+          training or local similarity lookup.</li>
+      </ul>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>6</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 7: 2.2 DEPENDENCIES & 2.3 FUNCTIONAL REQUIREMENTS (PART 1)     -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h3 class="green-sub">System Dependencies</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Component / Resource</th>
+            <th>Impact on System Operation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ML &amp; Numerics</strong></td>
+            <td>Python, <code>pandas</code>, <code>numpy</code>, <code>scipy</code>, <code>scikit-learn</code>,
+              <code>joblib</code></td>
+            <td>Runs preprocessing, DSU clustering, TF-IDF + Logistic Regression / Linear SVC / CNB models, and
+              &chi;<sup>2</sup>/JSD diagnostics.</td>
+          </tr>
+          <tr>
+            <td><strong>Web &amp; Publishing</strong></td>
+            <td>Flask (<code>app.py</code>), Jinja2, Chart.js, ReportLab</td>
+            <td>Renders 11 web pages, JSON prediction APIs, 6-page IEEE PDFs, and embedded MHTML Word
+              (<code>.doc</code>) &amp; RTF files.</td>
+          </tr>
+          <tr>
+            <td><strong>External Retrieval</strong></td>
+            <td>Google News RSS, WHO/UN/Wire RSS, CrossRef API, Wikipedia API</td>
+            <td>Supplies live Tier 1&ndash;5 corroboration/refutation URLs with zero mandatory paid keys.</td>
+          </tr>
+          <tr>
+            <td><strong>Artifact Store</strong></td>
+            <td><code>datasets/cleaned/</code>, <code>results/models/</code>, <code>results/metrics/</code>,
+              <code>results/audit/</code></td>
+            <td>Persists canonical splits, <code>live_verified_news.csv</code>, serialized pipelines, and empirical
+              metrics.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="sub-title">2.3 Functional Requirements</h2>
+      <h3 class="green-sub">2.3.1 Data Preparation, Cleaning &amp; Bias Auditing</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:11%;">Req ID</th>
+            <th style="width:13%;">Priority</th>
+            <th>Requirement Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FR-01</strong></td>
+            <td>Mandatory</td>
+            <td>Standardize LIAR (12,836 rows) and PHEME (1,705 tweets) into the shared 14-column schema under fixed
+              seed <code>42</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-02</strong></td>
+            <td>Mandatory</td>
+            <td><code>clean_text_statement</code> shall normalize Unicode (NFKC), expand shortened negations
+              (<code>didn't</code> &rarr; <code>did not</code>), and map links/handles to
+              <code>[URL]</code>/<code>[USER]</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-03</strong></td>
+            <td>Mandatory</td>
+            <td>Disjoint Set Union clustering (exact + Jaccard &ge; 0.80) shall prevent duplicates from spanning train,
+              validation, and test splits.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-04</strong></td>
+            <td>Mandatory</td>
+            <td>Audit scripts shall quantify duplicate leakage, speaker entropy/HHI/Gini, Chi-squared dependence, topic
+              JSD, and PMI terms.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="green-sub">2.3.2 Shift-Ladder Training (R0&ndash;R3) &amp; Multi-Domain Ensemble (v3)</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:11%;">Req ID</th>
+            <th style="width:13%;">Priority</th>
+            <th>Requirement Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FR-05</strong></td>
+            <td>Mandatory</td>
+            <td>Protocols R1, R2, and R3 shall enforce zero shared speakers, zero shared news events, and strict UTC
+              time ordering respectively.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-06</strong></td>
+            <td>Mandatory</td>
+            <td>Hyperparameter tuning shall select <em>C</em> &isin; {0.01, 0.1, 1.0, 10.0, 100.0} exclusively on
+              Validation Macro-F1 and score Test once.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-07</strong></td>
+            <td>Mandatory</td>
+            <td><code>Combined Robust v3</code> shall train Logistic Regression, Calibrated Linear SVC, and Complement
+              NB with word (1&ndash;3), char (3&ndash;5), and 14 style cues.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-08</strong></td>
+            <td>High</td>
+            <td>Background execution via <code>/api/experiments/run/&lt;id&gt;</code> shall use a mutex lock and strict
+              ID whitelisting.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>7</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 8: 2.3 FUNCTIONAL (PART 2) & 2.4 NON-FUNCTIONAL                -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h3 class="green-sub">2.3.3 Live Verification, Manipulation Detection &amp; Console APIs</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:11%;">Req ID</th>
+            <th style="width:13%;">Priority</th>
+            <th>Requirement Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FR-09</strong></td>
+            <td>Mandatory</td>
+            <td><code>/test-article</code> and <code>/api/predict</code> shall accept text or <code>.txt</code> uploads
+              (&ge; 10 chars, &ge; 3 alpha words) and return strictly <code>TRUE</code>, <code>FALSE</code>,
+              <code>MANIPULATED</code>, or <code>UNVERIFIED</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-10</strong></td>
+            <td>Mandatory</td>
+            <td>Claim extraction shall isolate headline, core assertions, named entities, dates, currencies/numbers, and
+              quotations.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-11</strong></td>
+            <td>Mandatory</td>
+            <td>Five-tier lookup (Gov, WHO/UN, Reuters/BBC/AP/PTI, Snopes/AltNews, CrossRef/Wiki) shall return
+              verifiable citations without fabricating URLs.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-12</strong></td>
+            <td>Mandatory</td>
+            <td>Manipulation detection shall compare against original references or wire headlines to spot changed
+              numbers, dates, quotes, entities, or antonyms.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-13</strong></td>
+            <td>Mandatory</td>
+            <td>Diff logic shall ignore harmless grammar, contractions, spelling variants, sentence reordering, and
+              voice-preserving paraphrases.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-14</strong></td>
+            <td>Mandatory</td>
+            <td>Externally corroborated genuine or paraphrased news shall always return <code>TRUE</code>, never
+              overridden by auto-diff wording differences.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-15</strong></td>
+            <td>Mandatory</td>
+            <td>Absence of reliable evidence (e.g., offline without reference text) shall return <code>UNVERIFIED</code>
+              with an uncertainty reason instead of guessing.</td>
+          </tr>
+          <tr>
+            <td><strong>FR-16</strong></td>
+            <td>High</td>
+            <td>The UI and APIs shall expose Top-8 signed feature attributions, R0&ndash;R3 stress comparisons, PDF/Word
+              (<code>.doc</code>) exports, and live RSS sync.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="sub-title">2.4 Non-Functional Requirements</h2>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>NFR ID</th>
+            <th>Quality Attribute &amp; Measurable Acceptance Criterion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Determinism</strong></td>
+            <td>NFR-01</td>
+            <td>Data splits, DSU clustering, and scikit-learn models shall pin <code>random_state = 42</code> for
+              repeatable results.</td>
+          </tr>
+          <tr>
+            <td><strong>Latency Bounds</strong></td>
+            <td>NFR-02</td>
+            <td>External HTTP retrieval shall enforce 4.0s per-request timeouts within a 12.0s bounded pooled
+              verification budget.</td>
+          </tr>
+          <tr>
+            <td><strong>Data Fidelity</strong></td>
+            <td>NFR-03</td>
+            <td>All dashboard tables, paper exports, and Capstone tables shall reflect persisted metrics JSON/CSV files
+              directly.</td>
+          </tr>
+          <tr>
+            <td><strong>Thread Safety</strong></td>
+            <td>NFR-04</td>
+            <td>Model lazy-loading and experiment runner subprocesses shall be guarded by thread locks
+              (<code>_MODEL_LOCK</code>, runner lock).</td>
+          </tr>
+          <tr>
+            <td><strong>Explainability</strong></td>
+            <td>NFR-05</td>
+            <td>Every verdict payload shall provide confidence score, plain explanation, original source, diffs, Tier
+              1&ndash;5 URLs, and 8-step trace.</td>
+          </tr>
+          <tr>
+            <td><strong>Verifiability</strong></td>
+            <td>NFR-06</td>
+            <td>Automated tests (<code>tests/test_classification_system.py</code>) shall validate TRUE, FALSE,
+              MANIPULATED, UNVERIFIED, and harmless paraphrase cases offline.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>8</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 9: 3. DESIGN (3.1 ARCHITECTURE, FORMULAS & BENCHMARK AUDITS)   -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title">3. Design</h1>
+      <h2 class="sub-title">3.1 System Design &amp; Mathematical Formulation</h2>
+      <p>The platform uses a four-tier modular architecture separating browser presentation, ML/verification
+        orchestration, inference/diff engines, and persisted datasets/artifacts:</p>
+      <ol>
+        <li><strong>Presentation &amp; Download Tier (<code>app.py</code>, <code>gui/templates/</code>):</strong> Serves
+          overview, bias audit, per-protocol R0&ndash;R3 views, <code>/test-article</code>, and report exports (PDF,
+          MHTML Word <code>.doc</code>, RTF, PPTX).</li>
+        <li><strong>Orchestration Tier (<code>gui/predictor.py</code>, <code>gui/data_loader.py</code>,
+            <code>gui/runner.py</code>):</strong> Applies identical preprocessing parity, manages cached
+          <code>.joblib</code> pipelines, and launches locked subprocess runs.</li>
+        <li><strong>Verification &amp; Diff Tier (<code>src/improved_detector.py</code>,
+            <code>src/fact_verifier.py</code>, <code>src/manipulation_detector.py</code>):</strong> Executes
+          SoftVotingEnsemble prediction, six-stage claim verification, five-tier lookup, and original-source alignment.
+        </li>
+        <li><strong>Persistence Tier (<code>datasets/cleaned/</code>, <code>results/</code>):</strong> Stores unified
+          schema CSVs, synced live news, serialized pipelines, JSON metrics, and PNG visualisations.</li>
+      </ol>
+
+      <h3 class="green-sub">Mathematical Formulations</h3>
+      <p>Intra-dataset generalization drop under shift regime <em>R<sub>k</sub></em> relative to its clustered random
+        split <em>R<sub>0</sub></em> is quantified using relative drop:</p>
+      <div class="eq-box">Relative Drop = (R<sub>0</sub> Score &minus; R<sub>k</sub> Score) &divide; R<sub>0</sub> Score
+        &nbsp;&nbsp;&nbsp;&nbsp; (1)</div>
+      <p>For feature attribution inside linear pipelines, matched token <em>t<sub>i</sub></em> in cleaned input
+        <em>x</em> contributes signed weight <em>w<sub>i</sub></em> = &beta;<sub><em>i</em></sub> &times;
+        TF-IDF(<em>t<sub>i</sub></em>, <em>x</em>), ranking the Top 8 positive (Fake-leaning) and negative
+        (Real-leaning) signals.</p>
+
+      <div class="tbl-label">Table 3.0a: LIAR Corpus Audit &amp; Bias Diagnostics (N = 12,836)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Audit Dimension</th>
+            <th>Metric / Scope</th>
+            <th class="num">Observed Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Corpus Split &amp; Leakage</td>
+            <td>Train / Valid / Test | Within-train / Cross-split leaks</td>
+            <td class="num">10,269 / 1,284 / 1,283 | 17 / 9 (5 val, 4 test)</td>
+          </tr>
+          <tr>
+            <td>Near-Duplicates &amp; Missing</td>
+            <td>5,000 sampled (J &ge; 0.80) | Missing job / state (Train)</td>
+            <td class="num">11 pairs (12,808 clusters) | 28.26% / 21.55%</td>
+          </tr>
+          <tr>
+            <td>Speaker Concentration</td>
+            <td>2,916 unique (Top 3: Obama 493, Trump 274, Clinton 239)</td>
+            <td class="num">Entropy 9.6502 bits / Gini 0.6407</td>
+          </tr>
+          <tr>
+            <td>Speaker Dependence &amp; Topics</td>
+            <td>Top 97 speakers (4,686 claims) | 142 topics JSD</td>
+            <td class="num">&chi;<sup>2</sup> = 649.73 (<em>V</em> = 0.3724) | JSD = 0.0125</td>
+          </tr>
+          <tr>
+            <td>Skewed Unigram PMI</td>
+            <td>1,317 words (Fake top-3 vs. Real top-2)</td>
+            <td class="num">Fake: ken 1.098, radical 0.985 | Real: twenty 0.831</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>9</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 10: 3.1.1 EMPIRICAL VALIDATION & LIVE CONSOLE SCREENSHOTS      -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">3.1.1 Empirical Validation &amp; Live Console Views</h2>
+      <p>Empirical results from our research paper demonstrate why statistical n-gram baselines alone fail across
+        unfamiliar events and future timestamps, motivating the six-stage live verification console shown in Figures
+        3.1a&ndash;3.1c.</p>
+
+      <div class="tbl-label">Table 3.0b: Held-Out Test Performance Across R0&ndash;R3 &amp; Combined Robust v3
+        Validation</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Evaluation Regime / Model</th>
+            <th class="num">C / Notes</th>
+            <th class="num">Macro-F1</th>
+            <th class="num">Accuracy</th>
+            <th class="num">Fake Recall / Rel. Drop</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>R0: Clustered Random (LIAR)</td>
+            <td class="num">C = 0.01</td>
+            <td class="num"><strong>0.6167</strong></td>
+            <td class="num">0.6188</td>
+            <td class="num">0.6256 Rec | Baseline</td>
+          </tr>
+          <tr>
+            <td>R1: Speaker-Disjoint (LIAR)</td>
+            <td class="num">C = 1.00</td>
+            <td class="num"><strong>0.6124</strong></td>
+            <td class="num">0.6170</td>
+            <td class="num">0.5585 Rec | &minus;0.0070</td>
+          </tr>
+          <tr>
+            <td>R0: Random Reference (PHEME)</td>
+            <td class="num">C = 10.0</td>
+            <td class="num"><strong>0.8749</strong></td>
+            <td class="num">0.8856</td>
+            <td class="num">FPR 0.0980 | Baseline</td>
+          </tr>
+          <tr>
+            <td>R2: Event-Disjoint (PHEME)</td>
+            <td class="num">C = 10.0</td>
+            <td class="num"><strong>0.5051</strong></td>
+            <td class="num">0.5933</td>
+            <td class="num">0.2258 Rec | &minus;0.4227</td>
+          </tr>
+          <tr>
+            <td>R3: Chronological (PHEME)</td>
+            <td class="num">C = 100.0</td>
+            <td class="num"><strong>0.4219</strong></td>
+            <td class="num">0.5279</td>
+            <td class="num"><strong>0.1097</strong> Rec | &minus;0.5178</td>
+          </tr>
+          <tr>
+            <td><strong>Combined Robust v3 (Validation)</strong></td>
+            <td class="num">7,597 tr / 1,341 val</td>
+            <td class="num"><strong>0.7027</strong></td>
+            <td class="num"><strong>0.7077</strong></td>
+            <td class="num">Rec: 0.731 Real / 0.676 Fake</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="shot-grid">
+        <div class="shot-card">
+          <img
+            src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527232_f5b24d3b.jpg"
+            alt="TRUE Verdict Screenshot" />
+          <div class="shot-cap"><strong>Figure 3.1a (TRUE):</strong> Live console confirming an India&ndash;Bangladesh
+            diplomatic claim (<strong>75.6% confidence</strong> across 5 independent credible domains, intact text) even
+            though the word classifier leaned FAKE (65.9%).</div>
+        </div>
+        <div class="shot-card">
+          <img
+            src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527248_8c8fb3d2.jpg"
+            alt="MANIPULATED Verdict Screenshot" />
+          <div class="shot-cap"><strong>Figure 3.1b (MANIPULATED):</strong> Detecting changed election years
+            (<code>2027 &rarr; 2025/2023</code>, 96.4% alignment) at <strong>96.2% confidence</strong>, overriding the
+            word model&rsquo;s 68.7% REAL score.</div>
+        </div>
+        <div class="shot-card shot-card-wide">
+          <img
+            src="file:///C:/Users/Hp/.gemini/antigravity/brain/41313f70-1862-4cca-aff1-8ba2c86553d7/.user_uploaded/media_1796844527253_1037947a.jpg"
+            alt="FALSE Verdict Screenshot" />
+          <div class="shot-cap"><strong>Figure 3.1c (FALSE):</strong> Classifying a fabricated claim (Martian penguins
+            seceding from the Red Planet) as <strong>FALSE</strong> alongside ranked Top-8 stylistic and n-gram drivers.
+          </div>
+        </div>
+      </div>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>10</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 11: 3.1.2 ENTITY-RELATIONSHIP (E-R) DIAGRAM                    -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">3.1.2 E-R Diagram</h2>
+      <p>Figure 3.2 captures the Entity-Relationship model linking benchmark records, Disjoint Set Union duplicate
+        clusters, R0&ndash;R3 &amp; v3 experiment runs, trained pipelines, live synced news, verification requests,
+        extracted factual claims, retrieved citations, and manipulation diff records.</p>
+
+      <div class="diagram-frame" style="margin-top: 14pt;">
+        <svg viewBox="0 0 700 415" width="100%" style="max-height: 145mm;" xmlns="http://www.w3.org/2000/svg"
+          font-family="Segoe UI, Arial, sans-serif">
+          <defs>
+            <style>
+              .ent-hdr {
+                fill: #1b365d;
+              }
+
+              .ent-box {
+                fill: #ffffff;
+                stroke: #1b365d;
+                stroke-width: 1.4;
+              }
+
+              .ent-title {
+                fill: #ffffff;
+                font-size: 9px;
+                font-weight: 700;
+                text-anchor: middle;
+              }
+
+              .ent-attr {
+                fill: #1e293b;
+                font-size: 8px;
+              }
+
+              .rel-line {
+                stroke: #0f766e;
+                stroke-width: 1.4;
+                fill: none;
+              }
+
+              .card-txt {
+                fill: #0f172a;
+                font-size: 8.5px;
+                font-weight: 700;
+              }
+            </style>
+          </defs>
+
+          <rect x="20" y="20" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="20" y="20" width="185" height="20" class="ent-hdr" />
+          <text x="112" y="33" class="ent-title">DATASET_RECORDS</text>
+          <text x="27" y="53" class="ent-attr">PK record_id | FK cluster_id</text>
+          <text x="27" y="66" class="ent-attr">statement, cleaned_statement</text>
+          <text x="27" y="79" class="ent-attr">label (0/1), original_label</text>
+          <text x="27" y="92" class="ent-attr">speaker, event, timestamp, split</text>
+
+          <rect x="255" y="20" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="255" y="20" width="185" height="20" class="ent-hdr" />
+          <text x="347" y="33" class="ent-title">DUPLICATE_CLUSTERS</text>
+          <text x="262" y="53" class="ent-attr">PK cluster_id</text>
+          <text x="262" y="66" class="ent-attr">dataset (liar / pheme)</text>
+          <text x="262" y="79" class="ent-attr">minhash_jaccard_threshold (0.80)</text>
+          <text x="262" y="92" class="ent-attr">member_count, canonical_text</text>
+
+          <rect x="490" y="20" width="190" height="92" rx="3" class="ent-box" />
+          <rect x="490" y="20" width="190" height="20" class="ent-hdr" />
+          <text x="585" y="33" class="ent-title">EXPERIMENT_RUNS</text>
+          <text x="497" y="53" class="ent-attr">PK exp_id (r0, r1, r2, r3, v3)</text>
+          <text x="497" y="66" class="ent-attr">optimal_c, val_macro_f1</text>
+          <text x="497" y="79" class="ent-attr">test_macro_f1, accuracy, fpr</text>
+          <text x="497" y="92" class="ent-attr">zero_overlap_verified, run_at</text>
+
+          <rect x="20" y="160" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="20" y="160" width="185" height="20" class="ent-hdr" />
+          <text x="112" y="173" class="ent-title">VERIFICATION_REQUESTS</text>
+          <text x="27" y="193" class="ent-attr">PK request_id | FK model_id</text>
+          <text x="27" y="206" class="ent-attr">raw_text, cleaned_text, ref_text</text>
+          <text x="27" y="219" class="ent-attr">ml_pred, ml_real_pct, ml_fake_pct</text>
+          <text x="27" y="232" class="ent-attr">final_verdict, confidence_pct</text>
+
+          <rect x="255" y="160" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="255" y="160" width="185" height="20" class="ent-hdr" />
+          <text x="347" y="173" class="ent-title">TRAINED_MODELS</text>
+          <text x="262" y="193" class="ent-attr">PK model_id | FK exp_id</text>
+          <text x="262" y="206" class="ent-attr">pipeline_path (.joblib)</text>
+          <text x="262" y="219" class="ent-attr">vectorizer (word/char), cues_cnt</text>
+          <text x="262" y="232" class="ent-attr">decision_threshold (0.50)</text>
+
+          <rect x="490" y="160" width="190" height="92" rx="3" class="ent-box" />
+          <rect x="490" y="160" width="190" height="20" class="ent-hdr" />
+          <text x="585" y="173" class="ent-title">LIVE_VERIFIED_NEWS</text>
+          <text x="497" y="193" class="ent-attr">PK live_id</text>
+          <text x="497" y="206" class="ent-attr">statement, cleaned_statement</text>
+          <text x="497" y="219" class="ent-attr">label (0/1), source_tier (1..4)</text>
+          <text x="497" y="232" class="ent-attr">source_domain, source_url, utc</text>
+
+          <rect x="20" y="302" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="20" y="302" width="185" height="20" class="ent-hdr" />
+          <text x="112" y="315" class="ent-title">EXTRACTED_CLAIMS</text>
+          <text x="27" y="335" class="ent-attr">PK claim_id | FK request_id</text>
+          <text x="27" y="348" class="ent-attr">claim_text, salience_score</text>
+          <text x="27" y="361" class="ent-attr">entities, dates, stats, quotes</text>
+          <text x="27" y="374" class="ent-attr">claim_status, sup_cnt, con_cnt</text>
+
+          <rect x="255" y="302" width="185" height="92" rx="3" class="ent-box" />
+          <rect x="255" y="302" width="185" height="20" class="ent-hdr" />
+          <text x="347" y="315" class="ent-title">EVIDENCE_CITATIONS</text>
+          <text x="262" y="335" class="ent-attr">PK evidence_id | FK claim_id</text>
+          <text x="262" y="348" class="ent-attr">source_name, domain, tier</text>
+          <text x="262" y="361" class="ent-attr">url, published_date, relevance</text>
+          <text x="262" y="374" class="ent-attr">stance (SUPPORTS/CONTRADICTS)</text>
+
+          <rect x="490" y="302" width="190" height="92" rx="3" class="ent-box" />
+          <rect x="490" y="302" width="190" height="20" class="ent-hdr" />
+          <text x="585" y="315" class="ent-title">MANIPULATION_DIFFS</text>
+          <text x="497" y="335" class="ent-attr">PK diff_id | FK request_id</text>
+          <text x="497" y="348" class="ent-attr">comparison_status, similarity</text>
+          <text x="497" y="361" class="ent-attr">change_category, severity</text>
+          <text x="497" y="374" class="ent-attr">original_span, modified_span</text>
+
+          <line x1="205" y1="66" x2="255" y2="66" class="rel-line" />
+          <text x="212" y="61" class="card-txt">N</text><text x="242" y="61" class="card-txt">1</text>
+
+          <line x1="585" y1="112" x2="440" y2="195" class="rel-line" />
+          <text x="574" y="128" class="card-txt">1</text><text x="450" y="188" class="card-txt">1</text>
+
+          <line x1="255" y1="206" x2="205" y2="206" class="rel-line" />
+          <text x="242" y="201" class="card-txt">1</text><text x="212" y="201" class="card-txt">N</text>
+
+          <line x1="112" y1="252" x2="112" y2="302" class="rel-line" />
+          <text x="118" y="266" class="card-txt">1</text><text x="118" y="295" class="card-txt">N</text>
+
+          <line x1="205" y1="348" x2="255" y2="348" class="rel-line" />
+          <text x="212" y="343" class="card-txt">1</text><text x="242" y="343" class="card-txt">N</text>
+
+          <polyline points="205,232 230,232 230,282 585,282 585,302" class="rel-line" />
+          <text x="212" y="244" class="card-txt">1</text><text x="590" y="295" class="card-txt">N</text>
+        </svg>
+        <div class="diagram-cap">Figure 3.2: Conceptual Entity-Relationship (E-R) Diagram of Core Entities and
+          Cardinalities</div>
+      </div>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>11</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 12: 3.1.3 DATA FLOW DIAGRAMS (DFDs)                            -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">3.1.3 Data Flow Diagrams (DFDs)</h2>
+      <p>Data Flow Diagrams model how submitted articles, benchmark splits, and external sources move across
+        preprocessing, inference, verification, and persistence stages.</p>
+
+      <h3 class="green-sub">Level 0 DFD (Context Diagram)</h3>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 700 198" width="100%" style="max-height: 52mm;" xmlns="http://www.w3.org/2000/svg"
+          font-family="Segoe UI, Arial, sans-serif">
+          <rect x="20" y="24" width="125" height="36" fill="#fff" stroke="#1b365d" stroke-width="1.5" />
+          <text x="82" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">News Analyst</text>
+          <rect x="20" y="136" width="125" height="36" fill="#fff" stroke="#1b365d" stroke-width="1.5" />
+          <text x="82" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">ML Researcher</text>
+          <rect x="545" y="24" width="135" height="36" fill="#fff" stroke="#1b365d" stroke-width="1.5" />
+          <text x="612" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">Tier 1&ndash;5
+            Sources</text>
+          <rect x="545" y="136" width="135" height="36" fill="#fff" stroke="#1b365d" stroke-width="1.5" />
+          <text x="612" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">LIAR &amp; PHEME
+            Data</text>
+
+          <rect x="240" y="62" width="210" height="72" rx="14" fill="#f8fafc" stroke="#1b365d" stroke-width="2" />
+          <text x="345" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#1b365d">0.0</text>
+          <text x="345" y="101" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Fake News
+            Robustness &amp;</text>
+          <text x="345" y="116" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Verification
+            System</text>
+
+          <g stroke="#0f766e" stroke-width="1.3">
+            <line x1="145" y1="36" x2="240" y2="82" />
+            <line x1="240" y1="98" x2="145" y2="50" />
+            <line x1="145" y1="146" x2="240" y2="112" />
+            <line x1="240" y1="126" x2="145" y2="164" />
+            <line x1="450" y1="82" x2="545" y2="36" />
+            <line x1="545" y1="50" x2="450" y2="98" />
+            <line x1="545" y1="150" x2="450" y2="115" />
+          </g>
+          <g font-size="8" fill="#0f766e" text-anchor="middle">
+            <text x="192" y="47">Article / Ref</text><text x="190" y="85">4-Class Verdict</text>
+            <text x="190" y="122">Run R0&ndash;R3</text><text x="196" y="160">Audits &amp; Paper</text>
+            <text x="498" y="47">Claim Queries</text><text x="498" y="89">RSS / DOIs</text>
+            <text x="498" y="144">Labeled Corpora</text>
+          </g>
+        </svg>
+        <div class="diagram-cap">Figure 3.3: Level 0 Data Flow Diagram (Context Diagram)</div>
+      </div>
+
+      <h3 class="green-sub">Level 1 DFD (Core Process Decomposition)</h3>
+      <div class="diagram-frame">
+        <svg viewBox="0 0 700 245" width="100%" style="max-height: 66mm;" xmlns="http://www.w3.org/2000/svg"
+          font-family="Segoe UI, Arial, sans-serif">
+          <rect x="18" y="25" width="90" height="30" fill="#fff" stroke="#1b365d" stroke-width="1.4" />
+          <text x="63" y="44" text-anchor="middle" font-size="9.5" font-weight="700">Analyst</text>
+          <rect x="18" y="175" width="90" height="30" fill="#fff" stroke="#1b365d" stroke-width="1.4" />
+          <text x="63" y="194" text-anchor="middle" font-size="9.5" font-weight="700">Researcher</text>
+
+          <g fill="#f8fafc" stroke="#1b365d" stroke-width="1.4">
+            <rect x="165" y="18" width="150" height="42" rx="6" />
+            <rect x="165" y="88" width="150" height="42" rx="6" />
+            <rect x="165" y="162" width="150" height="42" rx="6" />
+            <rect x="355" y="18" width="150" height="42" rx="6" />
+            <rect x="355" y="88" width="150" height="42" rx="6" />
+            <rect x="355" y="162" width="150" height="42" rx="6" />
+          </g>
+          <g text-anchor="middle" font-size="8.5" fill="#0f172a">
+            <text x="240" y="35" font-weight="700">1.0 Clean &amp; ML Score</text><text x="240" y="48">NFKC, v3 /
+              R0&ndash;R3</text>
+            <text x="240" y="105" font-weight="700">2.0 Manipulation Diff</text><text x="240" y="118">Grammar vs Factual
+              Edits</text>
+            <text x="240" y="179" font-weight="700">3.0 Audit &amp; Shift Runner</text><text x="240" y="192">DSU,
+              R0&ndash;R3 Splits</text>
+            <text x="430" y="35" font-weight="700">4.0 5-Tier Fact Verifier</text><text x="430" y="48">Claims, RSS,
+              CrossRef</text>
+            <text x="430" y="105" font-weight="700">5.0 Verdict Synthesizer</text><text x="430"
+              y="118">TRUE/FALSE/MANIP/UNV</text>
+            <text x="430" y="179" font-weight="700">6.0 Web UI &amp; Exports</text><text x="430" y="192">HTML, PDF, Word
+              (.doc)</text>
+          </g>
+          <g stroke="#0f766e" stroke-width="1.3">
+            <line x1="545" y1="22" x2="680" y2="22" />
+            <line x1="545" y1="48" x2="680" y2="48" />
+            <line x1="545" y1="74" x2="680" y2="74" />
+            <line x1="545" y1="100" x2="680" y2="100" />
+            <line x1="545" y1="126" x2="680" y2="126" />
+            <line x1="545" y1="152" x2="680" y2="152" />
+            <line x1="545" y1="178" x2="680" y2="178" />
+            <line x1="545" y1="204" x2="680" y2="204" />
+          </g>
+          <g font-size="8.2" font-weight="700" fill="#0f766e" text-anchor="middle">
+            <text x="612" y="38">D1 Cleaned &amp; Live CSVs</text><text x="612" y="90">D2 Saved .joblib Models</text>
+            <text x="612" y="142">D3 Metrics &amp; Audit JSONs</text><text x="612" y="194">D4 Exec &amp; History
+              Logs</text>
+          </g>
+          <g stroke="#475569" stroke-width="1.1">
+            <line x1="108" y1="39" x2="165" y2="39" />
+            <line x1="315" y1="39" x2="355" y2="39" />
+            <line x1="240" y1="60" x2="240" y2="88" />
+            <line x1="315" y1="109" x2="355" y2="109" />
+            <line x1="430" y1="60" x2="430" y2="88" />
+            <line x1="108" y1="190" x2="165" y2="190" />
+            <line x1="315" y1="183" x2="355" y2="183" />
+            <line x1="505" y1="35" x2="545" y2="35" />
+            <line x1="505" y1="183" x2="545" y2="140" />
+            <line x1="505" y1="195" x2="545" y2="190" />
+          </g>
+        </svg>
+        <div class="diagram-cap">Figure 3.4: Level 1 Data Flow Diagram Showing Core Processes and Persisted Stores</div>
+      </div>
+
+      <div class="tbl-label">Table 3.1: Level 2 Process Decomposition (Diffing &amp; Verdict Synthesis)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Sub-Process</th>
+            <th>Inputs</th>
+            <th>Transformation Logic</th>
+            <th>Outputs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2.1 Align &amp; Diff</strong></td>
+            <td>Submitted text, Original / matched wire</td>
+            <td>Aligns reordered sentences; checks numeric, date, antonym, quote &amp; grammar diffs.</td>
+            <td><code>INTACT_MATCH</code> or <code>MANIPULATED</code> + spans</td>
+          </tr>
+          <tr>
+            <td><strong>4.1 Verify Claims</strong></td>
+            <td>Claims, entities, years, sums, quotes</td>
+            <td>Queries Tier 1&ndash;5 feeds, computes stance (<code>SUPPORTS</code> / <code>CONTRADICTS</code>).</td>
+            <td>Verified claims &amp; real URLs</td>
+          </tr>
+          <tr>
+            <td><strong>5.1 Synthesize Verdict</strong></td>
+            <td>ML score, Fact verification, Original diff</td>
+            <td>Applies evidence-first precedence so corroborated rewrites never turn into false flags.</td>
+            <td><code>TRUE | FALSE | MANIPULATED | UNVERIFIED</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>12</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 13: 3.2 DATABASE & ARTIFACT SCHEMA DESIGN                      -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">3.2 Database &amp; Artifact Schema Design</h2>
+      <p>Persisted datasets, synced live feeds, serialized pipelines, and runtime verification responses adhere to clean
+        relational-style schemas enforcing referential keys, uniqueness on deduplicated text, and strict test-split
+        isolation.</p>
+
+      <div class="tbl-label">Table 1: canonical_dataset_records (datasets/cleaned/train.csv, valid.csv, test.csv,
+        pheme_cleaned.csv)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Column Name</th>
+            <th>Data Type</th>
+            <th>Constraints</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id / cluster_id</code></td>
+            <td>VARCHAR / INT</td>
+            <td>PRIMARY KEY / NOT NULL</td>
+            <td>Unique record identifier and DSU cluster grouping key.</td>
+          </tr>
+          <tr>
+            <td><code>statement / cleaned_statement</code></td>
+            <td>TEXT</td>
+            <td>NOT NULL</td>
+            <td>Raw text alongside NFKC/contraction/<code>[URL]</code>/<code>[USER]</code> cleaned string.</td>
+          </tr>
+          <tr>
+            <td><code>label / original_label</code></td>
+            <td>INT / VARCHAR</td>
+            <td>CHECK (0, 1)</td>
+            <td>Binarized truth class (0 = Real, 1 = Fake) and native multi-class tag.</td>
+          </tr>
+          <tr>
+            <td><code>speaker / event / timestamp</code></td>
+            <td>VARCHAR / UTC</td>
+            <td>NULLABLE</td>
+            <td>Speaker identity (LIAR), crisis slug, and UTC timestamp (PHEME).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tbl-label">Table 2: live_verified_news (datasets/cleaned/live_verified_news.csv)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Column Name</th>
+            <th>Data Type</th>
+            <th>Constraints</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cleaned_statement</code></td>
+            <td>TEXT</td>
+            <td>UNIQUE, NOT NULL</td>
+            <td>Deduplicated cleaned headline and summary harvested from RSS wires.</td>
+          </tr>
+          <tr>
+            <td><code>label / source_tier</code></td>
+            <td>INT / INT</td>
+            <td>0 or 1 / Tier 1&ndash;4</td>
+            <td>0 for verified wire reports (Tiers 1&ndash;3); 1 strictly for fact-check debunks (Tier 4).</td>
+          </tr>
+          <tr>
+            <td><code>source_domain / source_url</code></td>
+            <td>VARCHAR / TEXT</td>
+            <td>NOT NULL</td>
+            <td>Trusted publisher domain classification and verified canonical link.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tbl-label">Table 3: experiment_metrics &amp; combined_robust_v3_meta (results/metrics/*.json,
+        results/models/*.json)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Field Name</th>
+            <th>Data Type</th>
+            <th>Constraints</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>exp_id / selected_c</code></td>
+            <td>VARCHAR / FLOAT</td>
+            <td>NOT NULL</td>
+            <td>Protocol ID (<code>r0</code>&ndash;<code>r3</code>, <code>v3</code>) and validation-winning
+              regularization constant <em>C</em>.</td>
+          </tr>
+          <tr>
+            <td><code>macro_f1 / accuracy / fpr</code></td>
+            <td>NUMERIC(5,4)</td>
+            <td>NOT NULL</td>
+            <td>Held-out evaluation metrics paired with confusion counts (<code>tn, fp, fn, tp</code>).</td>
+          </tr>
+          <tr>
+            <td><code>zero_overlap_verified</code></td>
+            <td>JSONB / BOOL</td>
+            <td>NOT NULL</td>
+            <td>Automated speaker, event, cluster, and chronological boundary assertions.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="tbl-label">Table 4: verification_response_payload (/api/predict JSON &amp; Session History)</div>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Field Name</th>
+            <th>Data Type</th>
+            <th>Constraints</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>final_classification</code></td>
+            <td>ENUM</td>
+            <td>4-Class Strict</td>
+            <td>One of <code>TRUE</code>, <code>FALSE</code>, <code>MANIPULATED</code>, or <code>UNVERIFIED</code>.</td>
+          </tr>
+          <tr>
+            <td><code>confidence_score</code></td>
+            <td>FLOAT</td>
+            <td>0.0 to 99.0</td>
+            <td>Evidence-calibrated confidence percentage (capped &le; 60% for UNVERIFIED).</td>
+          </tr>
+          <tr>
+            <td><code>original_source / changes</code></td>
+            <td>JSON / ARRAY</td>
+            <td>NULLABLE</td>
+            <td>Matched original article reference and extracted numeric/date/quote diffs.</td>
+          </tr>
+          <tr>
+            <td><code>supporting_sources / reason</code></td>
+            <td>ARRAY / TEXT</td>
+            <td>NOT NULL</td>
+            <td>Verified Tier 1&ndash;5 citation URLs plus uncertainty explanation when UNVERIFIED.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>13</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 14: 4.1 DEVELOPMENT METHODOLOGY & 4.2 WBS SCHEDULE             -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h1 class="sec-title">4. Scheduling and Estimates</h1>
+      <h2 class="sub-title">4.1 Development Methodology</h2>
+      <p>To balance statistical benchmarking rigor with iterative live verification tuning, execution follows an
+        <strong>Iterative Agile-Hybrid Capstone Methodology</strong> across a 16-week timeline: dataset normalization
+        and bias audits in Weeks 1&ndash;3; R0&ndash;R3 pipelines and Combined Robust v3 modeling in Weeks 4&ndash;8;
+        six-layer external verification, manipulation diffing, and Flask dashboard integration in Weeks 9&ndash;12; and
+        automated testing, paper synchronization, and report completion in Weeks 13&ndash;16.</p>
+
+      <h2 class="sub-title">4.2 Work Breakdown Structure (WBS) and Schedule</h2>
+      <p>Table 4.1 decomposes all project deliverables, concrete engineering artifacts, and milestone gates across the
+        16-week capstone schedule.</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>WBS ID</th>
+            <th>Phase / Work Package</th>
+            <th>Timeline</th>
+            <th>Key Deliverables</th>
+            <th>Milestone</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1.0</strong></td>
+            <td>Ingestion &amp; Bias Audits</td>
+            <td>Weeks 1&ndash;3</td>
+            <td>14-column schema (seed 42), <code>clean_text_statement</code>, DSU duplicate clustering, speaker/JSD/PMI
+              audits.</td>
+            <td>M1: Audits Done</td>
+          </tr>
+          <tr>
+            <td><strong>2.0</strong></td>
+            <td>Shift Ladder (R0&ndash;R3)</td>
+            <td>Weeks 4&ndash;6</td>
+            <td>Speaker-disjoint, event-disjoint &amp; temporal splits, <em>C</em>-grid tuning, saved
+              <code>.joblib</code> &amp; metrics JSONs.</td>
+            <td>M2: R0&ndash;R3 Freeze</td>
+          </tr>
+          <tr>
+            <td><strong>3.0</strong></td>
+            <td>Combined Model v3</td>
+            <td>Weeks 7&ndash;8</td>
+            <td>Word+Char TF-IDF + 14 linguistic features voting ensemble (0.7027 validation Macro-F1).</td>
+            <td>M3: v3 Validated</td>
+          </tr>
+          <tr>
+            <td><strong>4.0</strong></td>
+            <td>Verification &amp; Diffing</td>
+            <td>Weeks 9&ndash;11</td>
+            <td><code>src/fact_verifier.py</code>, <code>src/manipulation_detector.py</code>,
+              <code>src/live_news_updater.py</code>, 4-class logic.</td>
+            <td>M4: Verifier Live</td>
+          </tr>
+          <tr>
+            <td><strong>5.0</strong></td>
+            <td>Flask UI &amp; Testing</td>
+            <td>Weeks 12&ndash;14</td>
+            <td>11 dashboard routes, <code>/test-article</code> console,
+              <code>tests/test_classification_system.py</code>, GUI screenshots.</td>
+            <td>M5: QA Sign-Off</td>
+          </tr>
+          <tr>
+            <td><strong>6.0</strong></td>
+            <td>Papers &amp; Capstone Report</td>
+            <td>Weeks 15&ndash;16</td>
+            <td>6-page IEEE-style Paper (PDF &amp; Word <code>.doc</code>), 8-slide GUI deck, and Capstone Project-1
+              Technical Report.</td>
+            <td>M6: Final Submit</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>14</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 15: 4.3 EFFORT, INFRASTRUCTURE & RESOURCE ESTIMATION           -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">4.3 Effort and Resource Estimation</h2>
+      <p>Bottom-up task decomposition estimates total development, experimentation, verification, and documentation
+        effort at <strong>480 person-hours</strong> across the 16-week capstone schedule.</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Engineering Activity</th>
+            <th class="num">Estimated Effort</th>
+            <th class="num">Share (%)</th>
+            <th>Primary Focus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Data Preprocessing, DSU Clustering &amp; Bias Audits</td>
+            <td class="num">72 hrs</td>
+            <td class="num">15.0%</td>
+            <td>14-column ingestion, leak detection &amp; statistical skew metrics</td>
+          </tr>
+          <tr>
+            <td>R0&ndash;R3 Shift Protocols &amp; Combined Robust v3 Modeling</td>
+            <td class="num">112 hrs</td>
+            <td class="num">23.3%</td>
+            <td>Zero-overlap assertions, regularization tuning &amp; calibration</td>
+          </tr>
+          <tr>
+            <td>Five-Tier Fact Verifier &amp; Manipulation Diff Engine</td>
+            <td class="num">128 hrs</td>
+            <td class="num">26.7%</td>
+            <td>Claim extraction, slot/grammar diffing &amp; 4-class priority rules</td>
+          </tr>
+          <tr>
+            <td>Flask Dashboard, Live Sync &amp; Report Generators</td>
+            <td class="num">96 hrs</td>
+            <td class="num">20.0%</td>
+            <td><code>/test-article</code> console, Chart.js &amp; PDF/Word/PPTX exporters</td>
+          </tr>
+          <tr>
+            <td>Automated Verification Suite &amp; Technical Documentation</td>
+            <td class="num">72 hrs</td>
+            <td class="num">15.0%</td>
+            <td>Offline regression tests, 6-page research paper &amp; Capstone report</td>
+          </tr>
+          <tr>
+            <td><strong>Total Estimated Effort</strong></td>
+            <td class="num"><strong>480 hrs</strong></td>
+            <td class="num"><strong>100.0%</strong></td>
+            <td><strong>16-Week Capstone Schedule</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="green-sub">Infrastructure and Tooling Cost Structure</h3>
+      <p>Because the framework relies on open-source Python packages (<code>scikit-learn</code>, <code>pandas</code>,
+        <code>Flask</code>, <code>ReportLab</code>) and public zero-key RSS/CrossRef/Wikipedia endpoints, software
+        licensing cost is zero; optional cloud hosting or commercial search quotas follow the resource structure below:
+      </p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Resource Category</th>
+            <th>Specification / Tier</th>
+            <th>Estimated Cost / Tier</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Compute Runtime</strong></td>
+            <td>Local Python 3.10+ CPU environment (no mandatory GPU for TF-IDF/linear ensembles)</td>
+            <td>Zero / Institutional workstation</td>
+          </tr>
+          <tr>
+            <td><strong>Fact Verification Feeds</strong></td>
+            <td>Google News RSS, WHO/UN/Reuters/BBC/PTI RSS, CrossRef REST API, Wikipedia API</td>
+            <td>Free / Zero-key tier</td>
+          </tr>
+          <tr>
+            <td><strong>Optional Search APIs</strong></td>
+            <td>Google Fact Check Tools, Serper, or Tavily API (enabled via environment variables)</td>
+            <td>Optional quota tier</td>
+          </tr>
+          <tr>
+            <td><strong>Artifact &amp; Model Storage</strong></td>
+            <td>Local CSV/JSON/<code>.joblib</code> storage inside workspace (~150 MB total foot-print)</td>
+            <td>Minimal local storage</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>15</span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PAGE 16: 4.4 RISK MANAGEMENT & 4.5 CONCLUSION                       -->
+    <!-- =================================================================== -->
+    <section class="page-sheet">
+      <div class="hdr-run">Capstone Project-1 Report: A Robustness Evaluation and Evidence-Based Four-Class Verification
+        Framework for Fake News Detection</div>
+      <h2 class="sub-title">4.4 Risk Management and Mitigation Plan</h2>
+      <p>Key empirical, verification, and operational risks are mapped below with concrete safeguards verified across
+        our codebase and experimental suite.</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Risk ID</th>
+            <th>Risk Description</th>
+            <th>Likelihood</th>
+            <th>Impact</th>
+            <th>Mitigation &amp; Contingency Strategy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>R-01</strong></td>
+            <td>Unseen crisis terms collapsing Fake detection (observed in R3: 0.1097 Fake recall, 0.4219 Macro-F1).
+            </td>
+            <td>High</td>
+            <td>High</td>
+            <td>Pair ensemble scoring with live Tier 1&ndash;5 external retrieval independent of training n-grams.</td>
+          </tr>
+          <tr>
+            <td><strong>R-02</strong></td>
+            <td>Reworded or paraphrased genuine news mislabeled as MANIPULATED or FALSE.</td>
+            <td>Medium</td>
+            <td>High</td>
+            <td>Tolerate harmless grammar/contraction/order/voice edits; forbid auto-diff overrides on corroborated
+              <code>TRUE</code> news.</td>
+          </tr>
+          <tr>
+            <td><strong>R-03</strong></td>
+            <td>Exact/near-duplicate leakage inflating random-split benchmarks (9 leaks in LIAR).</td>
+            <td>Medium</td>
+            <td>High</td>
+            <td>Group claims by Disjoint Set Union clusters and run automated overlap assertions across R1, R2, R3, and
+              v3.</td>
+          </tr>
+          <tr>
+            <td><strong>R-04</strong></td>
+            <td>External RSS feeds or APIs timing out or unavailable offline.</td>
+            <td>Medium</td>
+            <td>Medium</td>
+            <td>Enforce 4.0s per-request HTTP timeouts, 10-minute caching, and safe fallback to <code>UNVERIFIED</code>
+              without guessing.</td>
+          </tr>
+          <tr>
+            <td><strong>R-05</strong></td>
+            <td>Concurrent UI experiment runs corrupting persisted metrics JSONs.</td>
+            <td>Low</td>
+            <td>Medium</td>
+            <td>Guard <code>gui/runner.py</code> with <code>threading.Lock()</code> and strict
+              <code>r0</code>&ndash;<code>r3</code> ID validation.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 class="sub-title">4.5 Conclusion</h2>
+      <p>This Capstone Project-1 report builds directly upon our research paper&rsquo;s robustness evaluation and live
+        verification engineering across <strong>12,836</strong> PolitiFact claims and <strong>1,705</strong> dated PHEME
+        crisis tweets. Experimental evidence under R0&ndash;R3 proves that random splits obscure steep real-world
+        degradation&mdash;most visibly on breaking news where Macro-F1 drops from 0.8749 (R0) to 0.5051 (R2) and 0.4219
+        (R3, catching 0.1097 of fake tweets).</p>
+      <p>By uniting leak-free evaluation partitions and the calibrated <strong>0.7027</strong> Macro-F1
+        <code>Combined Robust v3</code> ensemble with live Tier 1&ndash;5 publisher checking and side-by-side
+        manipulation diffing at <code>/test-article</code>, the platform delivers transparent, accountable verdicts
+        across four distinct outcomes: <strong>TRUE</strong> for corroborated or harmlessly paraphrased news,
+        <strong>FALSE</strong> for proven fabrications, <strong>MANIPULATED</strong> for altered genuine originals, and
+        <strong>UNVERIFIED</strong> whenever reliable proof stops short.</p>
+
+      <div class="ftr-run">
+        <span>Capstone Project-1 Report: Fake News Robustness &amp; Verification Framework</span>
+        <span>Page 16 of 16</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+
+</html>

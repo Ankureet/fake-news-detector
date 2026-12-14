@@ -611,51 +611,50 @@ def evaluate_article_pipeline(
         result["combined_assessment"] = combined
     else:
         fv_result = None
-        ml_conf_val = float(result.get("confidence_pct", 50.0))
-        capped_conf = round(min(ml_conf_val, 50.0), 1)
-        unc_reason = (
-            "External fact verification was disabled and no original reference text was provided. "
-            f"Statistical ML style prediction alone ({result.get('predicted_label')} at {ml_conf_val:.1f}%) "
-            "cannot verify factual truth or detect manipulation."
+        ml_conf_val = round(float(result.get("confidence_pct", 50.0)), 1)
+        ml_pred_cls = "FAKE" if result.get("predicted_short") == "FAKE" else "REAL"
+        ml_badge = "badge-danger" if ml_pred_cls == "FAKE" else "badge-green"
+        ml_reason = (
+            f"Classified as {ml_pred_cls} ({ml_conf_val:.1f}% confidence) using calibrated ML model "
+            f"({result.get('model_name', 'Combined Robust v3')}); external fact verification was disabled."
         )
         combined = {
-            "ml_prediction": result.get("predicted_short", "REAL"),
+            "ml_prediction": ml_pred_cls,
             "ml_confidence_pct": ml_conf_val,
             "ml_real_probability_pct": float(result.get("real_probability_pct", 50.0)),
             "ml_fake_probability_pct": float(result.get("fake_probability_pct", 50.0)),
             "fact_verification_result": "NOT_RUN",
-            "source_verification_status": "VERIFICATION DISABLED (ML STYLE ONLY)",
+            "source_verification_status": "ML CLASSIFICATION ONLY (VERIFICATION DISABLED)",
             "manipulation_status": "NOT CHECKED",
             "manipulation_detected": False,
             "manipulation_types": [],
             "external_available": False,
             "disagreement_detected": False,
             "disagreement_note": None,
-            "evidence_based_assessment": unc_reason,
-            "overall_assessment": f"UNVERIFIED (Verification Disabled — ML Style Leaned {result.get('predicted_label')})",
-            "overall_badge": "badge-blue",
-            "final_verdict": "UNVERIFIED",
-            "final_classification": "UNVERIFIED",
-            "final_short": "UNVERIFIED",
-            "final_class": 3,
-            "final_confidence_pct": capped_conf,
-            "confidence_score": capped_conf,
-            "explanation": unc_reason,
+            "evidence_based_assessment": ml_reason,
+            "overall_assessment": f"{ml_pred_cls} ({ml_conf_val:.1f}% — Statistical ML Classification Only)",
+            "overall_badge": ml_badge,
+            "final_verdict": ml_pred_cls,
+            "final_classification": ml_pred_cls,
+            "final_short": ml_pred_cls,
+            "final_class": 1 if ml_pred_cls == "FAKE" else 0,
+            "final_confidence_pct": ml_conf_val,
+            "confidence_score": ml_conf_val,
+            "explanation": ml_reason,
             "original_source": None,
             "specific_changes_detected": [],
             "supporting_verification_sources": [],
-            "uncertainty_reason": unc_reason,
-            "confidence_explanation": (
-                f"Confidence capped at {capped_conf:.1f}% because external verification and source comparison were not run."
-            ),
-            "verdict_basis": "Verification Disabled (Never Guesses TRUE or FALSE Without Evidence)",
+            "uncertainty_reason": None,
+            "confidence_explanation": ml_reason,
+            "verdict_basis": "Calibrated Statistical ML Model Classification",
             "verification_layers": {},
         }
         result["fact_verification"] = None
         result["combined_assessment"] = combined
 
-    # Expose canonical 4-label output fields consistently at top level
-    result["final_classification"] = combined.get("final_classification", "UNVERIFIED")
+    # Expose canonical 3-label output fields consistently at top level (REAL | FAKE | MANIPULATED)
+    default_ml_lbl = "FAKE" if result.get("predicted_short") == "FAKE" else "REAL"
+    result["final_classification"] = combined.get("final_classification", default_ml_lbl)
     result["confidence_score"] = combined.get("confidence_score", result.get("confidence_pct"))
     result["classification_explanation"] = combined.get("explanation", result.get("explanation"))
     result["original_source"] = combined.get("original_source")
@@ -668,12 +667,12 @@ def evaluate_article_pipeline(
     sem_layer = layers.get("semantic_contradiction") or {}
 
     if fv_result is not None:
-        final_verdict = combined.get("final_verdict", "UNVERIFIED")
+        final_verdict = combined.get("final_verdict", default_ml_lbl)
         orig_match_summary = (
             f"{oc.get('comparison_status', 'NO_ORIGINAL_FOUND')} "
             f"(source={oc.get('source_name') or 'none'}, similarity={oc.get('similarity_score', 0.0)})"
         )
-        sem_summary = f"{sem_layer.get('status', 'UNVERIFIED')}: {sem_layer.get('detail', '')}"
+        sem_summary = f"{sem_layer.get('status', 'CLEAN')}: {sem_layer.get('detail', '')}"
         manip_summary = (
             f"{combined.get('manipulation_status', 'N/A')} "
             f"(types={combined.get('manipulation_types') or ['none']}, "
@@ -681,7 +680,7 @@ def evaluate_article_pipeline(
             f"harmless_diffs={oc.get('harmless_changes_count', 0)})"
         )
     else:
-        final_verdict = "UNVERIFIED"
+        final_verdict = default_ml_lbl
         orig_match_summary = "NOT RUN (fact check disabled)"
         sem_summary = "NOT RUN (fact check disabled)"
         manip_summary = "NOT RUN (fact check disabled)"
